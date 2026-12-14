@@ -161,4 +161,4 @@ Tab 4 tự khóa ô bước $h$ khi chuyển sang chế độ dữ liệu rời 
 
 `Copyright (c) 2026 Hoang Kim Phat Tai, Vo Minh Huy, Le Trung Hung. All Rights Reserved.`
 
-Xem chi tiết trong tệp [LICENSE](LICENSE). Kho mã nguồn được công khai để phục vụ chấm điểm đồ án môn Thực hành Phương pháp tính tại Khoa Điện tử - Viễn thông, Trường ĐH Khoa học Tự nhiên - ĐHQG TP.HCM và lưu trữ hồ sơ học tập. Không sao chép hay nộp lại mã nguồn, hình ảnh hoặc nội dung báo cáo cho mục đích học thuật khi chưa có sự đồng ý bằng văn bản của nhóm tác giả.
+Xem chi tiết trong tệp [LICENSE](LICENSE). Kho mã nguồn được công khai để phục vụ chấm điểm đồ án môn Thực hành Phương pháp tính tại Khoa Điện tử - Viễn thông, Trường ĐH Khoa học Tự nhiên - ĐHQG TP.HCM và lưu trữ hồ sơ học tập. Không sao chép hay nộp lại mã nguồn, hình ảnh hoặc nội dung báo cáo cho mục đích học thuật khi chưa có sự đồng ý.
