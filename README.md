@@ -19,11 +19,40 @@
 
 ### Thành viên nhóm thực hiện
 
-| STT | Họ và tên | MSSV | Vai trò | GitHub | Phần phụ trách chính |
-| :---: | :--- | :---: | :--- | :--- | :--- |
-| 1 | Hoàng Kim Phát Tài | `24207039` | Nhóm trưởng | [@hoangkimphattai](https://github.com/hoangkimphattai) | Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo |
-| 2 | Võ Minh Huy | `24207017` | Thành viên | [@vominhhuy3406-del](https://github.com/vominhhuy3406-del) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 2 (Nội suy), Tab 3 (Hồi quy); cộng tác viên kho GitHub |
-| 3 | Lê Trung Hưng | `24207053` | Thành viên | [@lehung19](https://github.com/lehung19) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 4 (Đạo hàm), Tab 5 (Tích phân), phân tích hạn chế và đề xuất; cộng tác viên kho GitHub |
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/hoangkimphattai">
+        <img src="https://github.com/hoangkimphattai.png?size=120" width="76" height="76" alt="Hoàng Kim Phát Tài"><br>
+        <sub><b>Hoàng Kim Phát Tài</b></sub>
+      </a><br>
+      <sub><code>24207039</code> · Nhóm trưởng</sub><br>
+      <sub><a href="https://github.com/hoangkimphattai">@hoangkimphattai</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/vominhhuy3406-del">
+        <img src="https://github.com/vominhhuy3406-del.png?size=120" width="76" height="76" alt="Võ Minh Huy"><br>
+        <sub><b>Võ Minh Huy</b></sub>
+      </a><br>
+      <sub><code>24207017</code> · Thành viên</sub><br>
+      <sub><a href="https://github.com/vominhhuy3406-del">@vominhhuy3406-del</a></sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/lehung19">
+        <img src="https://github.com/lehung19.png?size=120" width="76" height="76" alt="Lê Trung Hưng"><br>
+        <sub><b>Lê Trung Hưng</b></sub>
+      </a><br>
+      <sub><code>24207053</code> · Thành viên</sub><br>
+      <sub><a href="https://github.com/lehung19">@lehung19</a></sub>
+    </td>
+  </tr>
+</table>
+
+| Thành viên | Phần phụ trách chính |
+| :--- | :--- |
+| Hoàng Kim Phát Tài | Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo |
+| Võ Minh Huy | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 2 (Nội suy), Tab 3 (Hồi quy); cộng tác viên kho GitHub |
+| Lê Trung Hưng | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 4 (Đạo hàm), Tab 5 (Tích phân), phân tích hạn chế và đề xuất; cộng tác viên kho GitHub |
 
 ## 2. Ảnh chụp giao diện thực tế (`DoAnPPT.mlapp`)
 
