@@ -137,45 +137,32 @@ function y = evalScalarOrVec(h, x)
 end
 
 function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
-    % Thu truc tiep 2 dau mut [a, b]
-    fa = double(fx(a)); d2fa = double(d2f(a)); dfa = double(df(a));
-    fb = double(fx(b)); d2fb = double(d2f(b)); dfb = double(df(b));
+    fa = double(fx(a));
+    fb = double(fx(b));
 
-    okA = isfinite(fa*d2fa) && (fa * d2fa > 0) && abs(dfa) > 1e-12;
-    okB = isfinite(fb*d2fb) && (fb * d2fb > 0) && abs(dfb) > 1e-12;
-
-    if okA && ~okB
-        x0 = a; fourierNote = 'chọn x₀ = a theo điều kiện Fourier f(a)f''''(a) > 0';
-        return;
-    elseif okB && ~okA
-        x0 = b; fourierNote = 'chọn x₀ = b theo điều kiện Fourier f(b)f''''(b) > 0';
-        return;
-    elseif okA && okB
-        % Neu ca hai dau mut thoa Fourier, chon dau mut co |f(x)/f'(x)| nho hon de giu x1 trong [a, b]
-        stepA = a - fa / dfa;
-        stepB = b - fb / dfb;
-        inA = (stepA >= a && stepA <= b);
-        inB = (stepB >= a && stepB <= b);
-        if inA && ~inB
-            x0 = a; fourierNote = 'chọn x₀ = a (Fourier thỏa và x₁ ∈ [a, b])';
-        elseif inB && ~inA
-            x0 = b; fourierNote = 'chọn x₀ = b (Fourier thỏa và x₁ ∈ [a, b])';
-        elseif abs(fa) <= abs(fb)
-            x0 = a; fourierNote = 'chọn x₀ = a theo điều kiện Fourier f(a)f''''(a) > 0';
-        else
-            x0 = b; fourierNote = 'chọn x₀ = b theo điều kiện Fourier f(b)f''''(b) > 0';
+    % Kiem tra du dieu kien dinh ly Fourier: f'(x) va f''(x) giu nguyen dau tren [a, b]
+    if isMonotoneConvex(df, d2f, a, b)
+        [ok, xCand, noteCand] = pickFourierEndpoint(fx, df, d2f, a, b);
+        if ok
+            x0 = xCand;
+            fourierNote = noteCand;
+            return;
         end
-        return;
     end
 
-    % Fallback: thu hep khoang bang toi da 6 buoc chia doi neu f(a)*f(b) < 0
+    % Neu f' hoac f'' doi dau (hoac f' gan 0) trong [a, b], thu hep khoang bang chia doi
+    % cho den khi khoang con thoa day du dieu kien Fourier (neu f(a)*f(b) < 0)
     if fa * fb < 0
         lo = a; hi = b; flo = fa;
-        for k = 1:6
+        for k = 1:10
             mid = (lo + hi) / 2;
             fmid = double(fx(mid));
+            if ~isfinite(fmid)
+                break;
+            end
             if fmid == 0
-                x0 = mid; fourierNote = 'thu hẹp chia đôi gặp đúng nghiệm';
+                x0 = mid;
+                fourierNote = sprintf('thu hẹp chia đôi %d bước gặp đúng nghiệm', k);
                 return;
             elseif flo * fmid < 0
                 hi = mid;
@@ -183,25 +170,37 @@ function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
                 lo = mid;
                 flo = fmid;
             end
-            fLo = double(fx(lo)); d2Lo = double(d2f(lo)); dLo = double(df(lo));
-            fHi = double(fx(hi)); d2Hi = double(d2f(hi)); dHi = double(df(hi));
-            if isfinite(fLo*d2Lo) && (fLo * d2Lo > 0) && abs(dLo) > 1e-12
-                x0 = lo;
-                fourierNote = sprintf('thu hẹp chia đôi %d bước để thỏa điều kiện Fourier', k);
-                return;
-            elseif isfinite(fHi*d2Hi) && (fHi * d2Hi > 0) && abs(dHi) > 1e-12
-                x0 = hi;
-                fourierNote = sprintf('thu hẹp chia đôi %d bước để thỏa điều kiện Fourier', k);
-                return;
+
+            if isMonotoneConvex(df, d2f, lo, hi)
+                [ok, xCand, ~] = pickFourierEndpoint(fx, df, d2f, lo, hi);
+                if ok
+                    x0 = xCand;
+                    fourierNote = sprintf('thu hẹp chia đôi %d bước về [%.4g, %.4g] để thỏa đầy đủ Fourier', k, lo, hi);
+                    return;
+                end
             end
         end
-        x0 = (lo + hi) / 2;
-        fourierNote = 'cảnh báo: không tìm thấy điểm thỏa Fourier chặt, dùng tâm khoảng sau thu hẹp chia đôi';
+        % Fallback sau thu hep: chon dau mut trong [lo, hi] thoa f*f'' > 0 hoac trung diem
+        [ok, xCand, ~] = pickFourierEndpoint(fx, df, d2f, lo, hi);
+        if ok
+            x0 = xCand;
+            fourierNote = 'chọn đầu mút thỏa f(x₀)f''''(x₀) > 0 sau thu hẹp chia đôi';
+        else
+            x0 = (lo + hi) / 2;
+            fourierNote = 'cảnh báo: không thỏa Fourier chặt, dùng tâm khoảng sau thu hẹp chia đôi';
+        end
         return;
     end
 
-    % Truong hop cuoi: chon diem giua hoac dau mut co |f'(x)| lon hon
-    cands = [a, (a+b)/2, b];
+    % Truong hop f(a)*f(b) > 0 (nguoi dung nhap khoang chua chac doi dau)
+    [ok, xCand, noteCand] = pickFourierEndpoint(fx, df, d2f, a, b);
+    if ok
+        x0 = xCand;
+        fourierNote = noteCand;
+        return;
+    end
+
+    cands = [a, (a + b)/2, b];
     bestScore = -inf;
     x0 = (a + b) / 2;
     for k = 1:numel(cands)
@@ -212,6 +211,54 @@ function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
         end
     end
     fourierNote = 'cảnh báo: không thỏa điều kiện Fourier tại a, b; chọn điểm có |f''(x)| lớn nhất';
+end
+
+function tf = isMonotoneConvex(df, d2f, lo, hi)
+    xs = linspace(lo, hi, 17);
+    d1 = arrayfun(@(t) double(df(t)), xs);
+    d2 = arrayfun(@(t) double(d2f(t)), xs);
+    if any(~isfinite(d1)) || any(~isfinite(d2))
+        tf = false;
+        return;
+    end
+    d1Max = max(abs(d1));
+    d2Max = max(abs(d2));
+    % f' khong doi dau va khong cham 0; f'' khong doi dau
+    d1ConstSign = (all(d1 > 1e-6 * max(1, d1Max)) || all(d1 < -1e-6 * max(1, d1Max)));
+    d2ConstSign = (all(d2 >= -1e-9 * max(1, d2Max)) && any(d2 > 1e-9)) || ...
+                  (all(d2 <= 1e-9 * max(1, d2Max)) && any(d2 < -1e-9));
+    tf = d1ConstSign && d2ConstSign;
+end
+
+function [ok, x0, note] = pickFourierEndpoint(fx, df, d2f, lo, hi)
+    fa = double(fx(lo)); d2fa = double(d2f(lo)); dfa = double(df(lo));
+    fb = double(fx(hi)); d2fb = double(d2f(hi)); dfb = double(df(hi));
+
+    okA = isfinite(fa*d2fa) && (fa * d2fa > 0) && abs(dfa) > 1e-12;
+    okB = isfinite(fb*d2fb) && (fb * d2fb > 0) && abs(dfb) > 1e-12;
+
+    if okA && ~okB
+        ok = true; x0 = lo; note = 'chọn x₀ = a theo điều kiện Fourier f(a)f''''(a) > 0';
+    elseif okB && ~okA
+        ok = true; x0 = hi; note = 'chọn x₀ = b theo điều kiện Fourier f(b)f''''(b) > 0';
+    elseif okA && okB
+        stepA = lo - fa / dfa;
+        stepB = hi - fb / dfb;
+        inA = (stepA >= lo && stepA <= hi);
+        inB = (stepB >= lo && stepB <= hi);
+        if inA && ~inB
+            x0 = lo; note = 'chọn x₀ = a (Fourier thỏa và x₁ ∈ [a, b])';
+        elseif inB && ~inA
+            x0 = hi; note = 'chọn x₀ = b (Fourier thỏa và x₁ ∈ [a, b])';
+        elseif abs(dfa) >= abs(dfb)
+            x0 = lo; note = 'chọn x₀ = a theo điều kiện Fourier f(a)f''''(a) > 0';
+        else
+            x0 = hi; note = 'chọn x₀ = b theo điều kiện Fourier f(b)f''''(b) > 0';
+        end
+        ok = true;
+    else
+        ok = false; x0 = (lo + hi) / 2; note = '';
+    end
 end
 
 function info = buildNewtonInfo(a0, b0, x0, root, fRoot, err, derivMode, note)
