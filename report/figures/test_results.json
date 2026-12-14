@@ -1,0 +1,273 @@
+{
+  "tc01_chiadoi": {
+    "root": "1.17121887",
+    "iter": "16 bước",
+    "err": "6.59e-06 | 4.58e-05",
+    "note": "Hội tụ sau 16 bước lặp (|b - a| = 4.578e-05 < 5.000e-05).",
+    "file": "ui_tab1_tc01_chiadoi.png",
+    "bytes": 66987
+  },
+  "tc02_lap": {
+    "root": "1.17120224",
+    "iter": "9 bước",
+    "err": "1.68e-05 | 4.31e-05",
+    "note": "Hội tụ sau 9 bước từ x₀ = 1.0625 (φ(x) = sin(x) + 0.25).",
+    "file": "ui_tab1_tc02_lap.png",
+    "bytes": 69819
+  },
+  "tc03_tieptuyen_fourier": {
+    "root": "0.00000000",
+    "iter": "1 bước",
+    "err": "0.00e+00 | 0.00e+00",
+    "note": "Hội tụ sau 1 bước từ x₀ = 0 (thu hẹp chia đôi 1 bước gặp đúng nghiệm; đạo hàm: Symbolic).",
+    "file": "ui_tab1_tc03_tieptuyen_fourier.png",
+    "bytes": 63434
+  },
+  "tc04_daycung": {
+    "root": "1.17120935",
+    "iter": "14 bước",
+    "err": "1.24e-05 | 3.07e-05",
+    "note": "Hội tụ sau 14 bước lặp (|c_n - c_{n-1}| = 3.074e-05).",
+    "file": "ui_tab1_tc04_daycung.png",
+    "bytes": 69455
+  },
+  "tab1_compare4": {
+    "table": [
+      "Chia đôi",
+      "Lặp đơn",
+      "Tiếp tuyến (Newton)",
+      "Dây cung",
+      "1.17121887",
+      "1.17116250",
+      "1.17122965",
+      "1.17120935",
+      "16",
+      "16",
+      "5",
+      "14",
+      "6.59e-06",
+      "4.10e-05",
+      "8.02e-14",
+      "1.24e-05",
+      "Hội tụ (|b - a| = 4.58e-05)",
+      "Hội tụ từ x₀ = 1.062 (tự sinh φ(x))",
+      "Hội tụ từ x₀ = 2 (Fourier, Symbolic)",
+      "Hội tụ (|Δc| = 3.07e-05)"
+    ],
+    "note": "So sánh hoàn tất: Tiếp tuyến (Newton) hội tụ nhanh nhất (5 bước).",
+    "file": "ui_tab1_bonus_compare4.png",
+    "bytes": 72334
+  },
+  "tc05_lagrange": {
+    "val": "0.13954336",
+    "deg": "Bậc 3 (4 mốc)",
+    "diff": "0.00e+00",
+    "poly": "Dạng rút gọn: P(x) = -0.16*x^3 - 0.0035*x^2 + 1.0007*x - 4e-05",
+    "file": "ui_tab2_tc05_lagrange.png",
+    "bytes": 61784
+  },
+  "tc06_newton": {
+    "val": "0.13954336",
+    "deg": "Bậc 3 (4 mốc)",
+    "diff": "0.00e+00",
+    "poly": "Dạng rút gọn: P(x) = -0.16*x^3 - 0.0035*x^2 + 1.0006*x - 4e-05 |  | Dạng Newton: N(x) = 0.09983 + 0.9884*(x - 0.1) - 0.0995*(x - 0.1)*(x - 0.2) - 0.16*(x - 0.1)*(x - 0.2)*(x - 0.3)",
+    "file": "ui_tab2_tc06_newton.png",
+    "bytes": 70304
+  },
+  "tab2_compare": {
+    "table": [
+      "Nội suy Newton",
+      "Nội suy Lagrange",
+      "0.1395433600",
+      "0.1395433600",
+      "1.72e-14",
+      "1.72e-14",
+      "P(x) = -0.16*x^3 - 0.0035*x^2 + 1.0006*x - 4e-05",
+      "P(x) = -0.16*x^3 - 0.0035*x^2 + 1.0007*x - 4e-05"
+    ],
+    "note": "Xác nhận tính duy nhất của đa thức nội suy: |P_Newton(x*) - P_Lagrange(x*)| = 0.00e+00.",
+    "file": "ui_tab2_bonus_compare.png",
+    "bytes": 77530
+  },
+  "tc07_tuyentinh": {
+    "pred": "3.848214",
+    "r2": "0.86832 / 0.86832",
+    "rmse": "0.65368",
+    "eq": "y = 0.071429 + 0.83929*x | R² gốc = 0.868318 | R² tuyến tính = 0.868318",
+    "file": "ui_tab3_tc07_tuyentinh.png",
+    "bytes": 70639
+  },
+  "tc08_hammu": {
+    "pred": "6.451453",
+    "r2": "0.99566 / 0.99514",
+    "rmse": "0.18252",
+    "eq": "y = 21.146 * x^(-0.54029) | R² gốc = 0.995655 | R² tuyến tính = 0.995140",
+    "file": "ui_tab3_tc08_hammu.png",
+    "bytes": 77689
+  },
+  "tc09_mue": {
+    "pred": "9.856554",
+    "r2": "1.00000 / 1.00000",
+    "rmse": "0.0019214",
+    "eq": "y = 3.2002 * e^(0.44997*x) | R² gốc = 1.000000 | R² tuyến tính = 1.000000",
+    "file": "ui_tab3_tc09_mue.png",
+    "bytes": 74177
+  },
+  "tab3_compare5": {
+    "table": [
+      "#1",
+      "#2",
+      "#3",
+      "#4",
+      "#5",
+      "Hàm mũ (a·x^b)",
+      "Logarit (a + b·ln(x))",
+      "Hàm mũ e (a·e^(bx))",
+      "Tuyến tính (a₀ + a₁x)",
+      "Bão hòa (ax/(b+x))",
+      "y = 21.146 * x^(-0.54029)",
+      "y = 15.84 - 4.0803*ln(x)",
+      "y = 12.313 * e^(-0.059569*x)",
+      "y = 11.57 - 0.43112*x",
+      "y = (4.4647*x) / (x - 1.9651)",
+      "0.99566",
+      "0.96347",
+      "0.87905",
+      "0.80775",
+      "0.10848",
+      "0.99514",
+      "0.96347",
+      "0.90846",
+      "0.80775",
+      "0.83768",
+      "0.1825",
+      "0.5293",
+      "0.963",
+      "1.214",
+      "2.615"
+    ],
+    "note": "Mô hình phù hợp nhất: Hàm mũ (a·x^b) (R² gốc = 0.99566, RMSE = 0.1825).",
+    "file": "ui_tab3_bonus_compare5.png",
+    "bytes": 94501
+  },
+  "tc10_daoham_func_oh": {
+    "dy": "2.78738579",
+    "exact": "2.71828183",
+    "err": "6.91e-02 (2.542%)",
+    "formula": "f'(x₀) ≈ [f(x₀ + h) - f(x₀)] / h | Bậc: O(h) | h = 0.05 | Nguồn tham chiếu: Đạo hàm giải tích (Symbolic)",
+    "file": "ui_tab4_tc10_daoham_func_oh.png",
+    "bytes": 68938
+  },
+  "tc11_daoham_func_oh2": {
+    "dy": "2.71941459",
+    "exact": "2.71828183",
+    "err": "1.13e-03 (0.04167%)",
+    "orderEnable": "off",
+    "file": "ui_tab4_tc11_daoham_func_oh2.png",
+    "bytes": 69077
+  },
+  "tc12_daoham_data": {
+    "dy": "0.87610000",
+    "hLocked": 0.1,
+    "hEnable": "off",
+    "note": "Hoàn tất: f'(0.5) ≈ 0.87610000 (Xấp xỉ trung tâm, O(h²)).",
+    "file": "ui_tab4_tc12_daoham_data.png",
+    "bytes": 74167
+  },
+  "tab4_bonus_lagrange": {
+    "dy": "8.10250000",
+    "formula": "P'(x) = 9*x^2 - 4*x + 5 | Chế độ: Dữ liệu (x, y) — Nội suy Lagrange | Bậc n = 3",
+    "file": "ui_tab4_bonus_lagrange.png",
+    "bytes": 71697
+  },
+  "tc13_hinhthang_xy": {
+    "I": "20.00000000",
+    "aEnable": "off",
+    "nEnable": "off",
+    "note": "Lưới không đều 4 đoạn chia (Δx từ 0.5 đến 1.4).",
+    "file": "ui_tab5_tc13_hinhthang_xy.png",
+    "bytes": 63564
+  },
+  "tc14_hinhthang_fx": {
+    "I": "0.17887169",
+    "exact": "0.17709857",
+    "err": "1.77e-03 (1.001%)",
+    "file": "ui_tab5_tc14_hinhthang_fx.png",
+    "bytes": 66272
+  },
+  "tc15_simpson13": {
+    "I": "0.17710037",
+    "exact": "0.17709857",
+    "err": "1.80e-06 (0.001016%)",
+    "file": "ui_tab5_tc15_simpson13.png",
+    "bytes": 66009
+  },
+  "tc16_simpson38": {
+    "I": "0.17710266",
+    "exact": "0.17709857",
+    "err": "4.09e-06 (0.002307%)",
+    "file": "ui_tab5_tc16_simpson38.png",
+    "bytes": 67146
+  },
+  "tab5_compare12": {
+    "table": [
+      "Hình thang",
+      "Simpson 1/3",
+      "Simpson 3/8",
+      "Simpson hỗn hợp (1/3 + 3/8)",
+      "0.17887169",
+      "0.17710037",
+      "0.17710266",
+      "0.17710037",
+      "1.77e-03",
+      "1.80e-06",
+      "4.09e-06",
+      "1.80e-06",
+      "1.001%",
+      "0.001016%",
+      "0.002307%",
+      "0.001016%",
+      "Công thức Hình thang trên [0, 1] với N = 12 đoạn (h = 0.083333).",
+      "Simpson 1/3 trên [0, 1] với N = 12 đoạn chẵn (h = 0.083333).",
+      "Simpson 3/8 trên [0, 1] với N = 12 đoạn chia hết cho 3 (h = 0.083333).",
+      "N = 12 chẵn: áp dụng trực tiếp Simpson 1/3 (h = 0.083333)."
+    ],
+    "note": "So sánh xong: Simpson 1/3 cho sai số nhỏ nhất (1.80e-06).",
+    "file": "ui_tab5_bonus_compare12.png",
+    "bytes": 77420
+  },
+  "tab5_bonus_mixed7": {
+    "I": "18.66666667",
+    "exact": "18.66666667",
+    "err": "3.55e-15 (1.903e-14%)",
+    "table": [
+      "Hình thang",
+      "Simpson 1/3",
+      "Simpson 3/8",
+      "Simpson hỗn hợp (1/3 + 3/8)",
+      "18.93877551",
+      "Không áp dụng",
+      "Không áp dụng",
+      "18.66666667",
+      "2.72e-01",
+      "—",
+      "—",
+      "3.55e-15",
+      "1.458%",
+      "—",
+      "—",
+      "1.903e-14%",
+      "Công thức Hình thang trên [0, 2] với N = 7 đoạn (h = 0.28571).",
+      "Phương pháp Simpson 1/3 yêu cầu số đoạn chia N là số CHẴN >= 2 (hiện nhập N = 7). Gợi ý: đổi sang N = 8 hoặc chọn \"Simpson hỗn hợp (1/3 + 3/8)\".",
+      "Phương pháp Simpson 3/8 yêu cầu số đoạn chia N CHIA HẾT CHO 3 và >= 3 (hiện nhập N = 7). Gợi ý: đổi sang N = 9 hoặc chọn \"Simpson hỗn hợp (1/3 + 3/8)\".",
+      "N = 7 lẻ: ghép Simpson 1/3 (4 đoạn đầu) + Simpson 3/8 (3 đoạn cuối), h = 0.28571."
+    ],
+    "file": "ui_tab5_bonus_mixed7.png",
+    "bytes": 79950
+  },
+  "tab6_gioithieu": {
+    "rows": 6,
+    "file": "ui_tab6_gioithieu.png",
+    "bytes": 85730
+  }
+}
