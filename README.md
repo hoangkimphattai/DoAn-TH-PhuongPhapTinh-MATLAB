@@ -17,13 +17,13 @@
 | Hạn nộp đồ án | 26/12/2026 |
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
 
-### Phân công công việc và tỷ lệ đóng góp
+### Thành viên nhóm thực hiện
 
-| STT | Họ và tên | MSSV | Vai trò | GitHub | Phần phụ trách chính | Tỷ lệ |
-| :---: | :--- | :---: | :--- | :--- | :--- | :---: |
-| 1 | Hoàng Kim Phát Tài | `24207039` | Nhóm trưởng | [@hoangkimphattai](https://github.com/hoangkimphattai) | Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo | 34% |
-| 2 | Võ Minh Huy | `24207017` | Thành viên | [@vominhhuy3406-del](https://github.com/vominhhuy3406-del) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 2 (Nội suy), Tab 3 (Hồi quy); cộng tác viên kho GitHub | 33% |
-| 3 | Lê Trung Hưng | `24207053` | Thành viên | [@lehung19](https://github.com/lehung19) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 4 (Đạo hàm), Tab 5 (Tích phân), phân tích hạn chế và đề xuất; cộng tác viên kho GitHub | 33% |
+| STT | Họ và tên | MSSV | Vai trò | GitHub | Phần phụ trách chính |
+| :---: | :--- | :---: | :--- | :--- | :--- |
+| 1 | Hoàng Kim Phát Tài | `24207039` | Nhóm trưởng | [@hoangkimphattai](https://github.com/hoangkimphattai) | Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo |
+| 2 | Võ Minh Huy | `24207017` | Thành viên | [@vominhhuy3406-del](https://github.com/vominhhuy3406-del) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 2 (Nội suy), Tab 3 (Hồi quy); cộng tác viên kho GitHub |
+| 3 | Lê Trung Hưng | `24207053` | Thành viên | [@lehung19](https://github.com/lehung19) | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 4 (Đạo hàm), Tab 5 (Tích phân), phân tích hạn chế và đề xuất; cộng tác viên kho GitHub |
 
 ## 2. Ảnh chụp giao diện thực tế (`DoAnPPT.mlapp`)
 
@@ -48,7 +48,7 @@
 | Tab 3: Hồi quy | Nhập dữ liệu $(x, y)$ và $x^*$; hồi quy Tuyến tính, Hàm mũ ($a x^b$), Mũ $e$ ($a e^{bx}$); xuất phương trình, $\hat{y}(x^*)$, hệ số xác định $R^2$ và đồ thị. | Bổ sung 2 mô hình Logarit ($a + b\ln x$) và Bão hòa ($\frac{ax}{b+x}$); báo cáo song song $R^2$ không gian gốc, $R^2$ tuyến tính hóa và RMSE; nút So sánh 5 mô hình tự xếp hạng theo $R^2$ gốc. |
 | Tab 4: Đạo hàm | Chế độ Hàm số $f(x)$ và Dữ liệu $(x, y)$; chọn sai phân Tiến, Lùi, Trung tâm và bậc sai số $O(h)$, $O(h^2)$; tự khóa ô $h$ ở chế độ dữ liệu và khóa bậc sai số khi chọn Trung tâm. | Đạo hàm nội suy Lagrange (`DaoHamNoiSuyLagrange`) tính $P'(x_0)$ tại mọi điểm $x_0$ nằm ngoài nút lưới và hỗ trợ lưới không đều, kèm đường tiếp tuyến tại $x_0$. |
 | Tab 5: Tích phân | Chế độ Dữ liệu $(x, y)$ và Hàm số $f(x)$; tích phân Hình thang, Simpson 1/3, Simpson 3/8; tự khóa $a, b, N$ ở chế độ dữ liệu; kiểm tra chặt điều kiện $N$ chẵn (1/3) và $N \bmod 3 = 0$ (3/8). | Simpson hỗn hợp (`TichPhanSimpsonHonHop`) tính cho mọi $N \ge 3$ kể cả $N$ lẻ (kết hợp Simpson 1/3 và 3/8, giữ bậc sai số $O(h^4)$); nút So sánh 3 phương pháp; tô miền diện tích tích phân sạch cảnh báo trên R2026b. |
-| Tab 6: Giới thiệu | Thông tin trường, khoa, lớp `24DTV_DKD1`, giảng viên Huỳnh Quốc Thịnh, bảng phân công thành viên (`34% / 33% / 33%`), liên kết GitHub và tóm tắt bộ hàm. | Nút mở nhanh kho GitHub và bảng tóm tắt cấu trúc 27 hàm tính toán. |
+| Tab 6: Giới thiệu | Thông tin trường, khoa, lớp `24DTV_DKD1`, giảng viên Huỳnh Quốc Thịnh, thông tin thành viên nhóm, liên kết GitHub và tóm tắt bộ hàm. | Nút mở nhanh kho GitHub và bảng tóm tắt cấu trúc 27 hàm tính toán. |
 
 ## 4. Cấu trúc mã nguồn
 
