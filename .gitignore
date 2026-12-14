@@ -1,0 +1,21 @@
+# MATLAB temporary & auto-save files
+*.asv
+*.autosave
+*.m~
+*.mat
+!tests/*.mat
+slprj/
+*.mex*
+*.p
+
+# Temporary screenshots / build logs
+*.log
+*.tmp
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
