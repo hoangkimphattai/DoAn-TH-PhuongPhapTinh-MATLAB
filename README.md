@@ -16,6 +16,7 @@
 | Giảng viên hướng dẫn | Huỳnh Quốc Thịnh |
 | Hạn nộp đồ án | 26/12/2026 |
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
+| Tiến trình đồ án | [docs/tientrinh.md](docs/tientrinh.md) |
 
 ### Thành viên nhóm thực hiện
 
@@ -88,7 +89,7 @@ DoAn-TH-PhuongPhapTinh-MATLAB/
 ├── LICENSE                           # Bản quyền và lưu ý liêm chính học thuật
 ├── README.md                         # Tài liệu tổng quan dự án
 ├── docs/
-│   └── OnTapVanDap.md                # Tài liệu ôn tập vấn đáp (Phần A: Nhóm trưởng, Phần B: Thành viên)
+│   └── tientrinh.md                  # Tiến trình thực hiện và lộ trình phát triển đồ án
 ├── functions/                        # 27 hàm độc lập, thuần số học, không phụ thuộc syms
 │   ├── common/
 │   │   ├── formatPolynomial.m        # Định dạng chuỗi đa thức từ vector hệ số
