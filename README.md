@@ -7,7 +7,7 @@
 
 `DoAnPPT.mlapp` là ứng dụng MATLAB App Designer giải 5 bài toán của học phần Thực hành Phương pháp tính: tìm nghiệm phương trình phi tuyến, nội suy đa thức, hồi quy thực nghiệm, đạo hàm số và tích phân số. Toàn bộ 27 hàm tính toán nằm tách riêng trong thư mục `functions/`, chạy thuần số học không cần Symbolic Math Toolbox (`syms`), kèm bộ kiểm thử tự động 22/22 test case và các tính năng điểm cộng.
 
-## 1. Thông tin học phần và nhóm thực hiện
+## 1. Thông tin học phần và nhóm thực hiện.
 
 | Thông tin | Chi tiết |
 | :--- | :--- |
