@@ -48,6 +48,7 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 20/12/2026 | Tài liệu (`README.md`) | Đồng bộ các commit của hai cộng tác viên trên `main` và khôi phục hai dòng bị sửa nhầm trong `README.md` về đúng nội dung bản `e1e0eea`. |
 | 15/12/2026 | Tài liệu (`docs/`, `README.md`) | Thay `docs/OnTapVanDap.md` bằng `docs/tientrinh.md` do đồ án không có phần demo thuyết trình trên lớp; cập nhật liên kết và cây thư mục trong `README.md`. |
 | 15/12/2026 | Phát hành (`v0.1.0`) | Tạo tag `v0.1.0`, đóng gói tệp `DoAnPPT-v0.1.0-MATLAB.zip` và đăng bản `Pre-release` trên GitHub Releases. |
 | 15/12/2026 | Tài liệu (`README.md`) | Bỏ tỷ lệ đóng góp khỏi trang chủ repo (giữ riêng cho báo cáo nộp giảng viên) và bổ sung khung ảnh đại diện của 3 thành viên. |
