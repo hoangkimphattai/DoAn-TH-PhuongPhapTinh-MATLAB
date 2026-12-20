@@ -183,7 +183,7 @@ Nếu chỉ kiểm tra $f(x_0)f''(x_0) > 0$ tại hai đầu mút, phương phá
 
 Các mô hình hàm mũ, mũ $e$ và bão hòa đều tuyến tính hóa trước khi giải bình phương tối thiểu, nên $R^2$ trên trục biến đổi không dùng trực tiếp để xếp hạng chéo với mô hình tuyến tính. Ứng dụng tính lại giá trị dự đoán trên không gian gốc $y_i$, báo cáo song song $R^2$ gốc, $R^2$ tuyến tính hóa và RMSE, rồi xếp hạng 5 mô hình theo $R^2$ gốc.
 
-### Khóa điều khiển theo ngữ cảnh và giữ đúng điều kiện toán học
+### Khóa điều khiển theo ngữ cảnh và giữ đúng điều kiện toán học.
 
 Tab 4 tự khóa ô bước $h$ khi chuyển sang chế độ dữ liệu rời rạc (vì $h$ do lưới $x$ quyết định) và khóa bậc sai số ở $O(h^2)$ khi chọn sai phân trung tâm. Tab 5 khóa các ô $a, b, N$ ở chế độ dữ liệu $(x, y)$. Với Simpson 1/3 và Simpson 3/8, chương trình giữ nguyên quy tắc $N$ chẵn hoặc $N$ chia hết cho 3, báo trạng thái `Không áp dụng` thay vì tự ý đổi số đoạn $N$ của người dùng.
 
