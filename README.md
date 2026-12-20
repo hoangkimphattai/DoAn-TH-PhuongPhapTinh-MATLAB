@@ -51,7 +51,7 @@
 
 | Thành viên | Phần phụ trách chính |
 | :--- | :--- |
-| Hoàng Kim Phát Tài | Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo |
+| Hoàng Kim Phát Tài béo| Kiến trúc hệ thống và giao diện `DoAnPPT.mlapp`, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) và Tab 6 (Giới thiệu nhóm), kiểm thử tích hợp và tổng hợp báo cáo |
 | Võ Minh Huy | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 2 (Nội suy), Tab 3 (Hồi quy); cộng tác viên kho GitHub |
 | Lê Trung Hưng | Thuật toán, lưu đồ, bộ test case và nội dung báo cáo Tab 4 (Đạo hàm), Tab 5 (Tích phân), phân tích hạn chế và đề xuất; cộng tác viên kho GitHub |
 
