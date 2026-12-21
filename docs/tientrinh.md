@@ -17,18 +17,18 @@ Tài liệu này ghi lại các phần việc đã hoàn thành, trạng thái t
 
 ## Những phần đã hoàn thành
 
-### 1. Bộ 27 hàm tính toán thuần số học (`functions/`)
+### 1. Bộ 36 hàm tính toán thuần số học (`functions/`)
 
 Toàn bộ thuật toán được tách khỏi giao diện và cài đặt thuần số học trên MATLAB, không cần Symbolic Math Toolbox (`syms`):
 
 | Thư mục | Số hàm | Nội dung đã cài đặt |
 | :--- | :---: | :--- |
-| `common/` | 3 | `parseFunctionInput.m` kiểm tra danh sách định danh cho phép, hỗ trợ phương trình có dấu `=` (phân biệt chế độ biểu thức và hàm lặp `x = phi(x)`), ký hiệu Unicode, bí danh tiếng Việt (`tg`, `cotg`, `arctg`, `cbrt`); `parseNumericVector.m` nhận hằng số sơ cấp (`pi/2`, `sqrt(2)`) và giới hạn kích thước tránh tràn bộ nhớ; `formatPolynomial.m` làm tròn nhiễu dấu phẩy động ở mức 12 chữ số có nghĩa trước khi định dạng chuỗi đa thức. |
-| `nghiem/` | 4 | Gồm `chiadoi.m`, `lap.m`, `tieptuyen.m`, `daycung.m`. Toàn bộ kiểm tra giá trị thực, trả về cờ `converged` trung thực. Lặp đơn tính hệ số co tối ưu trên khoảng thu hẹp và xuất `phiFormula`; Tiếp tuyến dùng sai phân thích nghi biên hoàn toàn thuần số học; Dây cung hỗ trợ thêm chế độ `illinois` chống trì trệ. |
-| `noisuy/` | 6 | Gồm `Lagrange.m`, `LagrangePoly.m`, `DividedDifference.m`, `NewtonForm.m`, `NewtonInterpolation.m`, `NewtonPoly.m`. Hệ số đa thức tính trực tiếp qua phép tích chập `conv`, kiểm tra trùng mốc theo sai số tương đối, bảo đảm chuỗi đa thức rút gọn của Newton và Lagrange khớp nhau hoàn toàn. |
-| `hoiquy/` | 6 | Gồm `HoiQuyTuyenTinh.m` (bình phương cực tiểu tâm hóa tránh mất chữ số ở miền lớn), `HoiQuyHamMu.m`, `HoiQuyMuE.m` (dự đoán theo miền log tránh tràn số ở mốc năm 2020+), `HoiQuyLogarit.m`, `HoiQuyBaoHoa.m` (cảnh báo tiệm cận đứng nằm trong miền dữ liệu) và `SoSanhHoiQuy.m` xếp hạng 5 mô hình theo $R^2$ gốc và RMSE. |
-| `daoham/` | 3 | `DaoHamHamSo.m` và `DaoHamDuLieu.m` tính sai phân Tiến, Lùi ($O(h)$, $O(h^2)$) và Trung tâm ($O(h^2)$) với kiểm tra lưới đều tương đối và sai phân tham chiếu thuần số học. `DaoHamNoiSuyLagrange.m` tịnh tiến trục về $u = x - x_0$ giúp đạo hàm chính xác cả với chuỗi năm lớn. |
-| `tichphan/` | 5 | Gồm `TichPhanHinhThang.m`, `TichPhanHinhThangXY.m`, `TichPhanSimpson13.m`, `TichPhanSimpson38.m`, `TichPhanSimpsonHonHop.m`. Hỗ trợ chuẩn cận bằng nhau ($a = b$), cận đảo ($a > b$ giữ đúng dấu âm trên cả Simpson hỗn hợp), giới hạn $N \le 10^6$ và kiểm tra mốc trùng ở chế độ dữ liệu. |
+| `common/` | 5 | `parseFunctionInput.m` kiểm tra danh sách định danh cho phép, hỗ trợ phương trình có dấu `=` (phân biệt chế độ biểu thức và hàm lặp `x = phi(x)`), ký hiệu Unicode, bí danh tiếng Việt (`tg`, `cotg`, `arctg`, `cbrt`); `parseNumericVector.m` nhận hằng số sơ cấp (`pi/2`, `sqrt(2)`) và giới hạn kích thước tránh tràn bộ nhớ; `formatPolynomial.m` làm tròn nhiễu dấu phẩy động ở mức 12 chữ số có nghĩa; `parseTableFile.m` nhập cặp `(x, y)` từ `.csv`/`.txt`/`.xlsx`; `exportTableCsv.m` xuất bảng CSV chuẩn RFC 4180 kèm UTF-8 BOM hiển thị chuẩn dấu tiếng Việt trên Excel Windows. |
+| `nghiem/` | 5 | Gồm `chiadoi.m`, `lap.m`, `tieptuyen.m`, `daycung.m` và `cattuyen.m` (phương pháp Cát tuyến hội tụ siêu tuyến tính không cần đạo hàm). Toàn bộ kiểm tra giá trị thực, trả về cờ `converged` trung thực. Lặp đơn tính hệ số co tối ưu trên khoảng thu hẹp và xuất `phiFormula`; Tiếp tuyến dùng sai phân thích nghi biên hoàn toàn thuần số học; Dây cung hỗ trợ thêm chế độ `illinois` chống trì trệ. |
+| `noisuy/` | 7 | Gồm `Lagrange.m`, `LagrangePoly.m`, `DividedDifference.m`, `NewtonForm.m`, `NewtonInterpolation.m`, `NewtonPoly.m` và `SplineBacBa.m` (Natural Cubic Spline giải hệ tam đường chéo bằng thuật toán Thomas $O(n)$, trơn $C^2$, triệt tiêu dao động Runge). Hệ số đa thức tính trực tiếp qua phép tích chập `conv`, kiểm tra trùng mốc theo sai số tương đối, bảo đảm chuỗi đa thức rút gọn của Newton và Lagrange khớp nhau hoàn toàn. |
+| `hoiquy/` | 7 | Gồm `HoiQuyTuyenTinh.m` (bình phương cực tiểu tâm hóa tránh mất chữ số ở miền lớn), `HoiQuyHamMu.m`, `HoiQuyMuE.m` (dự đoán theo miền log tránh tràn số ở mốc năm 2020+), `HoiQuyLogarit.m`, `HoiQuyBaoHoa.m` (cảnh báo tiệm cận đứng nằm trong miền dữ liệu), `HoiQuyDaThuc.m` (đa thức bậc `1..6` dùng quy chuẩn trục và phân tích QR kèm $R^2$ hiệu chỉnh) và `SoSanhHoiQuy.m` hỗ trợ xếp hạng 5 hoặc 6 mô hình theo $R^2$ gốc và RMSE. |
+| `daoham/` | 5 | `DaoHamHamSo.m`, `DaoHamDuLieu.m` (sai phân cấp 1 Tiến/Lùi/Trung tâm), `DaoHamNoiSuyLagrange.m` (tịnh tiến $u = x - x_0$), `DaoHamRichardson.m` (ngoại suy Richardson tăng bậc $O(h^2) \to O(h^8)$ có bảo vệ dừng sớm trước nhiễu làm tròn) và `DaoHamCap2.m` (đạo hàm cấp 2 $f''(x_0)$ cả chế độ hàm số và dữ liệu lưới đều đến $O(h^4)$). |
+| `tichphan/` | 7 | Gồm `TichPhanHinhThang.m`, `TichPhanHinhThangXY.m`, `TichPhanSimpson13.m`, `TichPhanSimpson38.m`, `TichPhanSimpsonHonHop.m`, `TichPhanRomberg.m` (hình thang đệ quy kết hợp Richardson) và `TichPhanGaussLegendre.m` (cầu phương 2 đến 5 điểm dạng đơn và ghép đoạn con, chính xác tuyệt đối đa thức bậc $2m-1$). Toàn bộ hỗ trợ chuẩn $a = b$ và đảo cận $a > b$. |
 
 ### 2. Giao diện App Designer `DoAnPPT.mlapp` và kiểm thử
 
@@ -38,7 +38,7 @@ Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc
 - Khóa giao diện nền sáng trên MATLAB R2025a+, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng để tránh ngắt dòng ngoài ý muốn, bổ sung vẽ đồ thị chống tiệm cận và nút mở nhanh kho GitHub ở Tab 6.
 - Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 để không bị kẹt ở mục Lagrange.
 - `DoAnPPT_Source.m` được tạo song song và giữ giống từng dòng với `DoAnPPT.mlapp` để theo dõi thay đổi trên Git.
-- Bộ kiểm thử `tests/run_all_tests.m` hiện đạt 28/28 trường hợp kiểm thử, bao gồm 22 bài gốc theo rubric và 6 nhóm bài kiểm thử hồi quy cho các trường hợp biên số học của bản `v0.1.1`.
+- Bộ kiểm thử `tests/run_all_tests.m` hiện đạt 50/50 trường hợp kiểm thử, bao gồm 22 bài gốc theo rubric, 6 nhóm bài kiểm thử hồi quy của `v0.1.1` và 22 bài kiểm định cho 9 thuật toán mới cùng bậc hội tụ thực nghiệm của `v0.2.0`.
 
 ### 3. Kho GitHub và các bản phát hành
 
@@ -50,6 +50,7 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Lõi thuật toán & kiểm thử (`v0.2.0` phần 1) | Bổ sung 9 hàm thuần số học mới (`27 -> 36` hàm: `parseTableFile`, `exportTableCsv`, `cattuyen`, `SplineBacBa`, `HoiQuyDaThuc`, `DaoHamRichardson`, `DaoHamCap2`, `TichPhanRomberg`, `TichPhanGaussLegendre`), mở rộng `SoSanhHoiQuy` hỗ trợ 6 mô hình và $R^2$ hiệu chỉnh, nâng bộ kiểm thử tự động lên 50/50 bài đạt. |
 | 21/12/2026 | Kiến trúc mô-đun (`scripts/`) | Tách `scripts/app_ui_spec.m` và `scripts/app_logic_template.m` sang `scripts/ui/` (8 tệp) và `scripts/logic/` (7 tệp) giữ nguyên toàn bộ hành vi (`241/241` thành phần, `27/27` callback, 0 cảnh báo, `DoAnPPT_Source.m` trùng khớp từng dòng, 28/28 bài kiểm thử đạt). |
 | 21/12/2026 | Lõi thuật toán, UI, kiểm thử (`v0.1.1`) | Sửa toàn bộ lỗi biên trên 27 hàm (đảo cận Simpson hỗn hợp, tràn số hồi quy mũ, tâm hóa OLS, tịnh tiến Lagrange, bộ phân tích cú pháp hỗ trợ `=` và Unicode); khóa nền sáng R2025a+, sửa tiêu đề bảng, gỡ kẹt Tab 4 Lagrange, thêm nút GitHub ở Tab 6, nâng kiểm thử lên 28/28 và gắn tag `v0.1.1`. |
 | 20/12/2026 | Tài liệu (`README.md`) | Đồng bộ các commit của hai cộng tác viên trên `main` và khôi phục hai dòng bị sửa nhầm trong `README.md` về đúng nội dung bản `e1e0eea`. |
