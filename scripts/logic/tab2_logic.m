@@ -69,7 +69,7 @@ try
             tblCell{i, 5} = sprintf('%.6g', sInfo.coeffs(i, 3));
             tblCell{i, 6} = sprintf('%.6g', sInfo.coeffs(i, 4));
         end
-        setTableSchema(app, app.T2Table, tblCell, ...
+        app.T2Table = setTableSchema(app, app.T2Table, tblCell, ...
             {'Đoạn i', 'Khoảng x', 'a_i', 'b_i', 'c_i', 'd_i'}, ...
             {56, 128, '1x', '1x', '1x', '1x'});
 
@@ -136,7 +136,7 @@ try
             tblCell{r, c + 1} = '';
         end
     end
-    setTableSchema(app, app.T2Table, tblCell, colNames, repmat({'1x'}, 1, n + 1));
+    app.T2Table = setTableSchema(app, app.T2Table, tblCell, colNames, repmat({'1x'}, 1, n + 1));
 
     ax = app.T2Axes;
     cla(ax, 'reset');
@@ -180,12 +180,12 @@ try
     app.T2KpiDiffVal.Text   = sprintf('%.2e', valDiffSN);
     app.T2PolyArea.Value    = {['Đa thức rút gọn: ' sN], '', ['Dạng Newton: ' nStr], '', sInfo.note};
 
-    setTableSchema(app, app.T2Table, { ...
+    app.T2Table = setTableSchema(app, app.T2Table, { ...
         'Nội suy Newton',        sprintf('%.10f', yN), '0',                    sN; ...
         'Nội suy Lagrange',      sprintf('%.10f', yL), sprintf('%.2e', valDiffNL), sL; ...
         'Spline bậc 3 tự nhiên', sprintf('%.10f', yS), sprintf('%.2e', valDiffSN), sInfo.note}, ...
-        {'Phương pháp', 'Giá trị tại x*', 'Chênh lệch vs Newton', 'Biểu diễn / Ghi chú'}, ...
-        {140, 112, 120, '1x'});
+        {'Phương pháp', 'Giá trị tại x*', 'Chênh lệch', 'Biểu diễn / Ghi chú'}, ...
+        {148, 108, 96, '1x'});
 
     setNote(app, app.T2NoteLbl, sprintf('Đối chiếu 3 PP xong: |P_N - P_L| = %.2e; |S(x*) - P_N(x*)| = %.2e.', valDiffNL, valDiffSN), 'ok');
 

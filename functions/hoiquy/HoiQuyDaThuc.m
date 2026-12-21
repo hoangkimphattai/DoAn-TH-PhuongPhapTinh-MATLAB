@@ -75,10 +75,10 @@ function [coeffs, r2Orig, r2Adj, info] = HoiQuyDaThuc(x, y, deg)
     yCheck = polyval(coeffs, x);
     yScale = max(1, max(abs(y)));
     if all(isfinite(coeffs)) && max(abs(yCheck - yFit)) <= 1e-4 * yScale
-        eqStr = ['y = ' formatPolynomial(coeffs, 6)];
+        eqStr = ['y = ' formatPolynomial(coeffs, 'x', 6)];
     else
         eqStr = sprintf('y = %s  (u = (x - %.6g)/%.6g)', ...
-            strrep(formatPolynomial(cScaled, 6), 'x', 'u'), mu, sigma);
+            formatPolynomial(cScaled, 'u', 6), mu, sigma);
     end
 
     info = struct( ...

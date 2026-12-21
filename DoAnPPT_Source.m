@@ -478,11 +478,42 @@ classdef DoAnPPT < matlab.apps.AppBase
             end
         end
 
-        function setTableSchema(~, tbl, data, colNames, colWidths)
-            tbl.ColumnName = colNames;
-            tbl.ColumnWidth = colWidths;
-            tbl.Data = data;
-            drawnow;
+        function tbl = setTableSchema(~, tbl, data, colNames, colWidths)
+            prevDataCols = size(tbl.Data, 2);
+            prevHdrCols = 0;
+            if iscell(tbl.ColumnName)
+                prevHdrCols = numel(tbl.ColumnName);
+            end
+            prevCols = max(prevDataCols, prevHdrCols);
+            newCols = numel(colNames);
+
+            if prevCols ~= newCols && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
+                parentGrid = tbl.Parent;
+                rowIdx = tbl.Layout.Row;
+                colIdx = tbl.Layout.Column;
+                fName = tbl.FontName;
+                fSize = tbl.FontSize;
+                fgCol = tbl.ForegroundColor;
+                bgCol = tbl.BackgroundColor;
+                delete(tbl);
+                tbl = uitable(parentGrid, ...
+                    'Data', data, ...
+                    'ColumnName', colNames, ...
+                    'ColumnWidth', colWidths, ...
+                    'RowName', {}, ...
+                    'FontName', fName, ...
+                    'FontSize', fSize, ...
+                    'ForegroundColor', fgCol, ...
+                    'BackgroundColor', bgCol);
+                tbl.Layout.Row = rowIdx;
+                tbl.Layout.Column = colIdx;
+                drawnow;
+            else
+                tbl.Data = data;
+                tbl.ColumnName = colNames;
+                tbl.ColumnWidth = colWidths;
+                drawnow;
+            end
         end
 
         function updateT1Controls(app)
@@ -924,7 +955,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                         tblCell{r, c} = sprintf('%.6g', histMat(r, c));
                     end
                 end
-                setTableSchema(app, app.T1Table, tblCell, colNames, colWidths);
+                app.T1Table = setTableSchema(app, app.T1Table, tblCell, colNames, colWidths);
 
                 if isempty(histMat)
                     kVec = 0; errVec = abs(info.error);
@@ -1026,9 +1057,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                     end
                 end
 
-                setTableSchema(app, app.T1Table, tblCell, ...
+                app.T1Table = setTableSchema(app, app.T1Table, tblCell, ...
                     {'Phương pháp', 'Nghiệm x*', 'Bước', 'Độ lớn f(x*)', 'Trạng thái / Ghi chú'}, ...
-                    {138, 92, 48, 82, '1x'});
+                    {152, 96, 54, 96, '1x'});
 
                 if isfinite(bestRoot)
                     app.T1KpiRootVal.Text = sprintf('%.8f', bestRoot);
@@ -1152,7 +1183,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                         tblCell{i, 5} = sprintf('%.6g', sInfo.coeffs(i, 3));
                         tblCell{i, 6} = sprintf('%.6g', sInfo.coeffs(i, 4));
                     end
-                    setTableSchema(app, app.T2Table, tblCell, ...
+                    app.T2Table = setTableSchema(app, app.T2Table, tblCell, ...
                         {'Đoạn i', 'Khoảng x', 'a_i', 'b_i', 'c_i', 'd_i'}, ...
                         {56, 128, '1x', '1x', '1x', '1x'});
 
@@ -1219,7 +1250,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                         tblCell{r, c + 1} = '';
                     end
                 end
-                setTableSchema(app, app.T2Table, tblCell, colNames, repmat({'1x'}, 1, n + 1));
+                app.T2Table = setTableSchema(app, app.T2Table, tblCell, colNames, repmat({'1x'}, 1, n + 1));
 
                 ax = app.T2Axes;
                 cla(ax, 'reset');
@@ -1265,12 +1296,12 @@ classdef DoAnPPT < matlab.apps.AppBase
                 app.T2KpiDiffVal.Text   = sprintf('%.2e', valDiffSN);
                 app.T2PolyArea.Value    = {['Đa thức rút gọn: ' sN], '', ['Dạng Newton: ' nStr], '', sInfo.note};
 
-                setTableSchema(app, app.T2Table, { ...
+                app.T2Table = setTableSchema(app, app.T2Table, { ...
                     'Nội suy Newton',        sprintf('%.10f', yN), '0',                    sN; ...
                     'Nội suy Lagrange',      sprintf('%.10f', yL), sprintf('%.2e', valDiffNL), sL; ...
                     'Spline bậc 3 tự nhiên', sprintf('%.10f', yS), sprintf('%.2e', valDiffSN), sInfo.note}, ...
-                    {'Phương pháp', 'Giá trị tại x*', 'Chênh lệch vs Newton', 'Biểu diễn / Ghi chú'}, ...
-                    {140, 112, 120, '1x'});
+                    {'Phương pháp', 'Giá trị tại x*', 'Chênh lệch', 'Biểu diễn / Ghi chú'}, ...
+                    {148, 108, 96, '1x'});
 
                 setNote(app, app.T2NoteLbl, sprintf('Đối chiếu 3 PP xong: |P_N - P_L| = %.2e; |S(x*) - P_N(x*)| = %.2e.', valDiffNL, valDiffSN), 'ok');
 
@@ -1452,7 +1483,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                     tblCell{k, 4} = sprintf('%.5g', yFit(k));
                     tblCell{k, 5} = sprintf('%.3e', y(k) - yFit(k));
                 end
-                setTableSchema(app, app.T3Table, tblCell, ...
+                app.T3Table = setTableSchema(app, app.T3Table, tblCell, ...
                     {'STT', 'x_i', 'y_i thực tế', 'ŷ_i mô hình', 'Phần dư e_i'}, ...
                     {48, '1x', '1x', '1x', '1x'});
 
@@ -1535,10 +1566,6 @@ classdef DoAnPPT < matlab.apps.AppBase
                         tblCell{k, 7} = '—';
                     end
                 end
-                setTableSchema(app, app.T3Table, tblCell, ...
-                    {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² hiệu chỉnh', 'R² tuyến tính', 'RMSE'}, ...
-                    {42, 118, '1x', 62, 74, 78, 62});
-
                 ax = app.T3Axes;
                 cla(ax, 'reset');
                 hold(ax, 'on');
@@ -1567,6 +1594,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                 hold(ax, 'off');
                 legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.0, 'Interpreter', 'none');
                 styleAxes(app, ax, sprintf('So sánh 6 mô hình hồi quy (gồm Đa thức bậc %d)', polyDeg), 'x', 'y');
+                app.T3Table = setTableSchema(app, app.T3Table, tblCell, ...
+                    {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² h.chỉnh', 'R² t.tính', 'RMSE'}, ...
+                    {50, 124, '1x', 66, 78, 74, 62});
                 app.LastSummary.t3 = sprintf('[So sánh 6 mô hình hồi quy] #1 %s | %s | R² gốc = %.6f, R²_adj = %s, RMSE = %.5g', ...
                     best.name, best.eqStr, best.r2Original, fmtFinite(app, best.r2Adj, '%.6f', 'N/A'), best.rmse);
             catch ME
@@ -1765,13 +1795,13 @@ classdef DoAnPPT < matlab.apps.AppBase
                                 end
                             end
                         end
-                        setTableSchema(app, app.T4Table, rData, rCols, [{54, 78}, repmat({'1x'}, 1, nL)]);
+                        app.T4Table = setTableSchema(app, app.T4Table, rData, rCols, [{54, 78}, repmat({'1x'}, 1, nL)]);
                     else
-                        setTableSchema(app, app.T4Table, { ...
+                        app.T4Table = setTableSchema(app, app.T4Table, { ...
                             info.methodLabel, info.orderLabel, sprintf('%.10f', dy), ...
                             fmtFinite(app, info.absErr, '%.2e', '—'), info.formulaStr}, ...
-                            {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số tuyệt đối', 'Công thức / Ghi chú'}, ...
-                            {150, 74, 118, 92, '1x'});
+                            {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số', 'Công thức / Ghi chú'}, ...
+                            {152, 76, 114, 92, '1x'});
                     end
 
                     ax = app.T4Axes;
@@ -1809,10 +1839,10 @@ classdef DoAnPPT < matlab.apps.AppBase
                     app.T4KpiErrVal.Text   = sprintf('h ≈ %.5g (%s)', info.h, info.orderLabel);
                     app.T4FormulaArea.Value = {info.formulaStr, sprintf('Chế độ: %s | %s', info.mode, info.orderLabel)};
 
-                    setTableSchema(app, app.T4Table, { ...
+                    app.T4Table = setTableSchema(app, app.T4Table, { ...
                         info.methodLabel, info.orderLabel, sprintf('%.10f', dy), '—', info.formulaStr}, ...
-                        {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số tuyệt đối', 'Công thức / Ghi chú'}, ...
-                        {150, 74, 118, 92, '1x'});
+                        {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số', 'Công thức / Ghi chú'}, ...
+                        {152, 76, 114, 92, '1x'});
 
                     ax = app.T4Axes;
                     cla(ax, 'reset');
@@ -1963,9 +1993,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                     end
                 end
 
-                setTableSchema(app, app.T4Table, tblCell, ...
-                    {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số tuyệt đối', 'Ghi chú'}, ...
-                    {148, 72, 114, 92, '1x'});
+                app.T4Table = setTableSchema(app, app.T4Table, tblCell, ...
+                    {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số', 'Ghi chú'}, ...
+                    {152, 76, 114, 92, '1x'});
 
                 if isempty(bestInfo)
                     bestInfo = firstInfo;
@@ -2196,16 +2226,16 @@ classdef DoAnPPT < matlab.apps.AppBase
                             rData{r, 5} = sprintf('%.2e', abs(Rtbl(r, r) - Rtbl(r - 1, r - 1)));
                         end
                     end
-                    setTableSchema(app, app.T5Table, rData, ...
+                    app.T5Table = setTableSchema(app, app.T5Table, rData, ...
                         {'Tầng k', 'Số đoạn N', 'R(k,1) Hình thang', 'R(k,k) Romberg', 'Ước lượng sai số'}, ...
                         {70, 78, '1x', '1x', 110});
                 else
-                    setTableSchema(app, app.T5Table, { ...
+                    app.T5Table = setTableSchema(app, app.T5Table, { ...
                         info.methodLabel, sprintf('%.10f', IVal), ...
                         fmtFinite(app, info.absErr, '%.2e', '—'), ...
                         fmtFinite(app, info.relErrPct, '%.4g%%', '—'), info.note}, ...
                         {'Phương pháp', 'Giá trị I', 'Sai số', 'Sai số (%)', 'Ghi chú'}, ...
-                        {148, 108, 82, 72, '1x'});
+                        {142, 96, 76, 76, '1x'});
                 end
 
                 plotIntegralArea(app, fxPlot, info, info.methodLabel);
@@ -2289,9 +2319,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                     end
                 end
 
-                setTableSchema(app, app.T5Table, tblCell, ...
+                app.T5Table = setTableSchema(app, app.T5Table, tblCell, ...
                     {'Phương pháp', 'Giá trị I', 'Sai số', 'Sai số (%)', 'Ghi chú'}, ...
-                    {150, 108, 82, 72, '1x'});
+                    {142, 96, 76, 76, '1x'});
 
                 if isempty(bestInfo)
                     bestInfo = firstValidInfo;
@@ -2439,7 +2469,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             app.HeaderMetaLabel.FontColor = [0.82 0.89 1];
             app.HeaderMetaLabel.Layout.Row = 1;
             app.HeaderMetaLabel.Layout.Column = 2;
-            app.HeaderMetaLabel.Text = 'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1 · v0.2.0';
+            app.HeaderMetaLabel.Text = 'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1';
 
             % Create BodyGrid
             app.BodyGrid = uigridlayout(app.MainGrid);
@@ -4007,8 +4037,8 @@ classdef DoAnPPT < matlab.apps.AppBase
 
             % Create T3Table
             app.T3Table = uitable(app.T3RightGrid);
-            app.T3Table.ColumnName = {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² hiệu chỉnh', 'R² tuyến tính', 'RMSE'};
-            app.T3Table.ColumnWidth = {42, 118, '1x', 62, 74, 78, 62};
+            app.T3Table.ColumnName = {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² h.chỉnh', 'R² t.tính', 'RMSE'};
+            app.T3Table.ColumnWidth = {50, 124, '1x', 66, 78, 74, 62};
             app.T3Table.RowName = {};
             app.T3Table.FontName = 'Segoe UI';
             app.T3Table.FontSize = 10;
@@ -4590,8 +4620,8 @@ classdef DoAnPPT < matlab.apps.AppBase
 
             % Create T4Table
             app.T4Table = uitable(app.T4RightGrid);
-            app.T4Table.ColumnName = {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số tuyệt đối', 'Ghi chú'};
-            app.T4Table.ColumnWidth = {145, 76, 110, 92, '1x'};
+            app.T4Table.ColumnName = {'Phương pháp', 'Bậc sai số', 'Giá trị đạo hàm', 'Sai số', 'Ghi chú'};
+            app.T4Table.ColumnWidth = {152, 76, 114, 92, '1x'};
             app.T4Table.RowName = {};
             app.T4Table.FontName = 'Segoe UI';
             app.T4Table.FontSize = 10;
@@ -5188,7 +5218,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             % Create T5Table
             app.T5Table = uitable(app.T5RightGrid);
             app.T5Table.ColumnName = {'Phương pháp', 'Giá trị I', 'Sai số', 'Sai số (%)', 'Ghi chú'};
-            app.T5Table.ColumnWidth = {145, 92, 82, 72, '1x'};
+            app.T5Table.ColumnWidth = {142, 96, 76, 76, '1x'};
             app.T5Table.RowName = {};
             app.T5Table.FontName = 'Segoe UI';
             app.T5Table.FontSize = 10;
@@ -5241,7 +5271,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             app.T6HeroTitle.FontColor = [0.059 0.165 0.373];
             app.T6HeroTitle.Layout.Row = 1;
             app.T6HeroTitle.Layout.Column = 1;
-            app.T6HeroTitle.Text = 'ĐỒ ÁN THỰC HÀNH PHƯƠNG PHÁP TÍNH - ỨNG DỤNG MATLAB APP DESIGNER (v0.2.0)';
+            app.T6HeroTitle.Text = 'ĐỒ ÁN THỰC HÀNH PHƯƠNG PHÁP TÍNH - ỨNG DỤNG MATLAB APP DESIGNER';
 
             % Create T6HeroSub
             app.T6HeroSub = uilabel(app.T6HeroGrid);
@@ -5507,7 +5537,7 @@ classdef DoAnPPT < matlab.apps.AppBase
 
             % Create T6FeatureTable
             app.T6FeatureTable = uitable(app.T6SummaryGrid);
-            app.T6FeatureTable.ColumnName = {'Phân hệ', 'Phương pháp cốt lõi (Rubric)', 'Tính năng mở rộng (v0.2.0)', 'Thư mục hàm độc lập'};
+            app.T6FeatureTable.ColumnName = {'Phân hệ', 'Phương pháp cốt lõi (Rubric)', 'Tính năng mở rộng', 'Thư mục hàm độc lập'};
             app.T6FeatureTable.ColumnWidth = {125, '10x', '11x', 175};
             app.T6FeatureTable.RowName = {};
             app.T6FeatureTable.FontName = 'Segoe UI';

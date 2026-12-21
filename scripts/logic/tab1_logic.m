@@ -107,7 +107,7 @@ try
             tblCell{r, c} = sprintf('%.6g', histMat(r, c));
         end
     end
-    setTableSchema(app, app.T1Table, tblCell, colNames, colWidths);
+    app.T1Table = setTableSchema(app, app.T1Table, tblCell, colNames, colWidths);
 
     if isempty(histMat)
         kVec = 0; errVec = abs(info.error);
@@ -207,9 +207,9 @@ try
         end
     end
 
-    setTableSchema(app, app.T1Table, tblCell, ...
+    app.T1Table = setTableSchema(app, app.T1Table, tblCell, ...
         {'Phương pháp', 'Nghiệm x*', 'Bước', 'Độ lớn f(x*)', 'Trạng thái / Ghi chú'}, ...
-        {138, 92, 48, 82, '1x'});
+        {152, 96, 54, 96, '1x'});
 
     if isfinite(bestRoot)
         app.T1KpiRootVal.Text = sprintf('%.8f', bestRoot);

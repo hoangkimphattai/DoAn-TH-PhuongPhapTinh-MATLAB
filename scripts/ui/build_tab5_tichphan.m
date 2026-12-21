@@ -89,5 +89,5 @@ function S = build_tab5_tichphan(S, tg, C, K)
     [~, S] = K.mkAxes(S, t5AxG, 'T5Axes', 'T5AxesGrid', 1, 1, 'Miền diện tích tích phân xác định', 'x', 'f(x)');
 
     [~, S] = K.mkTable(S, t5RG, 'T5Table', 'T5RightGrid', 4, 1, ...
-        {'Phương pháp', 'Giá trị I', 'Sai số', 'Sai số (%)', 'Ghi chú'}, {145, 92, 82, 72, '1x'});
+        {'Phương pháp', 'Giá trị I', 'Sai số', 'Sai số (%)', 'Ghi chú'}, {142, 96, 76, 76, '1x'});
 end

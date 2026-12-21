@@ -225,11 +225,42 @@ populateAboutTable(app);
             end
         end
 
-        function setTableSchema(~, tbl, data, colNames, colWidths)
-            tbl.ColumnName = colNames;
-            tbl.ColumnWidth = colWidths;
-            tbl.Data = data;
-            drawnow;
+        function tbl = setTableSchema(~, tbl, data, colNames, colWidths)
+            prevDataCols = size(tbl.Data, 2);
+            prevHdrCols = 0;
+            if iscell(tbl.ColumnName)
+                prevHdrCols = numel(tbl.ColumnName);
+            end
+            prevCols = max(prevDataCols, prevHdrCols);
+            newCols = numel(colNames);
+
+            if prevCols ~= newCols && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
+                parentGrid = tbl.Parent;
+                rowIdx = tbl.Layout.Row;
+                colIdx = tbl.Layout.Column;
+                fName = tbl.FontName;
+                fSize = tbl.FontSize;
+                fgCol = tbl.ForegroundColor;
+                bgCol = tbl.BackgroundColor;
+                delete(tbl);
+                tbl = uitable(parentGrid, ...
+                    'Data', data, ...
+                    'ColumnName', colNames, ...
+                    'ColumnWidth', colWidths, ...
+                    'RowName', {}, ...
+                    'FontName', fName, ...
+                    'FontSize', fSize, ...
+                    'ForegroundColor', fgCol, ...
+                    'BackgroundColor', bgCol);
+                tbl.Layout.Row = rowIdx;
+                tbl.Layout.Column = colIdx;
+                drawnow;
+            else
+                tbl.Data = data;
+                tbl.ColumnName = colNames;
+                tbl.ColumnWidth = colWidths;
+                drawnow;
+            end
         end
 
         function updateT1Controls(app)

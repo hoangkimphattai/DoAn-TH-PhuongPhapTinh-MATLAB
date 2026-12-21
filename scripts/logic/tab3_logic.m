@@ -118,7 +118,7 @@ try
         tblCell{k, 4} = sprintf('%.5g', yFit(k));
         tblCell{k, 5} = sprintf('%.3e', y(k) - yFit(k));
     end
-    setTableSchema(app, app.T3Table, tblCell, ...
+    app.T3Table = setTableSchema(app, app.T3Table, tblCell, ...
         {'STT', 'x_i', 'y_i thực tế', 'ŷ_i mô hình', 'Phần dư e_i'}, ...
         {48, '1x', '1x', '1x', '1x'});
 
@@ -199,10 +199,6 @@ try
             tblCell{k, 7} = '—';
         end
     end
-    setTableSchema(app, app.T3Table, tblCell, ...
-        {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² hiệu chỉnh', 'R² tuyến tính', 'RMSE'}, ...
-        {42, 118, '1x', 62, 74, 78, 62});
-
     ax = app.T3Axes;
     cla(ax, 'reset');
     hold(ax, 'on');
@@ -231,6 +227,9 @@ try
     hold(ax, 'off');
     legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.0, 'Interpreter', 'none');
     styleAxes(app, ax, sprintf('So sánh 6 mô hình hồi quy (gồm Đa thức bậc %d)', polyDeg), 'x', 'y');
+    app.T3Table = setTableSchema(app, app.T3Table, tblCell, ...
+        {'Hạng', 'Mô hình', 'Phương trình', 'R² gốc', 'R² h.chỉnh', 'R² t.tính', 'RMSE'}, ...
+        {50, 124, '1x', 66, 78, 74, 62});
     app.LastSummary.t3 = sprintf('[So sánh 6 mô hình hồi quy] #1 %s | %s | R² gốc = %.6f, R²_adj = %s, RMSE = %.5g', ...
         best.name, best.eqStr, best.r2Original, fmtFinite(app, best.r2Adj, '%.6f', 'N/A'), best.rmse);
 catch ME

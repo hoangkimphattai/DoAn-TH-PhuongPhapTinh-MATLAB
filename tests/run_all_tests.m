@@ -751,6 +751,7 @@ function test_v020_polyreg_basic()
     assertClose(cFit, cTrue, 1e-10, 'HoiQuyDaThuc exact cubic coeffs');
     assertClose([r2, r2Adj], [1, 1], 1e-12, 'HoiQuyDaThuc exact R2 & R2_adj');
     assertClose(info.predictFcn(1.25), polyval(cTrue, 1.25), 1e-11, 'HoiQuyDaThuc predict');
+    assert(contains(info.eqStr, 'x^3') && all(double(info.eqStr) >= 32), 'HoiQuyDaThuc eqStr printable with x^3');
 
     % Large-scale years 2020:2025 stability via shifted QR
     xYr = 2020:2025;
@@ -758,6 +759,8 @@ function test_v020_polyreg_basic()
     [~, r2Yr, ~, infoYr] = HoiQuyDaThuc(xYr, yYr, 2);
     assertClose(r2Yr, 1.0, 1e-11, 'HoiQuyDaThuc 2020:2025 R2');
     assertClose(infoYr.predictFcn(2023.5), 2*3.5^2 - 3*3.5 + 10, 1e-9, 'HoiQuyDaThuc 2020:2025 predict');
+    assert((contains(infoYr.eqStr, 'x^2') || contains(infoYr.eqStr, 'u^2')) && all(double(infoYr.eqStr) >= 32), ...
+        'HoiQuyDaThuc 2020:2025 eqStr printable');
 end
 
 function test_v020_polyreg_edges()

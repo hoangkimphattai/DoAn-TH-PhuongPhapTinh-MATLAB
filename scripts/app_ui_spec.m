@@ -33,7 +33,7 @@ function ui = app_ui_spec()
     [~, S] = K.mkLabel(S, hdrG, 'HeaderTitleLabel', 'HeaderGrid', 1, 1, ...
         'PHƯƠNG PHÁP TÍNH   |   Đồ án Thực hành MATLAB', 15, 'bold', C.white, 'left');
     [~, S] = K.mkLabel(S, hdrG, 'HeaderMetaLabel', 'HeaderGrid', 1, 2, ...
-        'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1 · v0.2.0', 11, 'normal', C.subLight, 'right');
+        'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1', 11, 'normal', C.subLight, 'right');
 
     % Body wrapper co padding xung quanh TabGroup
     [bodyG, S] = K.mkGrid(S, mainG, 'BodyGrid', 'MainGrid', {'1x'}, {'1x'}, [10 10 10 10], 0, 0, C.canvas);

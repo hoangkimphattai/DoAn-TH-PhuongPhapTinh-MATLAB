@@ -11,7 +11,7 @@ Tài liệu này ghi lại các phần việc đã hoàn thành, trạng thái t
 | 3 | Đóng gói ứng dụng `DoAnPPT.mlapp` 6 tab và chụp ảnh kiểm chứng | `21cbc54` | Hoàn tất |
 | 4 | Hoàn thiện `README.md`, bản quyền, cộng tác viên GitHub và phát hành thử nghiệm | `v0.1.0` (`b7bd8dc`) | Hoàn tất |
 | 5 | Ổn định lỗi toán học, khóa giao diện nền sáng, mở rộng kiểm thử hồi quy | `v0.1.1` | Hoàn tất |
-| 6 | Tách mô-đun giao diện, bổ sung 9 thuật toán mới và nâng cấp thao tác người dùng | `v0.2.0` (dự kiến) | Đang thực hiện |
+| 6 | Tách mô-đun giao diện, bổ sung 9 thuật toán mới và nâng cấp thao tác người dùng | `v0.2.0` | Hoàn tất |
 | 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính) và Tab 8 (phương trình vi phân ODE) | `v0.3.0` (dự kiến) | Chưa làm |
 | 8 | Hoàn thiện báo cáo Word/PDF, lưu đồ thuật toán và chốt bản nộp bài | `v1.0.0` (dự kiến) | Chưa làm |
 
@@ -35,7 +35,7 @@ Toàn bộ thuật toán được tách khỏi giao diện và cài đặt thu�
 Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc mô-đun trong `scripts/ui/` (`ui_palette.m`, `ui_kit.m` và 6 tệp dựng tab) cùng `scripts/logic/` (`common_logic.m` và 6 tệp callback theo tab), điều phối qua `scripts/app_ui_spec.m` và đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
 
 - Ứng dụng gồm 6 tab (5 tab giải toán và 1 tab giới thiệu nhóm) ở kích thước cửa sổ `1180 x 710` px với 282 thành phần có đủ `DesignTimeProperties` và 50 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
-- Khóa giao diện nền sáng trên MATLAB R2025a+, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng để tránh ngắt dòng ngoài ý muốn, bổ sung vẽ đồ thị chống tiệm cận, phím tắt `Ctrl+Enter` tính nhanh trên tab đang mở và nút mở nhanh kho GitHub ở Tab 6.
+- Khóa giao diện nền sáng trên MATLAB R2025a+, giữ thanh tiêu đề và Tab 6 gọn sạch không gắn nhãn phiên bản, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng, tái tạo `UITable` sạch khi chuyển đổi số cột giữa các chế độ tính, bổ sung vẽ đồ thị chống tiệm cận, phím tắt `Ctrl+Enter` tính nhanh trên tab đang mở và nút mở nhanh kho GitHub ở Tab 6.
 - Bổ sung bộ ví dụ mẫu nhanh trên cả 5 tab, chú giải tiếng Việt cho các nút thao tác, thanh xuất kết quả đồng nhất dưới đồ thị (xuất ảnh PNG 300 DPI, xuất bảng CSV kèm UTF-8 BOM, sao chép tóm tắt vào bộ nhớ tạm) và nút nhập cặp dữ liệu `(x, y)` từ tệp `.csv`/`.txt`/`.xlsx` trên Tab 2 đến Tab 5.
 - Tích hợp trọn vẹn 9 thuật toán mới lên giao diện: 6 phương pháp tìm nghiệm, hiển thị công thức `phi(x)` tự động và đồ thị hội tụ `log10|e_k|` ở Tab 1; Spline bậc 3 cùng bảng so sánh 3 phương pháp chống dao động Runge ở Tab 2; hồi quy đa thức bậc `1..6`, chỉ số $R^2$ hiệu chỉnh và bảng xếp hạng 6 mô hình ở Tab 3; ngoại suy Richardson, đạo hàm cấp 2 kèm parabol mật tiếp và bảng so sánh ở Tab 4; tích phân Romberg, cầu phương Gauss-Legendre 2 đến 5 điểm và so sánh 6 phương pháp ở Tab 5.
 - Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 và Tab 5 để không bị kẹt khóa khi chuyển đổi.
@@ -46,12 +46,13 @@ Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc
 
 Kho `hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB` quản lý mã nguồn theo nhánh tính năng gộp về `main`, thêm hai cộng tác viên `vominhhuy3406-del` và `lehung19`, kèm `LICENSE` (Copyright 2026 của cả 3 thành viên) và `README.md`.
 
-Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre-release` đầu tiên trên GitHub Releases kèm tệp nén `DoAnPPT-v0.1.0-MATLAB.zip`. Bản `v0.1.1` hoàn tất toàn bộ đợt rà soát sửa lỗi toán học và giao diện, làm nền ổn định trước khi tách mô-đun và phát triển `v0.2.0`.
+Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre-release` đầu tiên trên GitHub Releases kèm tệp nén `DoAnPPT-v0.1.0-MATLAB.zip`. Bản `v0.1.1` hoàn tất đợt rà soát sửa lỗi toán học và giao diện. Bản `v0.2.0` gộp trọn gói kiến trúc mô-đun, 36 hàm thuần số học, giao diện 6 tab nâng cấp, 60 bài kiểm thử tự động (50 unit + 10 UI) cùng 29 ảnh minh họa kiểm chứng vào `main` và phát hành kèm tệp nén `DoAnPPT-v0.2.0-MATLAB.zip`.
 
 ## Nhật ký cập nhật gần đây
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Kiểm chứng hình ảnh, tài liệu & phát hành (`v0.2.0`) | Sửa lỗi truyền tham số `formatPolynomial` trong `HoiQuyDaThuc.m`, sửa triệt để đồng bộ tiêu đề bảng `UITable` khi đổi số cột trên MATLAB R2026b trong `common_logic.m`, bỏ nhãn phiên bản khỏi thanh tiêu đề và Tab 6, xuất đủ 29 ảnh minh họa giao diện cùng `test_results.json`, cập nhật `README.md`, gộp về `main` và phát hành bản `Pre-release` `v0.2.0` kèm `DoAnPPT-v0.2.0-MATLAB.zip`. |
 | 21/12/2026 | Giao diện & kiểm thử UI (`v0.2.0` phần 2) | Nâng cấp 6 tab trong `scripts/ui/` và `scripts/logic/` (`282/282` thành phần DTP, `50/50` callback, 0 cảnh báo `MLAPPDeserializer`): thêm bộ ví dụ mẫu nhanh, phím tắt `Ctrl+Enter`, nhập CSV/Excel, xuất PNG 300 DPI, xuất CSV UTF-8 BOM, sao chép tóm tắt, đồ thị hội tụ `log10|e_k|`, tích hợp đủ 9 thuật toán mới và bổ sung `tests/run_ui_tests.m` đạt 10/10 bài kiểm thử giao diện. |
 | 21/12/2026 | Lõi thuật toán & kiểm thử (`v0.2.0` phần 1) | Bổ sung 9 hàm thuần số học mới (`27 -> 36` hàm: `parseTableFile`, `exportTableCsv`, `cattuyen`, `SplineBacBa`, `HoiQuyDaThuc`, `DaoHamRichardson`, `DaoHamCap2`, `TichPhanRomberg`, `TichPhanGaussLegendre`), mở rộng `SoSanhHoiQuy` hỗ trợ 6 mô hình và $R^2$ hiệu chỉnh, nâng bộ kiểm thử tự động lên 50/50 bài đạt. |
 | 21/12/2026 | Kiến trúc mô-đun (`scripts/`) | Tách `scripts/app_ui_spec.m` và `scripts/app_logic_template.m` sang `scripts/ui/` (8 tệp) và `scripts/logic/` (7 tệp) giữ nguyên toàn bộ hành vi (`241/241` thành phần, `27/27` callback, 0 cảnh báo, `DoAnPPT_Source.m` trùng khớp từng dòng, 28/28 bài kiểm thử đạt). |
@@ -64,6 +65,5 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 ## Việc cần làm tiếp trước hạn nộp (`26/12/2026`)
 
-1. Hoàn tất phát hành bản `v0.2.0`: cập nhật kịch bản chụp ảnh, xuất lại toàn bộ hình minh họa giao diện cùng `test_results.json`, rà soát hình ảnh, cập nhật `README.md`, gộp về `main` và đăng bản `Pre-release` trên GitHub.
-2. Triển khai bản `v0.3.0`: bổ sung Tab 7 (hệ phương trình tuyến tính $Ax = b$) và Tab 8 (phương trình vi phân thường Cauchy ODE) theo giáo trình môn học.
-3. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
+1. Triển khai bản `v0.3.0`: bổ sung Tab 7 (hệ phương trình tuyến tính $Ax = b$) và Tab 8 (phương trình vi phân thường Cauchy ODE) theo giáo trình môn học.
+2. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
