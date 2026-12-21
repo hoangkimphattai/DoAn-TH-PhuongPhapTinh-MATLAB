@@ -12,7 +12,7 @@ Tài liệu này ghi lại các phần việc đã hoàn thành, trạng thái t
 | 4 | Hoàn thiện `README.md`, bản quyền, cộng tác viên GitHub và phát hành thử nghiệm | `v0.1.0` (`b7bd8dc`) | Hoàn tất |
 | 5 | Ổn định lỗi toán học, khóa giao diện nền sáng, mở rộng kiểm thử hồi quy | `v0.1.1` | Hoàn tất |
 | 6 | Tách mô-đun giao diện, bổ sung 9 thuật toán mới và nâng cấp thao tác người dùng | `v0.2.0` | Hoàn tất |
-| 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính), Tab 8 (vi phân ODE), xuất HTML và giao diện Sáng/Tối | `v0.3.0` | Đang triển khai (xong Chặng 3.3A, chờ duyệt `README.md`) |
+| 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính), Tab 8 (vi phân ODE), xuất HTML và giao diện Sáng/Tối | `v0.3.0` | Hoàn tất |
 | 8 | Hoàn thiện báo cáo Word/PDF, lưu đồ thuật toán và chốt bản nộp bài | `v1.0.0` (dự kiến) | Chưa làm |
 
 ## Những phần đã hoàn thành
@@ -49,12 +49,13 @@ Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc
 
 Kho `hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB` quản lý mã nguồn theo nhánh tính năng gộp về `main`, thêm hai cộng tác viên `vominhhuy3406-del` và `lehung19`, kèm `LICENSE` (Copyright 2026 của cả 3 thành viên) và `README.md`.
 
-Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre-release` đầu tiên trên GitHub Releases kèm tệp nén `DoAnPPT-v0.1.0-MATLAB.zip`. Bản `v0.1.1` hoàn tất đợt rà soát sửa lỗi toán học và giao diện. Bản `v0.2.0` gộp trọn gói kiến trúc mô-đun, 36 hàm thuần số học, giao diện 6 tab nâng cấp, 60 bài kiểm thử tự động (50 unit + 10 UI) cùng 29 ảnh minh họa kiểm chứng vào `main` và phát hành kèm tệp nén `DoAnPPT-v0.2.0-MATLAB.zip`.
+Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre-release` đầu tiên trên GitHub Releases kèm tệp nén `DoAnPPT-v0.1.0-MATLAB.zip`. Bản `v0.1.1` hoàn tất đợt rà soát sửa lỗi toán học và giao diện. Bản `v0.2.0` gộp kiến trúc mô-đun, 36 hàm thuần số học, giao diện 6 tab nâng cấp, 60 bài kiểm thử tự động (50 unit + 10 UI) cùng 29 ảnh minh họa vào `main` và phát hành kèm tệp nén `DoAnPPT-v0.2.0-MATLAB.zip`. Bản `v0.3.0` tiếp tục mở rộng lên 8 tab (thêm Tab 7 hệ phương trình tuyến tính và Tab 8 vi phân ODE), 50 hàm công khai thuần số học, xuất báo cáo HTML5, chế độ Sáng/Tối, 100 bài kiểm thử tự động (84 unit + 16 UI) cùng 37 ảnh minh họa và phát hành `Pre-release` kèm tệp nén `DoAnPPT-v0.3.0-MATLAB.zip`.
 
 ## Nhật ký cập nhật gần đây
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Tài liệu `README.md` & phát hành (`v0.3.0`) | Viết lại toàn bộ `README.md` cho bản 8 tab và 50 hàm (cập nhật huy hiệu, bộ ảnh 8 tab kèm chế độ Tối, bảng chức năng, cây thư mục 50 hàm, hướng dẫn chạy 100 bài kiểm thử và ghi chú kỹ thuật); gộp nhánh `feat/v030-hept-ode` vào `main`, gắn tag `v0.3.0`, đóng gói `DoAnPPT-v0.3.0-MATLAB.zip` và đăng `Pre-release` trên GitHub Releases. |
 | 21/12/2026 | Kiểm chứng hình ảnh & hoàn thiện UI (`v0.3.0` phần 3A) | Mở rộng `scripts/capture_report_figures.m` chụp đủ 37 ảnh PNG (29 ảnh Tab 1 đến Tab 6, 4 ảnh Tab 7, 2 ảnh Tab 8 và 2 ảnh chế độ Tối) kèm `test_results.json`; sửa lỗi định dạng `info.order` làm phát sinh ký tự điều khiển trong nhãn KPI Tab 8 và thêm kiểm tra ký tự điều khiển vào `UI-16`; cập nhật `setTableSchema` tái tạo `UITable` khi thay đổi lược đồ cột trên MATLAB R2026b; tinh chỉnh bề rộng bảng so sánh Tab 7, Tab 8 và bảng RREF, bỏ lặp cảnh báo Hilbert cùng tiền tố nội suy, dịch vị trí chú giải đồ thị tránh che đường cong trên Tab 2, Tab 5 và Tab 7; xác nhận 37/37 ảnh đạt kiểm tra hiển thị cùng 100/100 bài kiểm thử. |
 | 21/12/2026 | Giao diện 8 tab, xuất HTML & kiểm thử UI (`v0.3.0` phần 2) | Bổ sung Tab 7 (`7. Hệ PT (Ax=b)` với 6 ví dụ mẫu, 5 phương pháp, so sánh 5 PP, nhập CSV `[A|b]`, 2 chế độ đồ thị) và Tab 8 (`8. Vi phân (ODE)` với 5 ví dụ mẫu, Euler/Heun/RK4, so sánh 3 PP đối chiếu `y(x)` hoặc `ode45`, đồ thị sai số `log10|e(x)|`); nâng thanh xuất 7 tab lên 5 cột có `Xuất HTML`; thêm công tắc chuyển chế độ Sáng/Tối kèm bảo toàn nền sáng khi xuất PNG/HTML; đóng gói `DoAnPPT.mlapp` đạt `388/388` thành phần DTP, `77/77` callback, 0 cảnh báo và vượt qua 100/100 bài kiểm thử (`84` đơn vị + `16` giao diện `UI-01..UI-16`). |
 | 21/12/2026 | Lõi thuật toán & kiểm thử (`v0.3.0` phần 1) | Mở rộng `functions/` từ 36 lên 50 hàm công khai kèm `private/parseMathCore.m` (tách lõi dùng chung với `parseFunctionInput`, bổ sung `parseOdeInput`, `parseMatrixInput`, `parseMatrixFile`, `exportReportHtml`, 6 hàm hệ PTTT Chương 9 trong `functions/hept/` và 4 hàm ODE Cauchy Chương 11-12 trong `functions/ode/`); mở rộng `tests/run_all_tests.m` đạt 84/84 bài kiểm thử đơn vị (`T01..T84`). |
@@ -71,5 +72,5 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 ## Việc cần làm tiếp trước hạn nộp (`26/12/2026`)
 
-1. Hoàn thiện Chặng 3.3B của bản `v0.3.0`: viết lại `README.md` cho bản 8 tab và 50 hàm sau khi duyệt, gộp về `main`, gắn tag `v0.3.0` và phát hành `Pre-release` kèm tệp nén.
-2. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
+1. Hoàn thiện báo cáo Word và PDF trên nhánh `feat/report-word` (gồm lưu đồ thuật toán, bảng kết quả đối chiếu từ `test_results.json`, hình chụp ứng dụng 8 tab và phân công chi tiết kèm tỷ lệ đóng góp của nhóm).
+2. Rà soát toàn bộ bộ hồ sơ nộp bài, gộp về `main` và phát hành bản chính thức `v1.0.0` trước hạn `26/12/2026`.
