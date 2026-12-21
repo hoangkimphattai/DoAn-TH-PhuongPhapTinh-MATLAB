@@ -157,7 +157,16 @@ try
         app.T8KpiYEndVal.Text = sprintf('%.8f', yNum(end));
     end
     app.T8KpiMaxErrVal.Text = fmtFinite(app, maxErr, '%.3e', 'N/A');
-    app.T8KpiStepsVal.Text  = sprintf('%d bước (%s)', info.nSteps, info.order);
+    if info.order == 1
+        ordLbl = 'O(h)';
+    elseif info.order == 2
+        ordLbl = 'O(h²)';
+    elseif info.order == 4
+        ordLbl = 'O(h⁴)';
+    else
+        ordLbl = sprintf('O(h^%d)', info.order);
+    end
+    app.T8KpiStepsVal.Text  = sprintf('%d bước (%s)', info.nSteps, ordLbl);
 
     % Bang gia tri tung buoc (gioi han <= 400 dong hien thi de muot UI)
     if nPts > 400
@@ -270,17 +279,26 @@ try
     tblCell = cell(nM, 8);
     for k = 1:nM
         tblCell{k, 1} = summaryTbl.Method{k};
-        tblCell{k, 2} = summaryTbl.Order{k};
+        ordTxt = strrep(strrep(summaryTbl.Order{k}, 'O(h^2)', 'O(h²)'), 'O(h^4)', 'O(h⁴)');
+        tblCell{k, 2} = ordTxt;
         tblCell{k, 3} = summaryTbl.Status{k};
-        tblCell{k, 4} = fmtFinite(app, summaryTbl.YEnd(k), '%.8f', 'Bùng nổ');
-        tblCell{k, 5} = fmtFinite(app, summaryTbl.EndErr(k), '%.3e', '—');
-        tblCell{k, 6} = fmtFinite(app, summaryTbl.MaxErr(k), '%.3e', '—');
+        tblCell{k, 4} = fmtFinite(app, summaryTbl.YEnd(k), '%.7f', 'Bùng nổ');
+        tblCell{k, 5} = fmtFinite(app, summaryTbl.EndErr(k), '%.2e', '—');
+        tblCell{k, 6} = fmtFinite(app, summaryTbl.MaxErr(k), '%.2e', '—');
         tblCell{k, 7} = sprintf('%d', summaryTbl.Steps(k));
-        tblCell{k, 8} = summaryTbl.Note{k};
+        if ~strcmp(summaryTbl.Status{k}, 'Hoàn tất')
+            tblCell{k, 8} = 'Bùng nổ / dừng sớm';
+        elseif k == 1
+            tblCell{k, 8} = 'Bậc 1 · ổn định';
+        elseif k == 2
+            tblCell{k, 8} = 'Bậc 2 · cải tiến';
+        else
+            tblCell{k, 8} = 'Bậc 4 · tối ưu';
+        end
     end
     app.T8Table = setTableSchema(app, app.T8Table, tblCell, ...
-        {'Phương pháp', 'Bậc', 'Trạng thái', 'y(x_cuối)', 'Sai số cuối', 'Sai số cực đại', 'Bước', 'Ghi chú'}, ...
-        {148, 52, 74, 92, 82, 86, 48, '1x'});
+        {'Phương pháp', 'Bậc', 'Trạng thái', 'y(x_cuối)', 'Sai số cuối', 'Sai số max', 'Bước', 'Ghi chú'}, ...
+        {174, 48, 82, 84, 82, 80, 44, '1x'});
 
     app.T8KpiYEndVal.Text   = fmtFinite(app, details.yRK4(end), '%.8f', 'Bùng nổ (NaN)');
     app.T8KpiMaxErrVal.Text = fmtFinite(app, details.maxErr(3), '%.3e', 'N/A');

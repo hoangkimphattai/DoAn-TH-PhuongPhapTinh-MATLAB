@@ -622,6 +622,8 @@ function verifyGlobalHygiene(app)
         end
     end
     fullUiTxt = strjoin(chunks, ' ');
+    badCtrl = double(fullUiTxt) < 32 & double(fullUiTxt) ~= 9 & double(fullUiTxt) ~= 10 & double(fullUiTxt) ~= 13;
+    assert(~any(badCtrl), 'Phat hien ky tu dieu khien ASCII khong hop le tren giao dien!');
     assert(isempty(regexp(fullUiTxt, 'v0\.[0-9]|v1\.[0-9]', 'once')), 'Phat hien chuoi phien ban tren giao dien!');
     assert(isempty(regexp(fullUiTxt, '\b3[34]\s*%', 'once')), 'Phat hien ty le dong gop 33%/34% tren giao dien!');
     assert(~contains(fullUiTxt, 'OnTapVanDap'), 'Phat hien OnTapVanDap tren giao dien!');

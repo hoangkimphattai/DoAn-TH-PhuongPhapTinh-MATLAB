@@ -1035,8 +1035,13 @@ classdef DoAnPPT < matlab.apps.AppBase
             end
             prevCols = max(prevDataCols, prevHdrCols);
             newCols = numel(colNames);
+            prevHdr = {};
+            if iscell(tbl.ColumnName)
+                prevHdr = tbl.ColumnName(:);
+            end
+            schemaChanged = (prevCols ~= newCols) || ~isequal(prevHdr, colNames(:));
 
-            if prevCols ~= newCols && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
+            if schemaChanged && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
                 parentGrid = tbl.Parent;
                 rowIdx = tbl.Layout.Row;
                 colIdx = tbl.Layout.Column;
@@ -1206,7 +1211,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                 '8. Vi phân (ODE)',   'Euler hiện (6.38), Heun (6.43), Runge-Kutta bậc 4 (6.50) (Ch.11-12)', ...
                 'So sánh 3 PP với y(x) hoặc ode45 tự động, đồ thị sai số log10|e(x)|, chống bùng nổ', 'functions/ode/'; ...
                 'Tiện ích chung',     'Kiến trúc mô-đun scripts/ui & scripts/logic, quản trị GitHub (#6, #25)', ...
-                '50 hàm thuần số (không cần Symbolic), 84 unit test + 16 UI test, xuất HTML5/PNG/CSV, Sáng/Tối', 'functions/common/'};
+                '50 hàm thuần số (0 Symbolic), 84 unit + 16 UI test, HTML5/PNG/CSV, Sáng/Tối', 'functions/common/'};
         end
 
         function renderT1Axes(app)
@@ -1337,7 +1342,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             yHi = max(0, yl(2));
             ySpan = max(yHi - yLo, 0.1);
             ylim(ax, [yLo - 0.08 * ySpan, yHi + 0.14 * ySpan]);
-            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'northwest', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
             styleAxes(app, ax, sprintf('Tích phân xác định - %s (I = %.6g)', methodLabel, info.IVal), 'x', 'f(x)');
         end
 
@@ -1414,7 +1419,10 @@ classdef DoAnPPT < matlab.apps.AppBase
                 end
                 xticks(ax, 1:nShow);
                 xticklabels(ax, arrayfun(@(i) sprintf('x_%d', i), 1:nShow, 'UniformOutput', false));
-                legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+                yl = ylim(ax);
+                ySpan = max(yl(2) - yl(1), 0.5);
+                ylim(ax, [yl(1), yl(2) + 0.28 * ySpan]);
+                legend(ax, 'Location', 'north', 'Orientation', 'horizontal', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
                 styleAxes(app, ax, sprintf('Họ nghiệm tham số RREF (%d biến tự do) - %s', st.nFree, st.label), 'Ẩn số', 'Giá trị thành phần');
                 return;
             end
@@ -1999,7 +2007,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                 if xq < min(x) || xq > max(x)
                     setNote(app, app.T2NoteLbl, sprintf('Cảnh báo ngoại suy: x* = %.6g nằm ngoài [%.5g, %.5g], đa thức bậc cao có thể dao động mạnh.', xq, min(x), max(x)), 'warn');
                 else
-                    setNote(app, app.T2NoteLbl, sprintf('Nội suy %s thành công (thuần số, khớp đa thức với độ lệch %.2e).', method, diffVal), 'ok');
+                    setNote(app, app.T2NoteLbl, sprintf('%s thành công (thuần số, khớp đa thức với độ lệch %.2e).', method, diffVal), 'ok');
                 end
 
                 n = numel(x);
@@ -2033,7 +2041,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                 plot(ax, x, y, 'o', 'Color', [0.059 0.165 0.373], 'MarkerFaceColor', [0.961 0.620 0.043], 'MarkerSize', 7, 'DisplayName', 'Mốc dữ liệu (x_i, y_i)');
                 plot(ax, xq, yVal, 'p', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 11, 'DisplayName', sprintf('P(%.5g) = %.6g', xq, yVal));
                 hold(ax, 'off');
-                legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+                legend(ax, 'Location', 'northwest', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
                 styleAxes(app, ax, sprintf('Đường cong %s (bậc %d)', method, numel(x) - 1), 'x', 'y');
                 app.LastSummary.t2 = sprintf('[%s] %d mốc (bậc %d), x* = %.6g => P(x*) = %.10f | %s', ...
                     method, numel(x), numel(x) - 1, xq, yVal, polyStr);
@@ -2084,7 +2092,10 @@ classdef DoAnPPT < matlab.apps.AppBase
                 plot(ax, x, y, 'o', 'Color', [0.059 0.165 0.373], 'MarkerFaceColor', [0.961 0.620 0.043], 'MarkerSize', 6.5, 'DisplayName', 'Mốc dữ liệu');
                 plot(ax, xq, yS, 'p', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 10, 'DisplayName', sprintf('S(%.5g) = %.5g', xq, yS));
                 hold(ax, 'off');
-                legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+                yl2 = ylim(ax);
+                ySpan2 = max(yl2(2) - yl2(1), 0.2);
+                ylim(ax, [yl2(1), yl2(2) + 0.24 * ySpan2]);
+                legend(ax, 'Location', 'north', 'NumColumns', 2, 'FontName', 'Segoe UI', 'FontSize', 8.0, 'Interpreter', 'none');
                 styleAxes(app, ax, 'So sánh đa thức Newton, Lagrange và Spline bậc 3 tự nhiên', 'x', 'y');
                 app.LastSummary.t2 = sprintf('[So sánh 3 PP nội suy] %d mốc, x* = %.6g => Newton = %.8f, Lagrange = %.8f, Spline = %.8f', ...
                     numel(x), xq, yN, yL, yS);
@@ -3367,7 +3378,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                         noteTxt = info.note;
                         if ~isempty(info.condWarning)
                             noteMode = 'warn';
-                            noteTxt = [noteTxt ' ' info.condWarning];
+                            if ~contains(noteTxt, info.condWarning)
+                                noteTxt = [noteTxt ' ' info.condWarning];
+                            end
                         end
                         setNote(app, app.T7NoteLbl, noteTxt, noteMode);
 
@@ -3453,7 +3466,7 @@ classdef DoAnPPT < matlab.apps.AppBase
                             end
                             app.T7Table = setTableSchema(app, app.T7Table, tblCell, ...
                                 {'Ẩn x_i', 'Nghiệm riêng x_p', 'Biểu thức tham số RREF', 'Kiểm tra chuẩn dư'}, ...
-                                {68, 108, '1x', 155});
+                                {64, 128, '1x', 194});
                             setNote(app, app.T7NoteLbl, info.note, 'ok');
                             app.LastT7 = struct('mode', 'infinite', 'xPart', xPart, 'nullBasis', nullBasis, ...
                                 'nFree', info.nFree, 'label', 'Gauss-Jordan (RREF)', 'curves', {{}}, 'tol', tol);
@@ -3483,7 +3496,9 @@ classdef DoAnPPT < matlab.apps.AppBase
                         noteTxt = info.note;
                         if ~isempty(info.condWarning)
                             noteMode = 'warn';
-                            noteTxt = [noteTxt ' ' info.condWarning];
+                            if ~contains(noteTxt, info.condWarning)
+                                noteTxt = [noteTxt ' ' info.condWarning];
+                            end
                         end
                         setNote(app, app.T7NoteLbl, noteTxt, noteMode);
                         app.LastT7 = struct('mode', 'unique', 'x', xSol, 'label', 'Phân tích LU (PA = LU)', 'curves', {{}}, 'tol', tol);
@@ -3587,12 +3602,46 @@ classdef DoAnPPT < matlab.apps.AppBase
                     tblCell{k, 3} = fmtFinite(app, res(k).nIter, '%.0f', '—');
                     tblCell{k, 4} = fmtFinite(app, res(k).resInf, '%.2e', '—');
                     tblCell{k, 5} = fmtFinite(app, res(k).errVsRef, '%.2e', '—');
-                    tblCell{k, 6} = res(k).metricLabel;
-                    tblCell{k, 7} = res(k).note;
+                    tblCell{k, 6} = strrep(res(k).metricLabel, '‖PA-LU‖∞ = ', '‖PA-LU‖=');
+                    if ~res(k).valid
+                        tblCell{k, 7} = res(k).note;
+                    elseif strcmp(res(k).key, 'gauss')
+                        if isfield(res(k).info, 'condWarning') && ~isempty(res(k).info.condWarning)
+                            tblCell{k, 7} = 'Điều kiện xấu (cond lớn)';
+                        else
+                            tblCell{k, 7} = 'Trực tiếp · chọn trụ';
+                        end
+                    elseif strcmp(res(k).key, 'gaussjordan')
+                        if strcmp(res(k).status, 'Vô nghiệm')
+                            tblCell{k, 7} = 'rank(A) < rank([A|b])';
+                        elseif contains(res(k).status, 'Vô số')
+                            tblCell{k, 7} = 'Tham số hóa RREF';
+                        else
+                            tblCell{k, 7} = 'Khử RREF toàn phần';
+                        end
+                    elseif strcmp(res(k).key, 'lu')
+                        tblCell{k, 7} = 'Phân tích PA = LU';
+                    elseif strcmp(res(k).key, 'jacobi')
+                        if res(k).converged
+                            tblCell{k, 7} = sprintf('Hội tụ (%d bước)', res(k).nIter);
+                        elseif isfield(res(k).info, 'diverged') && res(k).info.diverged
+                            tblCell{k, 7} = 'Phân kỳ (ρ ≥ 1)';
+                        else
+                            tblCell{k, 7} = 'Chưa đạt ngưỡng ε';
+                        end
+                    else
+                        if res(k).converged
+                            tblCell{k, 7} = sprintf('Hội tụ nhanh (%d bước)', res(k).nIter);
+                        elseif isfield(res(k).info, 'diverged') && res(k).info.diverged
+                            tblCell{k, 7} = 'Phân kỳ (ρ ≥ 1)';
+                        else
+                            tblCell{k, 7} = 'Chưa đạt ngưỡng ε';
+                        end
+                    end
                 end
                 app.T7Table = setTableSchema(app, app.T7Table, tblCell, ...
-                    {'Phương pháp', 'Trạng thái', 'Bước', 'Chuẩn dư', 'Sai lệch chuẩn', 'Chỉ số (cond / ρ)', 'Ghi chú'}, ...
-                    {138, 102, 48, 76, 84, 114, '1x'});
+                    {'Phương pháp', 'Trạng thái', 'Bước', 'Chuẩn dư', 'Lệch chuẩn', 'Chỉ số (cond / ρ)', 'Ghi chú'}, ...
+                    {142, 108, 44, 74, 78, 122, '1x'});
 
                 curves = {};
                 if ~isempty(res(4).history)
@@ -3863,7 +3912,16 @@ classdef DoAnPPT < matlab.apps.AppBase
                     app.T8KpiYEndVal.Text = sprintf('%.8f', yNum(end));
                 end
                 app.T8KpiMaxErrVal.Text = fmtFinite(app, maxErr, '%.3e', 'N/A');
-                app.T8KpiStepsVal.Text  = sprintf('%d bước (%s)', info.nSteps, info.order);
+                if info.order == 1
+                    ordLbl = 'O(h)';
+                elseif info.order == 2
+                    ordLbl = 'O(h²)';
+                elseif info.order == 4
+                    ordLbl = 'O(h⁴)';
+                else
+                    ordLbl = sprintf('O(h^%d)', info.order);
+                end
+                app.T8KpiStepsVal.Text  = sprintf('%d bước (%s)', info.nSteps, ordLbl);
 
                 % Bang gia tri tung buoc (gioi han <= 400 dong hien thi de muot UI)
                 if nPts > 400
@@ -3978,17 +4036,26 @@ classdef DoAnPPT < matlab.apps.AppBase
                 tblCell = cell(nM, 8);
                 for k = 1:nM
                     tblCell{k, 1} = summaryTbl.Method{k};
-                    tblCell{k, 2} = summaryTbl.Order{k};
+                    ordTxt = strrep(strrep(summaryTbl.Order{k}, 'O(h^2)', 'O(h²)'), 'O(h^4)', 'O(h⁴)');
+                    tblCell{k, 2} = ordTxt;
                     tblCell{k, 3} = summaryTbl.Status{k};
-                    tblCell{k, 4} = fmtFinite(app, summaryTbl.YEnd(k), '%.8f', 'Bùng nổ');
-                    tblCell{k, 5} = fmtFinite(app, summaryTbl.EndErr(k), '%.3e', '—');
-                    tblCell{k, 6} = fmtFinite(app, summaryTbl.MaxErr(k), '%.3e', '—');
+                    tblCell{k, 4} = fmtFinite(app, summaryTbl.YEnd(k), '%.7f', 'Bùng nổ');
+                    tblCell{k, 5} = fmtFinite(app, summaryTbl.EndErr(k), '%.2e', '—');
+                    tblCell{k, 6} = fmtFinite(app, summaryTbl.MaxErr(k), '%.2e', '—');
                     tblCell{k, 7} = sprintf('%d', summaryTbl.Steps(k));
-                    tblCell{k, 8} = summaryTbl.Note{k};
+                    if ~strcmp(summaryTbl.Status{k}, 'Hoàn tất')
+                        tblCell{k, 8} = 'Bùng nổ / dừng sớm';
+                    elseif k == 1
+                        tblCell{k, 8} = 'Bậc 1 · ổn định';
+                    elseif k == 2
+                        tblCell{k, 8} = 'Bậc 2 · cải tiến';
+                    else
+                        tblCell{k, 8} = 'Bậc 4 · tối ưu';
+                    end
                 end
                 app.T8Table = setTableSchema(app, app.T8Table, tblCell, ...
-                    {'Phương pháp', 'Bậc', 'Trạng thái', 'y(x_cuối)', 'Sai số cuối', 'Sai số cực đại', 'Bước', 'Ghi chú'}, ...
-                    {148, 52, 74, 92, 82, 86, 48, '1x'});
+                    {'Phương pháp', 'Bậc', 'Trạng thái', 'y(x_cuối)', 'Sai số cuối', 'Sai số max', 'Bước', 'Ghi chú'}, ...
+                    {174, 48, 82, 84, 82, 80, 44, '1x'});
 
                 app.T8KpiYEndVal.Text   = fmtFinite(app, details.yRK4(end), '%.8f', 'Bùng nổ (NaN)');
                 app.T8KpiMaxErrVal.Text = fmtFinite(app, details.maxErr(3), '%.3e', 'N/A');

@@ -5,7 +5,7 @@
     "err": "6.59e-06 | 4.58e-05",
     "note": "Hội tụ sau 16 bước lặp (|b - a| = 4.578e-05 < 5.000e-05).",
     "file": "ui_tab1_tc01_chiadoi.png",
-    "bytes": 78383
+    "bytes": 81229
   },
   "tc02_lap": {
     "root": "1.17120224",
@@ -13,7 +13,7 @@
     "err": "1.68e-05 | 4.31e-05",
     "note": "Hội tụ sau 9 bước từ x₀ = 1.0625 (φ(x) = sin(x) + 0.25). Ước lượng Banach: 7.69e-05.",
     "file": "ui_tab1_tc02_lap.png",
-    "bytes": 82987
+    "bytes": 86268
   },
   "tc03_tieptuyen_fourier": {
     "root": "-0.00000000",
@@ -21,7 +21,7 @@
     "err": "3.57e-15 | 5.98e-08",
     "note": "Hội tụ sau 3 bước từ x₀ = -0.0625 (thu hẹp chia đôi 3 bước về [-0.0625, 0.05] để thỏa đầy đủ Fourier; đạo hàm: Sai phân thích ứng O(h⁴)).",
     "file": "ui_tab1_tc03_tieptuyen_fourier.png",
-    "bytes": 78462
+    "bytes": 81849
   },
   "tc04_daycung": {
     "root": "1.17120935",
@@ -29,7 +29,7 @@
     "err": "1.24e-05 | 3.07e-05",
     "note": "Hội tụ sau 14 bước lặp (|c_n - c_{n-1}| = 3.074e-05).",
     "file": "ui_tab1_tc04_daycung.png",
-    "bytes": 81809
+    "bytes": 85095
   },
   "tab1_compare4": {
     "table": [
@@ -66,7 +66,7 @@
     ],
     "note": "So sánh 6 PP hoàn tất: Tiếp tuyến (Newton) hội tụ nhanh nhất (5 bước).",
     "file": "ui_tab1_bonus_compare4.png",
-    "bytes": 88716
+    "bytes": 91971
   },
   "tab1_v020_convergence": {
     "plotMode": "Hội tụ log10|e_k|",
@@ -104,7 +104,7 @@
     ],
     "note": "So sánh 6 PP hoàn tất: Tiếp tuyến (Newton) hội tụ nhanh nhất (5 bước).",
     "file": "ui_tab1_v020_convergence.png",
-    "bytes": 107089
+    "bytes": 110519
   },
   "tc05_lagrange": {
     "val": "0.13954336",
@@ -112,7 +112,7 @@
     "diff": "0.00e+00",
     "poly": "Dạng rút gọn: P(x) = -0.16*x^3 - 0.0035*x^2 + 1.00065*x - 4e-05",
     "file": "ui_tab2_tc05_lagrange.png",
-    "bytes": 72503
+    "bytes": 76440
   },
   "tc06_newton": {
     "val": "0.13954336",
@@ -120,7 +120,7 @@
     "diff": "0.00e+00",
     "poly": "Dạng rút gọn: P(x) = -0.16*x^3 - 0.0035*x^2 + 1.00065*x - 4e-05 |  | Dạng Newton: N(x) = 0.09983 + 0.9884*(x - 0.1) - 0.0995*(x - 0.1)*(x - 0.2) - 0.16*(x - 0.1)*(x - 0.2)*(x - 0.3)",
     "file": "ui_tab2_tc06_newton.png",
-    "bytes": 79496
+    "bytes": 82348
   },
   "tab2_compare": {
     "table": [
@@ -139,7 +139,7 @@
     ],
     "note": "Đối chiếu 3 PP xong: |P_N - P_L| = 0.00e+00; |S(x*) - P_N(x*)| = 6.51e-05.",
     "file": "ui_tab2_bonus_compare.png",
-    "bytes": 94286
+    "bytes": 97122
   },
   "tab2_v020_runge_spline": {
     "table": [
@@ -158,7 +158,7 @@
     ],
     "note": "Đối chiếu 3 PP xong: |P_N - P_L| = 2.49e-14; |S(x*) - P_N(x*)| = 6.67e-01.",
     "file": "ui_tab2_v020_runge_spline.png",
-    "bytes": 137853
+    "bytes": 139958
   },
   "tc07_tuyentinh": {
     "pred": "3.848214",
@@ -166,7 +166,7 @@
     "rmse": "0.65368",
     "eq": "y = 0.071429 + 0.83929*x | R² gốc = 0.868318 | R² hiệu chỉnh = 0.841981 | R² tuyến tính = 0.868318",
     "file": "ui_tab3_tc07_tuyentinh.png",
-    "bytes": 83663
+    "bytes": 86875
   },
   "tc08_hammu": {
     "pred": "6.451453",
@@ -174,7 +174,7 @@
     "rmse": "0.18252",
     "eq": "y = 21.146 * x^(-0.54029) | R² gốc = 0.995655 | R² hiệu chỉnh = 0.995112 | R² tuyến tính = 0.995140",
     "file": "ui_tab3_tc08_hammu.png",
-    "bytes": 87685
+    "bytes": 91051
   },
   "tc09_mue": {
     "pred": "9.856554",
@@ -182,7 +182,7 @@
     "rmse": "0.0019214",
     "eq": "y = 3.2002 * e^(0.44997*x) | R² gốc = 1.000000 | R² hiệu chỉnh = 1.000000 | R² tuyến tính = 1.000000",
     "file": "ui_tab3_tc09_mue.png",
-    "bytes": 83522
+    "bytes": 86808
   },
   "tab3_compare5": {
     "table": [
@@ -231,7 +231,7 @@
     ],
     "note": "Xếp hạng 6 mô hình: #1 Hàm mũ (a·x^b) (R² = 0.99566, R²_adj = 0.99511, RMSE = 0.1825).",
     "file": "ui_tab3_bonus_compare5.png",
-    "bytes": 117496
+    "bytes": 121323
   },
   "tab3_v020_poly_qr2020": {
     "table": [
@@ -282,7 +282,7 @@
     "r2": "0.99999 / 0.99998",
     "note": "Xếp hạng 6 mô hình: #1 Đa thức bậc 2 (R² = 0.99999, R²_adj = 0.99998, RMSE = 0.04781).",
     "file": "ui_tab3_v020_poly_qr2020.png",
-    "bytes": 111435
+    "bytes": 115119
   },
   "tc10_daoham_func_oh": {
     "dy": "2.78738579",
@@ -290,7 +290,7 @@
     "err": "6.91e-02 (2.542%)",
     "formula": "f'(x₀) ≈ [f(x₀ + h) - f(x₀)] / h | Bậc: O(h) | h = 0.05 | Tham chiếu: Sai phân bậc 4 O(h⁴)",
     "file": "ui_tab4_tc10_daoham_func_oh.png",
-    "bytes": 78991
+    "bytes": 82471
   },
   "tc11_daoham_func_oh2": {
     "dy": "2.71941459",
@@ -298,7 +298,7 @@
     "err": "1.13e-03 (0.04167%)",
     "orderEnable": "off",
     "file": "ui_tab4_tc11_daoham_func_oh2.png",
-    "bytes": 80463
+    "bytes": 83879
   },
   "tc12_daoham_data": {
     "dy": "0.87610000",
@@ -306,13 +306,13 @@
     "hEnable": "off",
     "note": "Hoàn tất: f'(0.5) ≈ 0.87610000 (Xấp xỉ trung tâm, O(h²)).",
     "file": "ui_tab4_tc12_daoham_data.png",
-    "bytes": 86050
+    "bytes": 89467
   },
   "tab4_bonus_lagrange": {
     "dy": "8.10250000",
     "formula": "P'(x) = 9*x^2 - 4*x + 5 | Chế độ: Dữ liệu (x, y) — Nội suy Lagrange | Bậc n = 3",
     "file": "ui_tab4_bonus_lagrange.png",
-    "bytes": 83769
+    "bytes": 87665
   },
   "tab4_v020_richardson_cmp": {
     "dy": "0.92015374",
@@ -351,7 +351,7 @@
     ],
     "note": "So sánh hoàn tất: Ngoại suy Richardson (O(h^10)) đạt sai số nhỏ nhất 1.15e-13.",
     "file": "ui_tab4_v020_richardson_cmp.png",
-    "bytes": 93967
+    "bytes": 100176
   },
   "tab4_v020_cap2_parabol": {
     "dy": "8.00000000",
@@ -359,7 +359,7 @@
     "err": "3.10e-11 (3.876e-10%)",
     "note": "Hoàn tất: f''(1) ≈ 8.00000000 (Đạo hàm cấp 2 (Trung tâm), O(h⁴)).",
     "file": "ui_tab4_v020_cap2_parabol.png",
-    "bytes": 79602
+    "bytes": 82679
   },
   "tc13_hinhthang_xy": {
     "I": "20.00000000",
@@ -367,28 +367,28 @@
     "nEnable": "off",
     "note": "Lưới không đều 4 đoạn chia (Δx từ 0.5 đến 1.4).",
     "file": "ui_tab5_tc13_hinhthang_xy.png",
-    "bytes": 70911
+    "bytes": 74618
   },
   "tc14_hinhthang_fx": {
     "I": "0.17887169",
     "exact": "0.17709857",
     "err": "1.77e-03 (1.001%)",
     "file": "ui_tab5_tc14_hinhthang_fx.png",
-    "bytes": 76430
+    "bytes": 79873
   },
   "tc15_simpson13": {
     "I": "0.17710037",
     "exact": "0.17709857",
     "err": "1.80e-06 (0.001016%)",
     "file": "ui_tab5_tc15_simpson13.png",
-    "bytes": 76217
+    "bytes": 79673
   },
   "tc16_simpson38": {
     "I": "0.17710266",
     "exact": "0.17709857",
     "err": "4.09e-06 (0.002307%)",
     "file": "ui_tab5_tc16_simpson38.png",
-    "bytes": 77250
+    "bytes": 80723
   },
   "tab5_compare12": {
     "table": [
@@ -425,7 +425,7 @@
     ],
     "note": "So sánh 6 PP xong: Tích phân Romberg cho sai số nhỏ nhất (5.83e-16).",
     "file": "ui_tab5_bonus_compare12.png",
-    "bytes": 98441
+    "bytes": 101963
   },
   "tab5_bonus_mixed7": {
     "I": "18.66666667",
@@ -464,7 +464,7 @@
       "Gauss-Legendre 3 điểm × 7 đoạn con (21 nút, chính xác đa thức bậc ≤ 5)."
     ],
     "file": "ui_tab5_bonus_mixed7.png",
-    "bytes": 97032
+    "bytes": 100509
   },
   "tab5_v020_romberg_gauss": {
     "I": "3.33333333",
@@ -503,11 +503,187 @@
       "Gauss-Legendre 5 điểm × 1 đoạn con (5 nút, chính xác đa thức bậc ≤ 9)."
     ],
     "file": "ui_tab5_v020_romberg_gauss.png",
-    "bytes": 92516
+    "bytes": 95453
   },
   "tab6_gioithieu": {
-    "rows": 6,
+    "rows": 8,
     "file": "ui_tab6_gioithieu.png",
-    "bytes": 88917
+    "bytes": 103498
+  },
+  "tab7_gauss_kcl": {
+    "status": "Duy nhất (0 hoán vị)",
+    "res": "8.88e-16",
+    "cond": "cond₂ = 6.85",
+    "table": [
+      "x_1",
+      "x_2",
+      "x_3",
+      "x_4",
+      "3.75",
+      "2.5",
+      "2.5",
+      "1.25",
+      "10",
+      "0",
+      "0",
+      "0",
+      "0.00e+00",
+      "2.22e-16",
+      "2.22e-16",
+      "-8.88e-16"
+    ],
+    "note": "Khử Gauss chọn trụ hoàn tất (0 hoán vị), ‖Ax - b‖∞ = 8.882e-16, cond₂(A) = 6.85 (tốt).",
+    "file": "ui_tab7_gauss_kcl.png",
+    "bytes": 75396
+  },
+  "tab7_gaussjordan_rref": {
+    "status": "Vô số (1 tham số)",
+    "res": "0.00e+00",
+    "cond": "rank = 2 / 3 ẩn",
+    "table": [
+      "x_1",
+      "x_2",
+      "x_3",
+      "1",
+      "1",
+      "0",
+      "x_1 = 1 - t",
+      "x_2 = 1 + t",
+      "x_3 = t",
+      "t=0: 0.00e+00; t=1: 0.00e+00",
+      "—",
+      "—"
+    ],
+    "note": "Hệ có vô số nghiệm (rank = 2 < n = 3, 1 tham số tự do); dư tại t=0: 0.00e+00, tại t=1: 0.00e+00.",
+    "file": "ui_tab7_gaussjordan_rref.png",
+    "bytes": 76546
+  },
+  "tab7_compare_iter": {
+    "status": "Nghiệm duy nhất (r=3)",
+    "res": "0.00e+00",
+    "cond": "cond₂ = 2.09",
+    "table": [
+      "Khử Gauss (chọn trụ)",
+      "Gauss-Jordan (RREF)",
+      "Phân tích LU (PA = LU)",
+      "Lặp Jacobi",
+      "Lặp Gauss-Seidel",
+      "Hoàn tất",
+      "Nghiệm duy nhất",
+      "Hoàn tất",
+      "Hội tụ",
+      "Hội tụ",
+      "0",
+      "0",
+      "0",
+      "15",
+      "8",
+      "0.00e+00",
+      "0.00e+00",
+      "0.00e+00",
+      "9.54e-07",
+      "4.17e-07",
+      "0.00e+00",
+      "0.00e+00",
+      "0.00e+00",
+      "2.38e-07",
+      "1.19e-07",
+      "cond₂ = 2.09",
+      "rank = 3 / 3",
+      "‖PA-LU‖=0.00e+00",
+      "ρ(B_J) = 0.3536",
+      "ρ(B_GS) = 0.1250",
+      "Trực tiếp · chọn trụ",
+      "Khử RREF toàn phần",
+      "Phân tích PA = LU",
+      "Hội tụ (15 bước)",
+      "Hội tụ nhanh (8 bước)"
+    ],
+    "note": "Đã đối chiếu 5 phương pháp trên hệ 3x3 (chuẩn: MATLAB A\\b (đủ hạng), rank(A)=3).",
+    "file": "ui_tab7_compare_iter.png",
+    "bytes": 99349
+  },
+  "tab7_hilbert_cond": {
+    "status": "Duy nhất (1 hoán vị)",
+    "res": "2.22e-16",
+    "cond": "cond₂ = 1.55e+04",
+    "table": [
+      "x_1",
+      "x_2",
+      "x_3",
+      "x_4",
+      "1",
+      "1",
+      "1",
+      "1",
+      "2.08333",
+      "1.28333",
+      "0.95",
+      "0.759524",
+      "0.00e+00",
+      "2.22e-16",
+      "0.00e+00",
+      "0.00e+00"
+    ],
+    "note": "Khử Gauss hoàn tất (1 hoán vị), ‖Ax - b‖∞ = 2.220e-16. Lưu ý: Ma trận có điều kiện trung bình/xấu (cond₂(A) = 1.551e+04 ∈ [1e3, 1e8]), cần để ý sai số làm tròn.",
+    "file": "ui_tab7_hilbert_cond.png",
+    "bytes": 83222
+  },
+  "tab8_rk4_rc": {
+    "yEnd": "4.96630351",
+    "maxErr": "7.379e-05",
+    "steps": "20 bước (O(h⁴))",
+    "note": "Runge-Kutta bậc 4 (6.50) hoàn tất 20 bước (h = 0.5), y(10) = 4.9663035. max|e| = 7.379e-05 (so với Nghiệm đúng y(x)).",
+    "file": "ui_tab8_rk4_rc.png",
+    "bytes": 94985
+  },
+  "tab8_compare_ode": {
+    "yEnd": "5.30536300",
+    "maxErr": "1.089e-04",
+    "steps": "10 bước (RK4 O(h⁴))",
+    "table": [
+      "Euler hiện (6.38)",
+      "Heun / Euler cải tiến (6.43)",
+      "Runge-Kutta bậc 4 (6.50)",
+      "O(h)",
+      "O(h²)",
+      "O(h⁴)",
+      "Hoàn tất",
+      "Hoàn tất",
+      "Hoàn tất",
+      "4.8657845",
+      "5.2330546",
+      "5.3053630",
+      "4.40e-01",
+      "7.24e-02",
+      "1.09e-04",
+      "4.40e-01",
+      "7.24e-02",
+      "1.09e-04",
+      "10",
+      "10",
+      "10",
+      "Bậc 1 · ổn định",
+      "Bậc 2 · cải tiến",
+      "Bậc 4 · tối ưu"
+    ],
+    "note": "Đã so sánh 3 phương pháp ODE (10 bước, chuẩn: Nghiệm đúng y(x)): max|e| Euler = 4.397e-01, Heun = 7.242e-02, RK4 = 1.089e-04.",
+    "file": "ui_tab8_compare_ode.png",
+    "bytes": 95696
+  },
+  "dark_tab1_compare": {
+    "theme": "dark",
+    "plotMode": "Hội tụ log10|e_k|",
+    "note": "So sánh 6 PP hoàn tất: Tiếp tuyến (Newton) hội tụ nhanh nhất (5 bước).",
+    "file": "ui_dark_tab1_compare.png",
+    "bytes": 111194
+  },
+  "dark_tab7_kcl": {
+    "theme": "dark",
+    "status": "Duy nhất (0 hoán vị)",
+    "res": "8.88e-16",
+    "note": "Khử Gauss chọn trụ hoàn tất (0 hoán vị), ‖Ax - b‖∞ = 8.882e-16, cond₂(A) = 6.85 (tốt).",
+    "file": "ui_dark_tab7_kcl.png",
+    "bytes": 75809
   }
 }

@@ -102,7 +102,9 @@ try
             noteTxt = info.note;
             if ~isempty(info.condWarning)
                 noteMode = 'warn';
-                noteTxt = [noteTxt ' ' info.condWarning];
+                if ~contains(noteTxt, info.condWarning)
+                    noteTxt = [noteTxt ' ' info.condWarning];
+                end
             end
             setNote(app, app.T7NoteLbl, noteTxt, noteMode);
 
@@ -188,7 +190,7 @@ try
                 end
                 app.T7Table = setTableSchema(app, app.T7Table, tblCell, ...
                     {'Ẩn x_i', 'Nghiệm riêng x_p', 'Biểu thức tham số RREF', 'Kiểm tra chuẩn dư'}, ...
-                    {68, 108, '1x', 155});
+                    {64, 128, '1x', 194});
                 setNote(app, app.T7NoteLbl, info.note, 'ok');
                 app.LastT7 = struct('mode', 'infinite', 'xPart', xPart, 'nullBasis', nullBasis, ...
                     'nFree', info.nFree, 'label', 'Gauss-Jordan (RREF)', 'curves', {{}}, 'tol', tol);
@@ -218,7 +220,9 @@ try
             noteTxt = info.note;
             if ~isempty(info.condWarning)
                 noteMode = 'warn';
-                noteTxt = [noteTxt ' ' info.condWarning];
+                if ~contains(noteTxt, info.condWarning)
+                    noteTxt = [noteTxt ' ' info.condWarning];
+                end
             end
             setNote(app, app.T7NoteLbl, noteTxt, noteMode);
             app.LastT7 = struct('mode', 'unique', 'x', xSol, 'label', 'Phân tích LU (PA = LU)', 'curves', {{}}, 'tol', tol);
@@ -320,12 +324,46 @@ try
         tblCell{k, 3} = fmtFinite(app, res(k).nIter, '%.0f', '—');
         tblCell{k, 4} = fmtFinite(app, res(k).resInf, '%.2e', '—');
         tblCell{k, 5} = fmtFinite(app, res(k).errVsRef, '%.2e', '—');
-        tblCell{k, 6} = res(k).metricLabel;
-        tblCell{k, 7} = res(k).note;
+        tblCell{k, 6} = strrep(res(k).metricLabel, '‖PA-LU‖∞ = ', '‖PA-LU‖=');
+        if ~res(k).valid
+            tblCell{k, 7} = res(k).note;
+        elseif strcmp(res(k).key, 'gauss')
+            if isfield(res(k).info, 'condWarning') && ~isempty(res(k).info.condWarning)
+                tblCell{k, 7} = 'Điều kiện xấu (cond lớn)';
+            else
+                tblCell{k, 7} = 'Trực tiếp · chọn trụ';
+            end
+        elseif strcmp(res(k).key, 'gaussjordan')
+            if strcmp(res(k).status, 'Vô nghiệm')
+                tblCell{k, 7} = 'rank(A) < rank([A|b])';
+            elseif contains(res(k).status, 'Vô số')
+                tblCell{k, 7} = 'Tham số hóa RREF';
+            else
+                tblCell{k, 7} = 'Khử RREF toàn phần';
+            end
+        elseif strcmp(res(k).key, 'lu')
+            tblCell{k, 7} = 'Phân tích PA = LU';
+        elseif strcmp(res(k).key, 'jacobi')
+            if res(k).converged
+                tblCell{k, 7} = sprintf('Hội tụ (%d bước)', res(k).nIter);
+            elseif isfield(res(k).info, 'diverged') && res(k).info.diverged
+                tblCell{k, 7} = 'Phân kỳ (ρ ≥ 1)';
+            else
+                tblCell{k, 7} = 'Chưa đạt ngưỡng ε';
+            end
+        else
+            if res(k).converged
+                tblCell{k, 7} = sprintf('Hội tụ nhanh (%d bước)', res(k).nIter);
+            elseif isfield(res(k).info, 'diverged') && res(k).info.diverged
+                tblCell{k, 7} = 'Phân kỳ (ρ ≥ 1)';
+            else
+                tblCell{k, 7} = 'Chưa đạt ngưỡng ε';
+            end
+        end
     end
     app.T7Table = setTableSchema(app, app.T7Table, tblCell, ...
-        {'Phương pháp', 'Trạng thái', 'Bước', 'Chuẩn dư', 'Sai lệch chuẩn', 'Chỉ số (cond / ρ)', 'Ghi chú'}, ...
-        {138, 102, 48, 76, 84, 114, '1x'});
+        {'Phương pháp', 'Trạng thái', 'Bước', 'Chuẩn dư', 'Lệch chuẩn', 'Chỉ số (cond / ρ)', 'Ghi chú'}, ...
+        {142, 108, 44, 74, 78, 122, '1x'});
 
     curves = {};
     if ~isempty(res(4).history)

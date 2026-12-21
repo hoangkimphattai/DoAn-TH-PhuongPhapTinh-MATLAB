@@ -681,8 +681,13 @@ populateAboutTable(app);
             end
             prevCols = max(prevDataCols, prevHdrCols);
             newCols = numel(colNames);
+            prevHdr = {};
+            if iscell(tbl.ColumnName)
+                prevHdr = tbl.ColumnName(:);
+            end
+            schemaChanged = (prevCols ~= newCols) || ~isequal(prevHdr, colNames(:));
 
-            if prevCols ~= newCols && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
+            if schemaChanged && isvalid(tbl) && ~isempty(tbl.Parent) && isvalid(tbl.Parent)
                 parentGrid = tbl.Parent;
                 rowIdx = tbl.Layout.Row;
                 colIdx = tbl.Layout.Column;
@@ -852,7 +857,7 @@ populateAboutTable(app);
                 '8. Vi phân (ODE)',   'Euler hiện (6.38), Heun (6.43), Runge-Kutta bậc 4 (6.50) (Ch.11-12)', ...
                 'So sánh 3 PP với y(x) hoặc ode45 tự động, đồ thị sai số log10|e(x)|, chống bùng nổ', 'functions/ode/'; ...
                 'Tiện ích chung',     'Kiến trúc mô-đun scripts/ui & scripts/logic, quản trị GitHub (#6, #25)', ...
-                '50 hàm thuần số (không cần Symbolic), 84 unit test + 16 UI test, xuất HTML5/PNG/CSV, Sáng/Tối', 'functions/common/'};
+                '50 hàm thuần số (0 Symbolic), 84 unit + 16 UI test, HTML5/PNG/CSV, Sáng/Tối', 'functions/common/'};
         end
 
         function renderT1Axes(app)
@@ -983,7 +988,7 @@ populateAboutTable(app);
             yHi = max(0, yl(2));
             ySpan = max(yHi - yLo, 0.1);
             ylim(ax, [yLo - 0.08 * ySpan, yHi + 0.14 * ySpan]);
-            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'northwest', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
             styleAxes(app, ax, sprintf('Tích phân xác định - %s (I = %.6g)', methodLabel, info.IVal), 'x', 'f(x)');
         end
 
@@ -1060,7 +1065,10 @@ populateAboutTable(app);
                 end
                 xticks(ax, 1:nShow);
                 xticklabels(ax, arrayfun(@(i) sprintf('x_%d', i), 1:nShow, 'UniformOutput', false));
-                legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+                yl = ylim(ax);
+                ySpan = max(yl(2) - yl(1), 0.5);
+                ylim(ax, [yl(1), yl(2) + 0.28 * ySpan]);
+                legend(ax, 'Location', 'north', 'Orientation', 'horizontal', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
                 styleAxes(app, ax, sprintf('Họ nghiệm tham số RREF (%d biến tự do) - %s', st.nFree, st.label), 'Ẩn số', 'Giá trị thành phần');
                 return;
             end
