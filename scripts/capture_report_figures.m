@@ -266,6 +266,109 @@ function results = capture_report_figures()
     results.tab6_gioithieu = snap(app, figDir, 'ui_tab6_gioithieu.png', ...
         struct('rows', size(app.T6FeatureTable.Data, 1)));
 
+    % -------------------- TAB 7: HE PHUONG TRINH TUYEN TINH (CHUONG 9) --------------------
+    app.TabGroup.SelectedTab = app.Tab7HePT;
+    drawnow; pause(0.35);
+
+    % 30) Mach KCL 4 nut bang Khu Gauss
+    app.T7PresetDD.Value = 'Mạch điện ĐTVT 4 nút (KCL)';
+    app.T7PresetDD.ValueChangedFcn(app.T7PresetDD, []);
+    app.T7MethodDD.Value = 'Khử Gauss (chọn trụ)';
+    app.T7MethodDD.ValueChangedFcn(app.T7MethodDD, []);
+    app.T7PlotModeDD.Value = 'Biểu đồ nghiệm x_i';
+    app.T7SolveBtn.ButtonPushedFcn(app.T7SolveBtn, []);
+    results.tab7_gauss_kcl = snap(app, figDir, 'ui_tab7_gauss_kcl.png', ...
+        struct('status', app.T7KpiStatusVal.Text, 'res', app.T7KpiResVal.Text, 'cond', app.T7KpiCondVal.Text, ...
+               'table', {app.T7Table.Data}, 'note', app.T7NoteLbl.Text));
+
+    % 31) Vo so nghiem tham so hoa bang Gauss-Jordan (RREF)
+    app.T7PresetDD.Value = 'Vô số nghiệm (RREF tham số hóa)';
+    app.T7PresetDD.ValueChangedFcn(app.T7PresetDD, []);
+    app.T7SolveBtn.ButtonPushedFcn(app.T7SolveBtn, []);
+    results.tab7_gaussjordan_rref = snap(app, figDir, 'ui_tab7_gaussjordan_rref.png', ...
+        struct('status', app.T7KpiStatusVal.Text, 'res', app.T7KpiResVal.Text, 'cond', app.T7KpiCondVal.Text, ...
+               'table', {app.T7Table.Data}, 'note', app.T7NoteLbl.Text));
+
+    % 32) So sanh 5 PP tren Preset 1 + Do thi hoi tu log10||Delta x_k||_inf
+    app.T7PresetDD.Value = 'Chéo trội 3×3 (nghiệm [1; 2; -1])';
+    app.T7PresetDD.ValueChangedFcn(app.T7PresetDD, []);
+    app.T7CompareBtn.ButtonPushedFcn(app.T7CompareBtn, []);
+    app.T7PlotModeDD.Value = 'Hội tụ log10‖Δx_k‖∞';
+    app.T7PlotModeDD.ValueChangedFcn(app.T7PlotModeDD, []);
+    results.tab7_compare_iter = snap(app, figDir, 'ui_tab7_compare_iter.png', ...
+        struct('status', app.T7KpiStatusVal.Text, 'res', app.T7KpiResVal.Text, 'cond', app.T7KpiCondVal.Text, ...
+               'table', {app.T7Table.Data}, 'note', app.T7NoteLbl.Text));
+
+    % 33) Ma tran Hilbert 4x4 dieu kien xau (cond2 ~ 1.55e4)
+    app.T7PresetDD.Value = 'Ma trận Hilbert 4×4 (điều kiện xấu)';
+    app.T7PresetDD.ValueChangedFcn(app.T7PresetDD, []);
+    app.T7PlotModeDD.Value = 'Biểu đồ nghiệm x_i';
+    app.T7SolveBtn.ButtonPushedFcn(app.T7SolveBtn, []);
+    results.tab7_hilbert_cond = snap(app, figDir, 'ui_tab7_hilbert_cond.png', ...
+        struct('status', app.T7KpiStatusVal.Text, 'res', app.T7KpiResVal.Text, 'cond', app.T7KpiCondVal.Text, ...
+               'table', {app.T7Table.Data}, 'note', app.T7NoteLbl.Text));
+
+    % -------------------- TAB 8: VI PHAN ODE CAUCHY (CHUONG 11-12) --------------------
+    app.TabGroup.SelectedTab = app.Tab8ODE;
+    drawnow; pause(0.35);
+
+    % 34) Mach RC DTVT giai bang Runge-Kutta bac 4 (6.50)
+    app.T8PresetDD.Value = 'Mạch RC ĐTVT: y'' = (5 - y)/2';
+    app.T8PresetDD.ValueChangedFcn(app.T8PresetDD, []);
+    app.T8MethodDD.Value = 'Runge-Kutta bậc 4 (6.50)';
+    app.T8MethodDD.ValueChangedFcn(app.T8MethodDD, []);
+    app.T8PlotModeDD.Value = 'Đường cong nghiệm y(x)';
+    app.T8SolveBtn.ButtonPushedFcn(app.T8SolveBtn, []);
+    results.tab8_rk4_rc = snap(app, figDir, 'ui_tab8_rk4_rc.png', ...
+        struct('yEnd', app.T8KpiYEndVal.Text, 'maxErr', app.T8KpiMaxErrVal.Text, 'steps', app.T8KpiStepsVal.Text, ...
+               'note', app.T8NoteLbl.Text));
+
+    % 35) So sanh 3 PP tren Giao trinh Cauchy + Do thi sai so toan cuc log10|e(x)|
+    app.T8PresetDD.Value = 'Giáo trình Cauchy: y'' = y - x^2 + 1';
+    app.T8PresetDD.ValueChangedFcn(app.T8PresetDD, []);
+    app.T8CompareBtn.ButtonPushedFcn(app.T8CompareBtn, []);
+    app.T8PlotModeDD.Value = 'Sai số toàn cục log10|e(x)|';
+    app.T8PlotModeDD.ValueChangedFcn(app.T8PlotModeDD, []);
+    results.tab8_compare_ode = snap(app, figDir, 'ui_tab8_compare_ode.png', ...
+        struct('yEnd', app.T8KpiYEndVal.Text, 'maxErr', app.T8KpiMaxErrVal.Text, 'steps', app.T8KpiStepsVal.Text, ...
+               'table', {app.T8Table.Data}, 'note', app.T8NoteLbl.Text));
+
+    % -------------------- CHE DO TOI (DARK MODE) --------------------
+    if ~app.IsDarkTheme
+        app.ThemeToggleBtn.ButtonPushedFcn(app.ThemeToggleBtn, []);
+    end
+    drawnow; pause(0.35);
+
+    % 36) Dark Mode - Tab 1 So sanh 6 PP + Do thi hoi tu log10|e_k|
+    app.TabGroup.SelectedTab = app.Tab1Nghiem;
+    drawnow; pause(0.25);
+    app.T1FxEdit.Value = 'x - sin(x) - 0.25';
+    app.T1AEdit.Value = -1; app.T1BEdit.Value = 2; app.T1EpsEdit.Value = 5e-5;
+    app.T1AutoPhiCB.Value = true;
+    app.T1CompareBtn.ButtonPushedFcn(app.T1CompareBtn, []);
+    app.T1PlotModeDD.Value = 'Hội tụ log10|e_k|';
+    app.T1PlotModeDD.ValueChangedFcn(app.T1PlotModeDD, []);
+    results.dark_tab1_compare = snap(app, figDir, 'ui_dark_tab1_compare.png', ...
+        struct('theme', 'dark', 'plotMode', app.T1PlotModeDD.Value, 'note', app.T1NoteLbl.Text));
+
+    % 37) Dark Mode - Tab 7 Mach KCL 4 nut
+    app.TabGroup.SelectedTab = app.Tab7HePT;
+    drawnow; pause(0.25);
+    app.T7PresetDD.Value = 'Mạch điện ĐTVT 4 nút (KCL)';
+    app.T7PresetDD.ValueChangedFcn(app.T7PresetDD, []);
+    app.T7MethodDD.Value = 'Khử Gauss (chọn trụ)';
+    app.T7MethodDD.ValueChangedFcn(app.T7MethodDD, []);
+    app.T7PlotModeDD.Value = 'Biểu đồ nghiệm x_i';
+    app.T7SolveBtn.ButtonPushedFcn(app.T7SolveBtn, []);
+    results.dark_tab7_kcl = snap(app, figDir, 'ui_dark_tab7_kcl.png', ...
+        struct('theme', 'dark', 'status', app.T7KpiStatusVal.Text, 'res', app.T7KpiResVal.Text, 'note', app.T7NoteLbl.Text));
+
+    % Khoi phuc Light Mode truoc khi dong
+    if app.IsDarkTheme
+        app.ThemeToggleBtn.ButtonPushedFcn(app.ThemeToggleBtn, []);
+    end
+    drawnow;
+
     % Luu JSON ket qua thuc te de bao cao Word su dung (tuong thich ca R2020b)
     jsonPath = fullfile(figDir, 'test_results.json');
     try

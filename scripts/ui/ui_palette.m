@@ -11,6 +11,8 @@ function C = ui_palette()
     C.kpiBg     = [0.937 0.965 1.000]; % #EFF6FF
     C.border    = [0.796 0.835 0.882]; % #CBD5E1
     C.textDark  = [0.059 0.090 0.165]; % #0F172A
-    C.textMuted = [0.278 0.333 0.412]; % #475569
-    C.subLight  = [0.820 0.890 1.000]; % #D1E3FF
+    C.textMuted  = [0.278 0.333 0.412]; % #475569
+    C.subLight   = [0.820 0.890 1.000]; % #D1E3FF
+    C.themeBtnBg = [0.125 0.275 0.550]; % #20468C
+    C.themeBtnFg = [0.945 0.969 1.000]; % #F1F7FF
 end

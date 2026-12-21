@@ -18,22 +18,30 @@ function ui = app_ui_spec()
     fig.Position = [70 50 1180 710];
     fig.Name = 'Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)';
     fig.WindowKeyPressFcn = 'UIFigureKeyPress';
+    fig.Tag = 'role:canvas';
     S = K.reg(S, fig, 'UIFigure', { ...
         'app.UIFigure = uifigure(''Visible'', ''off'');', ...
         sprintf('app.UIFigure.Color = %s;', K.fmtVec(C.canvas)), ...
         'app.UIFigure.Position = [70 50 1180 710];', ...
         'app.UIFigure.Name = ''Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)'';', ...
+        'app.UIFigure.Tag = ''role:canvas'';', ...
         'app.UIFigure.WindowKeyPressFcn = createCallbackFcn(app, @UIFigureKeyPress, true);'});
 
     [mainG, S] = K.mkGrid(S, fig, 'MainGrid', 'UIFigure', {54, '1x'}, {'1x'}, [0 0 0 0], 0, 0, C.canvas);
 
-    % Header Cobalt
+    % Header Cobalt + cong tac Sang / Toi
     [hdrP, S] = K.mkPanel(S, mainG, 'HeaderPanel', 'MainGrid', 1, 1, '', C.cobalt, 'none', C.cobalt);
-    [hdrG, S] = K.mkGrid(S, hdrP, 'HeaderGrid', 'HeaderPanel', {'1x'}, {'1x', 380}, [20 8 20 8], 0, 12, C.cobalt);
+    [hdrG, S] = K.mkGrid(S, hdrP, 'HeaderGrid', 'HeaderPanel', {'1x'}, {'1x', 330, 118}, [20 8 16 8], 0, 12, C.cobalt);
     [~, S] = K.mkLabel(S, hdrG, 'HeaderTitleLabel', 'HeaderGrid', 1, 1, ...
         'PHƯƠNG PHÁP TÍNH   |   Đồ án Thực hành MATLAB', 15, 'bold', C.white, 'left');
     [~, S] = K.mkLabel(S, hdrG, 'HeaderMetaLabel', 'HeaderGrid', 1, 2, ...
         'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1', 11, 'normal', C.subLight, 'right');
+    [thBtn, S] = K.mkButton(S, hdrG, 'ThemeToggleBtn', 'HeaderGrid', 1, 3, ...
+        'Chế độ: Sáng', C.themeBtnBg, C.themeBtnFg, 'bold', 'ThemeTogglePushed');
+    thBtn.FontSize = 10;
+    S = K.appendCode(S, thBtn, {'app.ThemeToggleBtn.FontSize = 10;'});
+    S = K.setTag(S, thBtn, 'role:btnTheme');
+    S = K.setTooltip(S, thBtn, 'Chuyển đổi giao diện Sáng / Tối (PNG và HTML luôn xuất nền sáng chuẩn in A4)');
 
     % Body wrapper co padding xung quanh TabGroup
     [bodyG, S] = K.mkGrid(S, mainG, 'BodyGrid', 'MainGrid', {'1x'}, {'1x'}, [10 10 10 10], 0, 0, C.canvas);
@@ -54,6 +62,8 @@ function ui = app_ui_spec()
     S = build_tab4_daoham(S, tg, C, K);
     S = build_tab5_tichphan(S, tg, C, K);
     S = build_tab6_gioithieu(S, tg, C, K);
+    S = build_tab7_hept(S, tg, C, K);
+    S = build_tab8_ode(S, tg, C, K);
 
     ui.fig = fig;
     ui.props = S.props;

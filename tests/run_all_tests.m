@@ -65,6 +65,40 @@ function summary = run_all_tests()
         'v0.2.0 Tab5: TichPhanRomberg negative & oscillatory f(x)',    @test_v020_romberg_neg_osc
         'v0.2.0 Tab5: Gauss-Legendre 2..5 pts exact deg 2m-1',         @test_v020_gauss_exact_deg
         'v0.2.0 Tab5: Gauss-Legendre composite, a>b, a==b & orders',   @test_v020_gauss_comp_orders
+        'v0.3.0 T51: parseMatrixInput square, consts, Unicode, blank', @test_v030_t51_matrix_square
+        'v0.3.0 T52: parseMatrixInput rect allowRect & mismatch',      @test_v030_t52_matrix_rect
+        'v0.3.0 T53: parseMatrixInput security & size bounds 2..200',  @test_v030_t53_matrix_security
+        'v0.3.0 T54: parseMatrixFile CSV comma & VN semicolon BOM',    @test_v030_t54_matrix_file
+        'v0.3.0 T55: GiaiGauss partial pivot when a11=0',              @test_v030_t55_gauss_pivot
+        'v0.3.0 T56: GiaiGauss Preset 2 KCL 4-node circuit',           @test_v030_t56_gauss_kcl
+        'v0.3.0 T57: GiaiGauss Preset 5 Hilbert 4x4 cond level 2',     @test_v030_t57_gauss_hilbert
+        'v0.3.0 T58: GiaiGauss singular relative threshold',           @test_v030_t58_gauss_singular
+        'v0.3.0 T59: GiaiGaussJordan unique solution & rank match',    @test_v030_t59_gj_unique
+        'v0.3.0 T60: GiaiGaussJordan Preset 6 inconsistent',           @test_v030_t60_gj_inconsistent
+        'v0.3.0 T61: GiaiGaussJordan Preset 4 infinite 1-param t',     @test_v030_t61_gj_inf1
+        'v0.3.0 T62: GiaiGaussJordan rect 2x3 & rank-1 2-param t1,t2', @test_v030_t62_gj_rect_multi
+        'v0.3.0 T63: PhanTichLU PA=LU, diag(L)=1, detA, x',            @test_v030_t63_lu_basic
+        'v0.3.0 T64: PhanTichLU blocks singular matrix',               @test_v030_t64_lu_singular
+        'v0.3.0 T65: Jacobi & GS Preset 1 tridiag DD rho_GS=rho_J^2',  @test_v030_t65_iter_dd
+        'v0.3.0 T66: Jacobi diverges vs GS converges on Preset 3',     @test_v030_t66_iter_div_vs_conv
+        'v0.3.0 T67: Jacobi/GS ZeroDiagonal & Hilbert 4x4 behavior',   @test_v030_t67_iter_zero_hilbert
+        'v0.3.0 T68: SoSanhHePT 5 PP full-rank, singular, rect 2x3',   @test_v030_t68_compare_hept
+        'v0.3.0 T69: parseOdeInput prefixes, implicit mul, exp(x)',    @test_v030_t69_ode_parser_valid
+        'v0.3.0 T70: parseOdeInput VN aliases & unsafe block',         @test_v030_t70_ode_parser_vn_safe
+        'v0.3.0 T71: OdeEuler (6.38) Preset 1 RC circuit',             @test_v030_t71_ode_euler
+        'v0.3.0 T72: OdeHeun (6.43) Preset 1 & 2 slopes k1,k2,yPred',  @test_v030_t72_ode_heun
+        'v0.3.0 T73: OdeRK4 (6.50) Preset 1 & 2 k1..k4 & err<2e-4',    @test_v030_t73_ode_rk4
+        'v0.3.0 T74: ODE empirical convergence order Euler/Heun/RK4',  @test_v030_t74_ode_orders
+        'v0.3.0 T75: ODE floating-point micro-step regression',        @test_v030_t75_ode_microstep
+        'v0.3.0 T76: ODE short last step & backward integration',      @test_v030_t76_ode_short_back
+        'v0.3.0 T77: ODE invalid step & TooManySteps > 1e5',           @test_v030_t77_ode_invalid_step
+        'v0.3.0 T78: ODE blow-up across sqrt(5) asymptote',            @test_v030_t78_ode_blowup
+        'v0.3.0 T79: ODE Preset 4 near asymptote error hierarchy',     @test_v030_t79_ode_near_asymp
+        'v0.3.0 T80: SoSanhODE exactExpr (Preset 5) vs auto ode45',    @test_v030_t80_compare_ode
+        'v0.3.0 T81: SoSanhODE truncated ode45 near singularity',      @test_v030_t81_ode45_trunc
+        'v0.3.0 T82: exportReportHtml PNG Base64 & UTF-8 VN',          @test_v030_t82_html_basic
+        'v0.3.0 T83: exportReportHtml XSS & entity escaping',          @test_v030_t83_html_escape
+        'v0.3.0 T84: exportReportHtml hygiene zero version/pct/slop',  @test_v030_t84_html_hygiene
     };
 
     for k = 1:size(tests, 1)
@@ -931,4 +965,398 @@ function test_v020_gauss_comp_orders()
     eS2 = abs(TichPhanSimpson13(f, 0, 2, 20) - ref);
     assert(abs(log2(eT1 / eT2) - 2) < 0.15, 'Trapezoid empirical order ~2');
     assert(abs(log2(eS1 / eS2) - 4) < 0.20, 'Simpson 1/3 empirical order ~4');
+end
+
+% =========================================================================
+% v0.3.0 UNIT TESTS: T51..T84 (He PT Ax=b, ODE Cauchy, Export HTML)
+% =========================================================================
+
+function test_v030_t51_matrix_square()
+    aCell = {'', sprintf(' 1  1/3  %s2 ', char(8722)), ' sqrt(2)  0  3 ', ' -1  2  4 ', ''};
+    bStr = '[2; 8; -6]';
+    [A, b, info] = parseMatrixInput(aCell, bStr);
+    assertClose(A, [1, 1/3, -2; sqrt(2), 0, 3; -1, 2, 4], 1e-13, 'T51 matrix A');
+    assertClose(b, [2; 8; -6], 1e-13, 'T51 vector b');
+    assert(info.m == 3 && info.n == 3 && info.isSquare, 'T51 info');
+
+    [A2, b2] = parseMatrixInput('[4 -1 0; -1 4 -1; 0 -1 4]', '2 8 -6');
+    assertClose(A2, [4 -1 0; -1 4 -1; 0 -1 4], 1e-14, 'T51 semicolon A');
+    assertClose(b2, [2; 8; -6], 1e-14, 'T51 space b');
+end
+
+function test_v030_t52_matrix_rect()
+    [A, b, info] = parseMatrixInput('1 2 3; 4 5 6', '7; 8', true);
+    assert(isequal(size(A), [2 3]) && numel(b) == 2 && ~info.isSquare, 'T52 rect ok');
+    assertThrows(@() parseMatrixInput('1 2 3; 4 5 6', '7; 8', false), 'PPT:NonSquareMatrix', 'T52 rect rejected');
+    assertThrows(@() parseMatrixInput('1 2; 3 4 5', '1; 2', true), 'PPT:DimensionMismatch', 'T52 ragged rows');
+    assertThrows(@() parseMatrixInput('1 2; 3 4', '1; 2; 3', true), 'PPT:DimensionMismatch', 'T52 b length mismatch');
+end
+
+function test_v030_t53_matrix_security()
+    assertThrows(@() parseMatrixInput('system(''dir'') 1; 2 3', '1; 2'), 'PPT:UnsafeExpression', 'T53 block system');
+    assertThrows(@() parseMatrixInput('eval(1) 2; 3 4', '1; 2'), 'PPT:UnsafeExpression', 'T53 block eval');
+    assertThrows(@() parseMatrixInput('1', '1', true), 'PPT:MatrixSizeOutOfRange', 'T53 1x1 rejected');
+    assertThrows(@() parseMatrixInput(eye(201), ones(201, 1)), 'PPT:MatrixSizeOutOfRange', 'T53 201x201 rejected');
+end
+
+function test_v030_t54_matrix_file()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    % 1) Standard comma CSV with header
+    f1 = fullfile(tmpDir, 'sys_comma.csv');
+    fid1 = fopen(f1, 'wb');
+    fwrite(fid1, unicode2native(sprintf('a1,a2,a3,b\r\n4,-1,0,2\r\n-1,4,-1,8\r\n0,-1,4,-6\r\n'), 'UTF-8'), 'uint8');
+    fclose(fid1);
+    [A1, b1, i1] = parseMatrixFile(f1);
+    assertClose(A1, [4 -1 0; -1 4 -1; 0 -1 4], 1e-13, 'T54 comma A');
+    assertClose(b1, [2; 8; -6], 1e-13, 'T54 comma b');
+    assert(i1.skippedHeader && i1.m == 3 && i1.n == 3, 'T54 comma info');
+
+    % 2) Vietnamese Excel semicolon CSV with UTF-8 BOM & decimal commas
+    f2 = fullfile(tmpDir, 'sys_vn.csv');
+    fid2 = fopen(f2, 'wb');
+    fwrite(fid2, uint8([239 187 191]), 'uint8');
+    fwrite(fid2, unicode2native(sprintf('2,5;-1,5;1\r\n1,5;3,5;5\r\n'), 'UTF-8'), 'uint8');
+    fclose(fid2);
+    [A2, b2] = parseMatrixFile(f2);
+    assertClose(A2, [2.5, -1.5; 1.5, 3.5], 1e-13, 'T54 VN semicolon A');
+    assertClose(b2, [1; 5], 1e-13, 'T54 VN semicolon b');
+end
+
+function test_v030_t55_gauss_pivot()
+    A = [0 2 1; 1 -2 -3; -1 1 2];
+    b = [-8; 0; 3];
+    [x, info] = GiaiGauss(A, b);
+    assertClose(x, A \ b, 1e-12, 'T55 pivot solution');
+    assert(info.swaps >= 1 && info.resInf < 1e-12, 'T55 swaps & residual');
+end
+
+function test_v030_t56_gauss_kcl()
+    A = [4 -1 -1 0; -1 2 0 -1; -1 0 2 -1; 0 -1 -1 4];
+    b = [10; 0; 0; 0];
+    [x, info] = GiaiGauss(A, b);
+    assertClose(x, [3.75; 2.5; 2.5; 1.25], 1e-12, 'T56 KCL voltages');
+    assert(abs(info.condA - 6.8541) < 0.01 && strcmp(info.condLevel, 'good'), 'T56 KCL cond good');
+end
+
+function test_v030_t57_gauss_hilbert()
+    A = [1 1/2 1/3 1/4; 1/2 1/3 1/4 1/5; 1/3 1/4 1/5 1/6; 1/4 1/5 1/6 1/7];
+    b = [25/12; 77/60; 57/60; 319/420];
+    [x, info] = GiaiGauss(A, b);
+    assertClose(x, ones(4, 1), 1e-9, 'T57 Hilbert 4x4 x=1');
+    assert(info.condA > 1e4 && strcmp(info.condLevel, 'moderate') && ~isempty(info.condWarning), ...
+        'T57 Hilbert moderate cond warning');
+end
+
+function test_v030_t58_gauss_singular()
+    A = [1 2 3; 2 4 6; 1 1 1];
+    b = [1; 2; 3];
+    assertThrows(@() GiaiGauss(A, b), 'PPT:SingularMatrix', 'T58 singular blocked');
+end
+
+function test_v030_t59_gj_unique()
+    A = [4 -1 0; -1 4 -1; 0 -1 4];
+    b = [2; 8; -6];
+    [xPart, nullB, info] = GiaiGaussJordan(A, b);
+    assert(strcmp(info.status, 'NGHIEM_DUY_NHAT') && info.rankA == rank(A) && isempty(nullB), 'T59 GJ unique');
+    assertClose(xPart, [1; 2; -1], 1e-12, 'T59 GJ solution');
+end
+
+function test_v030_t60_gj_inconsistent()
+    A = [1 1 1; 2 2 2; 1 -1 2];
+    b = [3; 7; 1];
+    [xPart, nullB, info] = GiaiGaussJordan(A, b);
+    assert(strcmp(info.status, 'VO_NGHIEM') && info.rankA == 2 && info.rankAb == 3, 'T60 inconsistent');
+    assert(isempty(xPart) && isempty(nullB), 'T60 empty solution');
+end
+
+function test_v030_t61_gj_inf1()
+    A = [1 2 -1; 2 4 -2; 1 -1 2];
+    b = [3; 6; 0];
+    [xPart, nullB, info] = GiaiGaussJordan(A, b);
+    assert(strcmp(info.status, 'VO_SO_NGHIEM') && info.rankA == 2 && info.nFree == 1, 'T61 inf1 status');
+    assertClose(xPart, [1; 1; 0], 1e-12, 'T61 xPart');
+    assertClose(nullB, [-1; 1; 1], 1e-12, 'T61 nullBasis');
+    assert(info.resInf < 1e-12 && info.resCheckT1 < 1e-12, 'T61 residual at t=0,1');
+    assert(contains(info.paramFormula{1}, '1 - t') && contains(info.paramFormula{2}, '1 + t'), 'T61 param text');
+end
+
+function test_v030_t62_gj_rect_multi()
+    % 2x3 rectangular system
+    A1 = [1 2 1; 2 4 3];
+    b1 = [4; 9];
+    [xp1, nb1, i1] = GiaiGaussJordan(A1, b1);
+    assert(strcmp(i1.status, 'VO_SO_NGHIEM') && size(nb1, 2) == 1, 'T62 rect 2x3');
+    assert(norm(A1 * (xp1 + nb1 * 2.5) - b1, inf) < 1e-12, 'T62 rect 2x3 residual');
+
+    % 3x3 rank-1 system (k = 2 free params t_1, t_2)
+    A2 = [1 2 -1; 2 4 -2; -1 -2 1];
+    b2 = [3; 6; -3];
+    [xp2, nb2, i2] = GiaiGaussJordan(A2, b2);
+    assert(strcmp(i2.status, 'VO_SO_NGHIEM') && i2.rankA == 1 && i2.nFree == 2, 'T62 rank1 2 params');
+    assert(norm(A2 * xp2 - b2, inf) < 1e-12, 'T62 t=[0;0] residual');
+    assert(norm(A2 * (xp2 + nb2 * [1; 1]) - b2, inf) < 1e-12, 'T62 t=[1;1] residual');
+    assert(contains(i2.paramFormula{1}, 't_1') && contains(i2.paramFormula{1}, 't_2'), 'T62 t_1, t_2 labels');
+end
+
+function test_v030_t63_lu_basic()
+    A = [0 2 1; 1 -2 -3; -1 1 2];
+    b = [-8; 0; 3];
+    [x, L, U, P, info] = PhanTichLU(A, b);
+    assert(info.factErr < 1e-12 && norm(P * A - L * U, inf) < 1e-12, 'T63 PA=LU');
+    assertClose(diag(L), ones(3, 1), 1e-14, 'T63 unit diag L');
+    assertClose(info.detA, det(A), 1e-11, 'T63 detA');
+    assertClose(x, A \ b, 1e-12, 'T63 x matches A\b');
+end
+
+function test_v030_t64_lu_singular()
+    assertThrows(@() PhanTichLU([1 2; 2 4], [3; 6]), 'PPT:SingularMatrix', 'T64 LU singular');
+end
+
+function test_v030_t65_iter_dd()
+    A = [4 -1 0; -1 4 -1; 0 -1 4];
+    b = [2; 8; -6];
+    [xJ, nJ, hJ, iJ] = LapJacobi(A, b, [], 1e-8, 200);
+    [xGS, nGS, hGS, iGS] = LapGaussSeidel(A, b, [], 1e-8, 200);
+    assert(iJ.converged && iGS.converged, 'T65 both converged');
+    assertClose(xJ, [1; 2; -1], 1e-7, 'T65 Jacobi x');
+    assertClose(xGS, [1; 2; -1], 1e-7, 'T65 GS x');
+    assertClose(iJ.spectralRadius, sqrt(2)/4, 1e-6, 'T65 rho_J');
+    assertClose(iGS.spectralRadius, iJ.spectralRadius^2, 1e-6, 'T65 rho_GS = rho_J^2');
+    assert(nGS < nJ && size(hJ, 1) == nJ && size(hGS, 1) == nGS, 'T65 GS faster than Jacobi');
+end
+
+function test_v030_t66_iter_div_vs_conv()
+    A = [2 -1 1; 2 2 2; -1 -1 2];
+    b = [3; 6; -3];
+    [~, ~, ~, iJ] = LapJacobi(A, b, zeros(3, 1), 1e-6, 200);
+    [xGS, ~, ~, iGS] = LapGaussSeidel(A, b, zeros(3, 1), 1e-6, 200);
+    assert(~iJ.converged && iJ.spectralRadius > 1.1, 'T66 Jacobi diverges rho>1.1');
+    assert(iGS.converged && abs(iGS.spectralRadius - 0.5) < 1e-6, 'T66 GS converges rho=0.5');
+    assertClose(xGS, [2; 1; 0], 1e-5, 'T66 GS x=[2;1;0]');
+end
+
+function test_v030_t67_iter_zero_hilbert()
+    assertThrows(@() LapJacobi([0 1; 1 2], [1; 3]), 'PPT:ZeroDiagonal', 'T67 Jacobi ZeroDiagonal');
+    assertThrows(@() LapGaussSeidel([0 1; 1 2], [1; 3]), 'PPT:ZeroDiagonal', 'T67 GS ZeroDiagonal');
+
+    A = [1 1/2 1/3 1/4; 1/2 1/3 1/4 1/5; 1/3 1/4 1/5 1/6; 1/4 1/5 1/6 1/7];
+    b = [25/12; 77/60; 57/60; 319/420];
+    [~, ~, ~, iJ] = LapJacobi(A, b, zeros(4, 1), 1e-6, 200);
+    [~, ~, ~, iGS] = LapGaussSeidel(A, b, zeros(4, 1), 1e-6, 200);
+    assert(~iJ.converged && iJ.spectralRadius > 2.5, 'T67 Hilbert Jacobi diverges');
+    assert(~iGS.converged && iGS.spectralRadius < 1 && iGS.spectralRadius > 0.99, ...
+        'T67 Hilbert GS theoretically convergent but slow (>200 iters)');
+end
+
+function test_v030_t68_compare_hept()
+    % 1) Full rank 3x3
+    [tbl1, det1] = SoSanhHePT([4 -1 0; -1 4 -1; 0 -1 4], [2; 8; -6], [], 1e-6, 200);
+    assert(height(tbl1) == 5 && all([det1.results.converged]), 'T68 full-rank all 5 converged');
+
+    % 2) Infinite solutions (must NOT emit MATLAB singularMatrix warning!)
+    lastwarn('');
+    [tbl2, det2] = SoSanhHePT([1 2 -1; 2 4 -2; 1 -1 2], [3; 6; 0], [], 1e-6, 50);
+    [~, wId] = lastwarn;
+    assert(height(tbl2) == 5 && strcmp(det2.gjStatus, 'VO_SO_NGHIEM'), 'T68 inf status');
+    assert(~strcmp(wId, 'MATLAB:singularMatrix'), 'T68 zero singularMatrix warning');
+
+    % 3) Rectangular 2x3
+    [tbl3, det3] = SoSanhHePT([1 2 1; 2 4 3], [4; 9]);
+    assert(height(tbl3) == 5 && ~det3.isSquare && det3.results(2).valid && ~det3.results(1).valid, 'T68 rect 2x3');
+end
+
+function test_v030_t69_ode_parser_valid()
+    [f1, ~] = parseOdeInput('y'' = 2xy + xe^x');
+    assertClose(f1(1.5, 2.0), 2*1.5*2.0 + 1.5*exp(1.5), 1e-12, 'T69 2xy + xe^x');
+
+    [f2, ~] = parseOdeInput(['y' char(8217) '= y sin(x) + exp(x)']);
+    assertClose(f2(1.0, 3.0), 3.0*sin(1.0) + exp(1.0), 1e-12, 'T69 U+2019 & y sin(x) & exp(x)');
+
+    [f3, ~] = parseOdeInput('dy/dx = (5 - y)/2');
+    assertClose(f3(0, 1), 2.0, 1e-14, 'T69 dy/dx');
+
+    [f4, ~] = parseOdeInput('@(x,y) y^2 + y/x');
+    assertClose(f4(2, 4), 18.0, 1e-14, 'T69 @(x,y)');
+end
+
+function test_v030_t70_ode_parser_vn_safe()
+    [f1, ~] = parseOdeInput('ln(x) + lg(y) + tg(x) + cotg(x) + arctg(y) + cbrt(y)');
+    expected = log(1.2) + log10(10.0) + tan(1.2) + cot(1.2) + atan(10.0) + nthroot(10.0, 3);
+    assertClose(f1(1.2, 10.0), expected, 1e-12, 'T70 VN aliases incl lg');
+
+    assertThrows(@() parseOdeInput('system(''echo hi'')'), 'PPT:UnsafeExpression', 'T70 block system');
+    assertThrows(@() parseOdeInput('feval(sin, x)'), 'PPT:UnsafeExpression', 'T70 block feval');
+end
+
+function test_v030_t71_ode_euler()
+    [x, y, info] = OdeEuler('(5 - y)/2', 0, 0, 10, 0.5);
+    assert(info.nSteps == 20 && numel(x) == 21 && ~info.blewUp, 'T71 Euler RC grid');
+    yExact = 5 * (1 - exp(-x / 2));
+    assert(max(abs(y - yExact)) < 0.35 && abs(y(end) - yExact(end)) < 0.1, 'T71 Euler RC accuracy');
+end
+
+function test_v030_t72_ode_heun()
+    [x1, y1, i1] = OdeHeun('(5 - y)/2', 0, 0, 10, 0.5);
+    yExact1 = 5 * (1 - exp(-x1 / 2));
+    assert(max(abs(y1 - yExact1)) < 0.03 && numel(i1.k1) == 20 && numel(i1.k2) == 20 && numel(i1.yPred) == 20, ...
+        'T72 Heun RC & slopes');
+
+    [x2, y2] = OdeHeun('y - x^2 + 1', 0, 0.5, 2, 0.2);
+    yExact2 = (x2 + 1).^2 - 0.5 * exp(x2);
+    assert(max(abs(y2 - yExact2)) < 0.10, 'T72 Heun Preset 2');
+end
+
+function test_v030_t73_ode_rk4()
+    [x1, y1, i1] = OdeRK4('(5 - y)/2', 0, 0, 10, 0.5);
+    yExact1 = 5 * (1 - exp(-x1 / 2));
+    assert(max(abs(y1 - yExact1)) < 2e-4 && numel(i1.k4) == 20, 'T73 RK4 RC accuracy & k1..k4');
+
+    [x2, y2] = OdeRK4('y - x^2 + 1', 0, 0.5, 2, 0.2);
+    yExact2 = (x2 + 1).^2 - 0.5 * exp(x2);
+    assert(max(abs(y2 - yExact2)) < 2e-4, 'T73 RK4 Preset 2 < 2e-4');
+end
+
+function test_v030_t74_ode_orders()
+    f = 'y - x^2 + 1';
+    yExactEnd = (2 + 1)^2 - 0.5 * exp(2);
+    [~, yE1] = OdeEuler(f, 0, 0.5, 2, 0.2); [~, yE2] = OdeEuler(f, 0, 0.5, 2, 0.1); [~, yE3] = OdeEuler(f, 0, 0.5, 2, 0.05);
+    [~, yH1] = OdeHeun(f,  0, 0.5, 2, 0.2); [~, yH2] = OdeHeun(f,  0, 0.5, 2, 0.1); [~, yH3] = OdeHeun(f,  0, 0.5, 2, 0.05);
+    [~, yR1] = OdeRK4(f,   0, 0.5, 2, 0.2); [~, yR2] = OdeRK4(f,   0, 0.5, 2, 0.1); [~, yR3] = OdeRK4(f,   0, 0.5, 2, 0.05);
+
+    rE = abs(yE2(end) - yExactEnd) / abs(yE3(end) - yExactEnd);
+    rH = abs(yH2(end) - yExactEnd) / abs(yH3(end) - yExactEnd);
+    rR = abs(yR2(end) - yExactEnd) / abs(yR3(end) - yExactEnd);
+    assert(rE >= 1.7 && rE <= 2.3 && abs(yE1(end)-yExactEnd) > abs(yE2(end)-yExactEnd), 'T74 Euler ratio ~2');
+    assert(rH >= 3.5 && rH <= 4.5 && abs(yH1(end)-yExactEnd) > abs(yH2(end)-yExactEnd), 'T74 Heun ratio ~4');
+    assert(rR >= 14  && rR <= 18  && abs(yR1(end)-yExactEnd) > abs(yR2(end)-yExactEnd), 'T74 RK4 ratio ~16');
+end
+
+function test_v030_t75_ode_microstep()
+    [x1, ~, i1] = OdeRK4('y^2 + y/x', 2, 4, 2.2, 0.02);
+    assert(i1.nSteps == 10 && numel(x1) == 11 && ~i1.hasShortLastStep && abs(x1(end) - 2.2) < 1e-15, ...
+        'T75 [2,2.2] h=0.02 must have exact N=10 steps');
+
+    [x2, ~, i2] = OdeEuler('y', 0, 1, 0.3, 0.1);
+    assert(i2.nSteps == 3 && numel(x2) == 4 && ~i2.hasShortLastStep && abs(x2(end) - 0.3) < 1e-15, ...
+        'T75 [0,0.3] h=0.1 must have exact N=3 steps');
+end
+
+function test_v030_t76_ode_short_back()
+    [x1, y1, i1] = OdeRK4('y', 0, 1, 1, 0.3);
+    assert(i1.nSteps == 4 && i1.hasShortLastStep && abs(x1(end) - 1) < 1e-15 && abs(i1.hLast - 0.1) < 1e-14, ...
+        'T76 short last step');
+    assertClose(y1(end), exp(1), 5e-4, 'T76 short last step value');
+
+    % Backward integration x0=2 -> xEnd=0 with h=0.2 (>0)
+    [x2, y2, i2] = OdeRK4('-y', 2, exp(-2), 0, 0.2);
+    assert(i2.dir == -1 && i2.nSteps == 10 && abs(x2(end) - 0) < 1e-15, 'T76 backward grid');
+    assertClose(y2(end), 1.0, 1e-4, 'T76 backward RK4 value');
+end
+
+function test_v030_t77_ode_invalid_step()
+    assertThrows(@() OdeEuler('y', 0, 1, 1, 0), 'PPT:InvalidStep', 'T77 h=0');
+    assertThrows(@() OdeHeun('y', 0, 1, 1, -0.1), 'PPT:InvalidStep', 'T77 h<0');
+    assertThrows(@() OdeRK4('y', 1, 1, 1, 0.1), 'PPT:InvalidStep', 'T77 xEnd==x0');
+    assertThrows(@() OdeEuler('y', 0, 1, 200, 1e-3), 'PPT:TooManySteps', 'T77 N>1e5');
+end
+
+function test_v030_t78_ode_blowup()
+    [~, yE, iE] = OdeEuler('y^2 + y/x', 2, 4, 2.5, 0.02);
+    [~, yH, iH] = OdeHeun('y^2 + y/x',  2, 4, 2.5, 0.02);
+    [~, yR, iR] = OdeRK4('y^2 + y/x',   2, 4, 2.5, 0.02);
+    assert(iE.blewUp && iH.blewUp && iR.blewUp, 'T78 all 3 detect blow-up');
+    assert(isfinite(yE(1)) && isnan(yE(end)) && isnan(yH(end)) && isnan(yR(end)), 'T78 NaN tail after blow-up');
+end
+
+function test_v030_t79_ode_near_asymp()
+    [tbl, det] = SoSanhODE('y^2 + y/x', 2, 4, 2.2, 0.02, '2*x/(5 - x^2)');
+    assert(height(tbl) == 3, 'T79 3 methods');
+    eE = det.maxErr(1); eH = det.maxErr(2); eR = det.maxErr(3);
+    assert(eR < 0.05 && eH < 2.5 && eH > 1.0 && eE > 10 && eR < eH && eH < eE, ...
+        sprintf('T79 error order RK4(%.4g) << Heun(%.4g) << Euler(%.4g)', eR, eH, eE));
+end
+
+function test_v030_t80_compare_ode()
+    [tbl1, d1] = SoSanhODE('cos(x) - y', 0, 0, 6, 0.25, '0.5*(sin(x) + cos(x) - exp(-x))');
+    [tbl2, d2] = SoSanhODE('cos(x) - y', 0, 0, 6, 0.25, '');
+    assert(height(tbl1) == 3 && height(tbl2) == 3 && ~d2.refTruncated, 'T80 both valid');
+    assertClose(d1.yRef, d2.yRef, 1e-8, 'T80 ode45 matches exact y(x)');
+end
+
+function test_v030_t81_ode45_trunc()
+    [tbl, det] = SoSanhODE('y^2 + y/x', 2, 4, 2.5, 0.02, '');
+    assert(height(tbl) == 3 && det.refTruncated && isfinite(det.refStoppedAt), 'T81 ode45 truncated gracefully');
+    assert(numel(det.yRef) == numel(det.xGrid) && isnan(det.yRef(end)), 'T81 NaN tail matches xGrid');
+end
+
+function test_v030_t82_html_basic()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    pngPath = fullfile(tmpDir, 'sample.png');
+    imwrite(uint8(255 * ones(20, 30, 3)), pngPath);
+    htmlPath = fullfile(tmpDir, 'report.html');
+
+    rd = struct( ...
+        'title', 'Hệ phương trình tuyến tính', ...
+        'tabName', '7. Hệ PT (Ax=b)', ...
+        'methodName', 'Khử Gauss', ...
+        'inputs', {{'Ma trận A', '[4 -1; -1 4]'; 'Vector b', '[2; 8]'}}, ...
+        'kpis', {{'Trạng thái', 'Hoàn tất'; 'Chuẩn dư', '0'; 'cond₂(A)', '1.67'}}, ...
+        'note', 'Kết quả kiểm chứng tiếng Việt có dấu.', ...
+        'colNames', {{'Ẩn', 'Giá trị'}}, ...
+        'tableData', {{'x_1', 1; 'x_2', 2}}, ...
+        'pngPath', pngPath);
+    exportReportHtml(htmlPath, rd);
+
+    assert(isfile(pngPath), 'T82 caller pngPath not deleted');
+    fid = fopen(htmlPath, 'rb');
+    txt = native2unicode(fread(fid, Inf, '*uint8').', 'UTF-8');
+    fclose(fid);
+    assert(contains(txt, '<!DOCTYPE html>') && contains(txt, 'data:image/png;base64,'), 'T82 HTML5 + Base64');
+    assert(contains(txt, 'Phương pháp tính') && contains(txt, 'tiếng Việt có dấu'), 'T82 UTF-8 VN preserved');
+end
+
+function test_v030_t83_html_escape()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    htmlPath = fullfile(tmpDir, 'xss.html');
+    rd = struct( ...
+        'title', '<script>alert(1)</script>', ...
+        'note', 'Kiểm tra "ngoặc kép" & ''nháy đơn'' <tag>', ...
+        'colNames', {{'Cột <1>'}}, ...
+        'tableData', {{'<img src=x onerror=alert(1)>'}});
+    exportReportHtml(htmlPath, rd);
+
+    fid = fopen(htmlPath, 'rb');
+    txt = native2unicode(fread(fid, Inf, '*uint8').', 'UTF-8');
+    fclose(fid);
+    assert(~contains(txt, '<script>alert(1)</script>'), 'T83 script tag escaped');
+    assert(contains(txt, '&lt;script&gt;alert(1)&lt;/script&gt;'), 'T83 escaped entity present');
+    assert(contains(txt, '&quot;ngoặc kép&quot;') && contains(txt, '&amp;') && contains(txt, '&#39;nháy đơn&#39;'), ...
+        'T83 quotes & ampersand escaped');
+end
+
+function test_v030_t84_html_hygiene()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    htmlPath = fullfile(tmpDir, 'hygiene.html');
+    rd = struct('title', 'Kiểm tra vệ sinh', 'note', 'Hoàn tất bình thường.');
+    exportReportHtml(htmlPath, rd);
+
+    fid = fopen(htmlPath, 'rb');
+    txt = native2unicode(fread(fid, Inf, '*uint8').', 'UTF-8');
+    fclose(fid);
+    assert(isempty(regexp(txt, 'v0\.\d|v1\.0', 'once')), 'T84 zero version string');
+    assert(isempty(regexp(txt, '\b3[34]\s*%', 'once')), 'T84 zero 33%/34% split (allows CSS 100%)');
+    assert(contains(txt, 'width:100%') || contains(txt, 'width: 100%'), 'T84 CSS 100% allowed');
+    assert(~contains(txt, 'Studio') && ~contains(txt, 'OnTapVanDap'), 'T84 zero Studio/OnTapVanDap');
 end

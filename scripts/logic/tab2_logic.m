@@ -116,7 +116,7 @@ try
     if xq < min(x) || xq > max(x)
         setNote(app, app.T2NoteLbl, sprintf('Cảnh báo ngoại suy: x* = %.6g nằm ngoài [%.5g, %.5g], đa thức bậc cao có thể dao động mạnh.', xq, min(x), max(x)), 'warn');
     else
-        setNote(app, app.T2NoteLbl, sprintf('Nội suy %s thành công (thuần số, khớp đa thức với độ lệch %.2e).', method, diffVal), 'ok');
+        setNote(app, app.T2NoteLbl, sprintf('%s thành công (thuần số, khớp đa thức với độ lệch %.2e).', method, diffVal), 'ok');
     end
 
     n = numel(x);
@@ -150,7 +150,7 @@ try
     plot(ax, x, y, 'o', 'Color', [0.059 0.165 0.373], 'MarkerFaceColor', [0.961 0.620 0.043], 'MarkerSize', 7, 'DisplayName', 'Mốc dữ liệu (x_i, y_i)');
     plot(ax, xq, yVal, 'p', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 11, 'DisplayName', sprintf('P(%.5g) = %.6g', xq, yVal));
     hold(ax, 'off');
-    legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+    legend(ax, 'Location', 'northwest', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
     styleAxes(app, ax, sprintf('Đường cong %s (bậc %d)', method, numel(x) - 1), 'x', 'y');
     app.LastSummary.t2 = sprintf('[%s] %d mốc (bậc %d), x* = %.6g => P(x*) = %.10f | %s', ...
         method, numel(x), numel(x) - 1, xq, yVal, polyStr);
@@ -199,7 +199,10 @@ try
     plot(ax, x, y, 'o', 'Color', [0.059 0.165 0.373], 'MarkerFaceColor', [0.961 0.620 0.043], 'MarkerSize', 6.5, 'DisplayName', 'Mốc dữ liệu');
     plot(ax, xq, yS, 'p', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 10, 'DisplayName', sprintf('S(%.5g) = %.5g', xq, yS));
     hold(ax, 'off');
-    legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+    yl2 = ylim(ax);
+    ySpan2 = max(yl2(2) - yl2(1), 0.2);
+    ylim(ax, [yl2(1), yl2(2) + 0.24 * ySpan2]);
+    legend(ax, 'Location', 'north', 'NumColumns', 2, 'FontName', 'Segoe UI', 'FontSize', 8.0, 'Interpreter', 'none');
     styleAxes(app, ax, 'So sánh đa thức Newton, Lagrange và Spline bậc 3 tự nhiên', 'x', 'y');
     app.LastSummary.t2 = sprintf('[So sánh 3 PP nội suy] %d mốc, x* = %.6g => Newton = %.8f, Lagrange = %.8f, Spline = %.8f', ...
         numel(x), xq, yN, yL, yS);
@@ -223,6 +226,22 @@ app.LastSummary.t2 = '';
 cla(app.T2Axes, 'reset');
 styleAxes(app, app.T2Axes, 'Đường cong nội suy P(x) và các mốc dữ liệu', 'x', 'y');
 setNote(app, app.T2NoteLbl, 'Đã xóa kết quả Tab 2.', 'normal');
+
+%#CALLBACK:T2ExportHtmlPushed
+meta = struct( ...
+    'title', 'Báo cáo kết quả - Nội suy đa thức & Spline bậc 3', ...
+    'tabName', '2. Nội suy', ...
+    'methodName', char(app.T2MethodDD.Value), ...
+    'inputs', {{ ...
+        'Mảng mốc x', joinText(app, app.T2XEdit.Value); ...
+        'Mảng giá trị y', joinText(app, app.T2YEdit.Value); ...
+        'Điểm tính x*', sprintf('%.8g', app.T2XqEdit.Value); ...
+        'Phương pháp chọn', char(app.T2MethodDD.Value)}}, ...
+    'kpis', {{ ...
+        char(app.T2KpiValTitle.Text),  char(app.T2KpiValVal.Text); ...
+        char(app.T2KpiDegTitle.Text),  char(app.T2KpiDegVal.Text); ...
+        char(app.T2KpiDiffTitle.Text), char(app.T2KpiDiffVal.Text)}});
+exportTabHtml(app, app.T2Axes, app.T2Table, 'baocao_tab2_noi_suy.html', meta, app.T2NoteLbl);
 
 %#CALLBACK:T2ExportPngPushed
 exportAxesPng(app, app.T2Axes, 'tab2_noi_suy.png', app.T2NoteLbl);

@@ -1,11 +1,13 @@
 function S = build_tab6_gioithieu(S, tg, C, K)
-% BUILD_TAB6_GIOITHIEU Dung giao dien Tab 6: Gioi thieu nhom va kien truc (v0.2.0).
+% BUILD_TAB6_GIOITHIEU Dung giao dien Tab 6: Gioi thieu nhom va kien truc.
 
     [tab6, S] = K.mkTab(S, tg, 'Tab6GioiThieu', 'TabGroup', '6. Giới thiệu nhóm', C.canvas);
     [t6G, S]  = K.mkGrid(S, tab6, 'T6Grid', 'Tab6GioiThieu', {102, 184, '1x'}, {'1x'}, [14 12 14 12], 12, 12, C.canvas);
 
     [t6HeroP, S] = K.mkPanel(S, t6G, 'T6HeroPanel', 'T6Grid', 1, 1, '', C.kpiBg, 'line', C.primary);
+    S = K.setTag(S, t6HeroP, 'role:hero');
     [t6HeroG, S] = K.mkGrid(S, t6HeroP, 'T6HeroGrid', 'T6HeroPanel', {28, 30, 22}, {'1x', 155}, [16 8 16 8], 2, 12, C.kpiBg);
+    S = K.setTag(S, t6HeroG, 'role:hero');
     [~, S] = K.mkLabel(S, t6HeroG, 'T6HeroTitle', 'T6HeroGrid', 1, 1, ...
         'ĐỒ ÁN THỰC HÀNH PHƯƠNG PHÁP TÍNH - ỨNG DỤNG MATLAB APP DESIGNER', 14.2, 'bold', C.cobalt, 'left');
     [~, S] = K.mkLabel(S, t6HeroG, 'T6HeroSub', 'T6HeroGrid', 2, 1, ...
@@ -21,7 +23,7 @@ function S = build_tab6_gioithieu(S, tg, C, K)
 
     S = K.mkMemberCard(S, t6MemG, 'T6Mem1', 'T6MembersGrid', 1, 1, ...
         'HOÀNG KIM PHÁT TÀI', 'MSSV: 24207039  ·  Nhóm trưởng', 'GitHub: @hoangkimphattai (Owner)', ...
-        'Kiến trúc mô-đun & giao diện .mlapp, quản trị Git/GitHub, Tab 1 (Tìm nghiệm 6 PP & hội tụ) & Tab 6, kiểm thử tích hợp & hoàn thiện báo cáo.', C, true);
+        'Kiến trúc mô-đun & giao diện .mlapp 8 tab, quản trị Git/GitHub, Tab 1 (Tìm nghiệm), Tab 6, Tab 7 (Hệ PTTT), Tab 8 (ODE), xuất HTML và kiểm thử tích hợp.', C, true);
     S = K.mkMemberCard(S, t6MemG, 'T6Mem2', 'T6MembersGrid', 1, 2, ...
         'VÕ MINH HUY', 'MSSV: 24207017  ·  Thành viên', 'GitHub: @vominhhuy3406-del (Collaborator)', ...
         'Thuật toán, lưu đồ, kiểm thử và báo cáo cho Tab 2 (Nội suy Newton, Lagrange, Spline bậc 3) và Tab 3 (Hồi quy 6 mô hình & R² hiệu chỉnh).', C, false);
@@ -30,7 +32,7 @@ function S = build_tab6_gioithieu(S, tg, C, K)
         'Thuật toán, lưu đồ, kiểm thử và báo cáo cho Tab 4 (Đạo hàm cấp 1, cấp 2, Richardson) và Tab 5 (Tích phân, Romberg, Gauss-Legendre).', C, false);
 
     [t6SumP, S] = K.mkPanel(S, t6G, 'T6SummaryPanel', 'T6Grid', 3, 1, ...
-        'Tổng quan Kiến trúc Mô-đun (36 hàm thuần số) & Đáp ứng 25 Tiêu chí Rubric + Điểm cộng', C.white, 'line', C.cobalt);
+        'Tổng quan Kiến trúc Mô-đun (8 tab · 50 hàm thuần số) & Đáp ứng 25 Tiêu chí Rubric + Điểm cộng', C.white, 'line', C.cobalt);
     [t6SumG, S] = K.mkGrid(S, t6SumP, 'T6SummaryGrid', 'T6SummaryPanel', {'1x'}, {'1x'}, [8 8 8 8], 0, 0, C.white);
     [~, S] = K.mkTable(S, t6SumG, 'T6FeatureTable', 'T6SummaryGrid', 1, 1, ...
         {'Phân hệ', 'Phương pháp cốt lõi (Rubric)', 'Tính năng mở rộng', 'Thư mục hàm độc lập'}, ...
