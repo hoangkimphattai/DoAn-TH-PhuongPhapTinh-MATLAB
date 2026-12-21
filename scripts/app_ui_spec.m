@@ -15,23 +15,25 @@ function ui = app_ui_spec()
     % ==================== 0. CUA SO CHINH & HEADER ====================
     fig = uifigure('Visible', 'off');
     fig.Color = C.canvas;
-    fig.Position = [80 60 1120 680];
+    fig.Position = [70 50 1180 710];
     fig.Name = 'Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)';
+    fig.WindowKeyPressFcn = 'UIFigureKeyPress';
     S = K.reg(S, fig, 'UIFigure', { ...
         'app.UIFigure = uifigure(''Visible'', ''off'');', ...
         sprintf('app.UIFigure.Color = %s;', K.fmtVec(C.canvas)), ...
-        'app.UIFigure.Position = [80 60 1120 680];', ...
-        'app.UIFigure.Name = ''Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)'';'});
+        'app.UIFigure.Position = [70 50 1180 710];', ...
+        'app.UIFigure.Name = ''Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)'';', ...
+        'app.UIFigure.WindowKeyPressFcn = createCallbackFcn(app, @UIFigureKeyPress, true);'});
 
-    [mainG, S] = K.mkGrid(S, fig, 'MainGrid', 'UIFigure', {56, '1x'}, {'1x'}, [0 0 0 0], 0, 0, C.canvas);
+    [mainG, S] = K.mkGrid(S, fig, 'MainGrid', 'UIFigure', {54, '1x'}, {'1x'}, [0 0 0 0], 0, 0, C.canvas);
 
     % Header Cobalt
     [hdrP, S] = K.mkPanel(S, mainG, 'HeaderPanel', 'MainGrid', 1, 1, '', C.cobalt, 'none', C.cobalt);
-    [hdrG, S] = K.mkGrid(S, hdrP, 'HeaderGrid', 'HeaderPanel', {'1x'}, {'1x', 340}, [20 8 20 8], 0, 12, C.cobalt);
+    [hdrG, S] = K.mkGrid(S, hdrP, 'HeaderGrid', 'HeaderPanel', {'1x'}, {'1x', 380}, [20 8 20 8], 0, 12, C.cobalt);
     [~, S] = K.mkLabel(S, hdrG, 'HeaderTitleLabel', 'HeaderGrid', 1, 1, ...
         'PHƯƠNG PHÁP TÍNH   |   Đồ án Thực hành MATLAB', 15, 'bold', C.white, 'left');
     [~, S] = K.mkLabel(S, hdrG, 'HeaderMetaLabel', 'HeaderGrid', 1, 2, ...
-        'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1', 11, 'normal', C.subLight, 'right');
+        'ĐH KHTN TP.HCM · Khoa ĐTVT · Lớp 24DTV_DKD1 · v0.2.0', 11, 'normal', C.subLight, 'right');
 
     % Body wrapper co padding xung quanh TabGroup
     [bodyG, S] = K.mkGrid(S, mainG, 'BodyGrid', 'MainGrid', {'1x'}, {'1x'}, [10 10 10 10], 0, 0, C.canvas);

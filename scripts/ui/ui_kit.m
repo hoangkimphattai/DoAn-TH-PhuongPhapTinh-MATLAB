@@ -14,9 +14,11 @@ function K = ui_kit()
     K.mkNumEdit    = @mkNumEdit;
     K.mkTextArea   = @mkTextArea;
     K.mkDropDown   = @mkDropDown;
-    K.mkCheckBox   = @mkCheckBox;
-    K.mkButton     = @mkButton;
-    K.mkAxes       = @mkAxes;
+    K.mkCheckBox        = @mkCheckBox;
+    K.mkButton          = @mkButton;
+    K.mkSmallButton     = @mkSmallButton;
+    K.mkStatusExportBar = @mkStatusExportBar;
+    K.mkAxes            = @mkAxes;
     K.mkTable      = @mkTable;
     K.mkKpiCard    = @mkKpiCard;
     K.mkMemberCard = @mkMemberCard;
@@ -322,6 +324,48 @@ function [btn, S] = mkButton(S, parent, name, parentName, row, col, txt, bg, fg,
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Text = ''%s'';', name, esc(txt))};
     S = reg(S, btn, name, lines);
+end
+
+function [btn, S] = mkSmallButton(S, parent, name, parentName, row, col, txt, bg, fg, fWeight, cbName)
+    btn = uibutton(parent, 'push');
+    btn.Text = txt;
+    btn.BackgroundColor = bg;
+    btn.FontColor = fg;
+    btn.FontName = 'Segoe UI';
+    btn.FontSize = 9.5;
+    btn.FontWeight = fWeight;
+    btn.Layout.Row = row;
+    btn.Layout.Column = col;
+    btn.ButtonPushedFcn = cbName;
+    lines = { ...
+        sprintf('app.%s = uibutton(app.%s, ''push'');', name, parentName), ...
+        sprintf('app.%s.ButtonPushedFcn = createCallbackFcn(app, @%s, true);', name, cbName), ...
+        sprintf('app.%s.BackgroundColor = %s;', name, fmtVec(bg)), ...
+        sprintf('app.%s.FontName = ''Segoe UI'';', name), ...
+        sprintf('app.%s.FontSize = 9.5;', name), ...
+        sprintf('app.%s.FontWeight = ''%s'';', name, fWeight), ...
+        sprintf('app.%s.FontColor = %s;', name, fmtVec(fg)), ...
+        sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
+        sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
+        sprintf('app.%s.Text = ''%s'';', name, esc(txt))};
+    S = reg(S, btn, name, lines);
+end
+
+function S = mkStatusExportBar(S, parent, prefix, parentName, row, col, initNote, C)
+    sgName = [prefix 'StatusGrid'];
+    [sg, S] = mkGrid(S, parent, sgName, parentName, {'1x'}, {'1x', 76, 76, 78}, [0 0 0 0], 0, 6, C.canvas);
+    sg.Layout.Row = row;
+    sg.Layout.Column = col;
+    S = appendCode(S, sg, { ...
+        sprintf('app.%s.Layout.Row = %s;', sgName, fmtIdx(row)), ...
+        sprintf('app.%s.Layout.Column = %s;', sgName, fmtIdx(col))});
+    [~, S] = mkWrapLabel(S, sg, [prefix 'NoteLbl'], sgName, 1, 1, initNote, 9.5, C.textMuted);
+    [bPng, S] = mkSmallButton(S, sg, [prefix 'ExportPngBtn'], sgName, 1, 2, 'Xuất PNG', C.white, C.cobalt, 'bold', [prefix 'ExportPngPushed']);
+    S = setTooltip(S, bPng, 'Xuất đồ thị hiện tại ra tệp ảnh PNG độ phân giải 300 DPI');
+    [bCsv, S] = mkSmallButton(S, sg, [prefix 'ExportCsvBtn'], sgName, 1, 3, 'Xuất CSV', C.white, C.cobalt, 'bold', [prefix 'ExportCsvPushed']);
+    S = setTooltip(S, bCsv, 'Xuất bảng kết quả hiện tại ra tệp CSV (UTF-8 BOM cho Excel)');
+    [bCpy, S] = mkSmallButton(S, sg, [prefix 'CopyBtn'], sgName, 1, 4, 'Sao chép', C.white, C.cobalt, 'bold', [prefix 'CopyPushed']);
+    S = setTooltip(S, bCpy, 'Sao chép nhanh tóm tắt kết quả tính vào clipboard');
 end
 
 function [ax, S] = mkAxes(S, parent, name, parentName, row, col, titleStr, xLbl, yLbl)

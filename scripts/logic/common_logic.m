@@ -23,8 +23,9 @@ if isfolder(funcDir)
 end
 
 % Khoi tao trang thai giao dien ban dau
-app.SampleIdx = struct('t1', 1, 't2', 1, 't3', 1, 't4', 1, 't5', 1);
 app.SilentAlerts = false;
+app.LastT1 = struct();
+app.LastSummary = struct('t1', '', 't2', '', 't3', '', 't4', '', 't5', '');
 updateT1Controls(app);
 updateT4Controls(app);
 updateT5Controls(app);
@@ -33,8 +34,9 @@ populateAboutTable(app);
 
 %#EDITABLE_START
     properties (Access = private)
-        SampleIdx struct
         SilentAlerts logical = false
+        LastT1 struct
+        LastSummary struct
     end
 
     methods (Access = private)
@@ -47,6 +49,11 @@ populateAboutTable(app);
             else
                 txt = strtrim(char(val));
             end
+        end
+
+        function txt = fmtVectorText(~, v)
+            parts = arrayfun(@(z) sprintf('%.8g', z), double(v(:).'), 'UniformOutput', false);
+            txt = strjoin(parts, ', ');
         end
 
         function showErr(app, titleStr, msgStr, noteLbl)
@@ -69,6 +76,75 @@ populateAboutTable(app);
                 lbl.FontColor = [0.706 0.325 0.035];
             else
                 lbl.FontColor = [0.725 0.110 0.110];
+            end
+        end
+
+        function exportAxesPng(app, ax, defaultName, noteLbl)
+            try
+                [fName, pName] = uiputfile('*.png', 'Xuất ảnh đồ thị PNG (300 DPI)', defaultName);
+                if isequal(fName, 0) || isequal(pName, 0)
+                    return;
+                end
+                outPath = fullfile(pName, fName);
+                exportgraphics(ax, outPath, 'Resolution', 300);
+                setNote(app, noteLbl, sprintf('Đã xuất ảnh đồ thị 300 DPI: %s', fName), 'ok');
+            catch ME
+                showErr(app, 'Lỗi xuất ảnh PNG', ME.message, noteLbl);
+            end
+        end
+
+        function exportTableDataCsv(app, tbl, defaultName, noteLbl)
+            try
+                if isempty(tbl.Data)
+                    setNote(app, noteLbl, 'Bảng kết quả đang trống, hãy chạy tính toán trước khi xuất CSV.', 'warn');
+                    return;
+                end
+                [fName, pName] = uiputfile('*.csv', 'Xuất bảng kết quả CSV (UTF-8 cho Excel)', defaultName);
+                if isequal(fName, 0) || isequal(pName, 0)
+                    return;
+                end
+                outPath = fullfile(pName, fName);
+                exportTableCsv(outPath, tbl.ColumnName, tbl.Data);
+                setNote(app, noteLbl, sprintf('Đã xuất tệp CSV (UTF-8 BOM): %s', fName), 'ok');
+            catch ME
+                showErr(app, 'Lỗi xuất CSV', ME.message, noteLbl);
+            end
+        end
+
+        function copySummaryText(app, tabKey, noteLbl)
+            txt = '';
+            if isfield(app.LastSummary, tabKey)
+                txt = app.LastSummary.(tabKey);
+            end
+            if isempty(strtrim(txt))
+                setNote(app, noteLbl, 'Chưa có kết quả tính toán để sao chép.', 'warn');
+                return;
+            end
+            try
+                clipboard('copy', txt);
+                setNote(app, noteLbl, 'Đã sao chép tóm tắt kết quả vào clipboard.', 'ok');
+            catch
+                setNote(app, noteLbl, 'Không thể truy cập clipboard trong phiên chạy hiện tại.', 'warn');
+            end
+        end
+
+        function ok = importXYFromFile(app, xEdit, yEdit, noteLbl)
+            ok = false;
+            try
+                [fName, pName] = uigetfile( ...
+                    {'*.csv;*.txt;*.tsv;*.xlsx;*.xls', 'Tệp dữ liệu (*.csv, *.txt, *.tsv, *.xlsx, *.xls)'}, ...
+                    'Chọn tệp bảng dữ liệu (x, y)');
+                if isequal(fName, 0) || isequal(pName, 0)
+                    return;
+                end
+                fullPath = fullfile(pName, fName);
+                [xData, yData, fInfo] = parseTableFile(fullPath);
+                xEdit.Value = {fmtVectorText(app, xData)};
+                yEdit.Value = {fmtVectorText(app, yData)};
+                setNote(app, noteLbl, sprintf('Tệp %s: %s', fName, fInfo.note), 'ok');
+                ok = true;
+            catch ME
+                showErr(app, 'Lỗi nhập tệp dữ liệu', ME.message, noteLbl);
             end
         end
 
@@ -123,6 +199,14 @@ populateAboutTable(app);
             end
         end
 
+        function [dyOut, infoOut] = evalRichardson2Out(~, fxStrIn, x0In, hIn)
+            [dyOut, ~, infoOut] = DaoHamRichardson(fxStrIn, x0In, hIn, 5, 1e-10);
+        end
+
+        function [iOut, infoOut] = evalRomberg2Out(~, fxStrIn, aIn, bIn)
+            [iOut, ~, infoOut] = TichPhanRomberg(fxStrIn, aIn, bIn, 1e-10, 10);
+        end
+
         function s = fmtErrPair(~, absErr, relPct)
             if ~isfinite(absErr)
                 s = 'N/A (Dữ liệu rời rạc)';
@@ -164,7 +248,7 @@ populateAboutTable(app);
         end
 
         function updateT4Controls(app)
-            isLag = strcmp(app.T4MethodDD.Value, 'Đạo hàm nội suy Lagrange');
+            mVal = app.T4MethodDD.Value;
             isFunc = strcmp(app.T4ModeDD.Value, 'Hàm số f(x)');
             if isFunc
                 app.T4FxEdit.Enable = 'on';
@@ -188,24 +272,54 @@ populateAboutTable(app);
                 end
             end
 
-            % Khoa O(h) khi chon Xap xi trung tam hoac Lagrange
-            if strcmp(app.T4MethodDD.Value, 'Xấp xỉ trung tâm')
+            % Dieu khien bac sai so hop le theo tung phuong phap (khong bay khoa)
+            if strcmp(mVal, 'Đạo hàm cấp 2 (Trung tâm)')
+                cur = app.T4OrderDD.Value;
+                app.T4OrderDD.Items = {'O(h²)', 'O(h⁴)'};
+                if any(strcmp(cur, {'O(h²)', 'O(h⁴)'}))
+                    app.T4OrderDD.Value = cur;
+                else
+                    app.T4OrderDD.Value = 'O(h²)';
+                end
+                app.T4OrderDD.Enable = 'on';
+            elseif strcmp(mVal, 'Xấp xỉ trung tâm')
+                app.T4OrderDD.Items = {'O(h)', 'O(h²)'};
                 app.T4OrderDD.Value = 'O(h²)';
                 app.T4OrderDD.Enable = 'off';
-            elseif isLag
+            elseif any(strcmp(mVal, {'Đạo hàm nội suy Lagrange', 'Ngoại suy Richardson'}))
                 app.T4OrderDD.Enable = 'off';
             else
+                cur = app.T4OrderDD.Value;
+                app.T4OrderDD.Items = {'O(h)', 'O(h²)'};
+                if any(strcmp(cur, {'O(h)', 'O(h²)'}))
+                    app.T4OrderDD.Value = cur;
+                else
+                    app.T4OrderDD.Value = 'O(h²)';
+                end
                 app.T4OrderDD.Enable = 'on';
             end
         end
 
         function updateT5Controls(app)
             isFunc = strcmp(app.T5ModeDD.Value, 'Hàm số f(x)');
+            mVal = app.T5MethodDD.Value;
+            isRomberg = strcmp(mVal, 'Tích phân Romberg');
+            isGauss = strcmp(mVal, 'Gauss-Legendre');
+
             if isFunc
                 app.T5FxEdit.Enable = 'on';
                 app.T5AEdit.Enable = 'on';
                 app.T5BEdit.Enable = 'on';
-                app.T5NEdit.Enable = 'on';
+                if isRomberg
+                    app.T5NEdit.Enable = 'off';
+                else
+                    app.T5NEdit.Enable = 'on';
+                end
+                if isGauss
+                    app.T5GaussPtsDD.Enable = 'on';
+                else
+                    app.T5GaussPtsDD.Enable = 'off';
+                end
                 app.T5XEdit.Enable = 'off';
                 app.T5YEdit.Enable = 'off';
             else
@@ -213,6 +327,7 @@ populateAboutTable(app);
                 app.T5AEdit.Enable = 'off';
                 app.T5BEdit.Enable = 'off';
                 app.T5NEdit.Enable = 'off';
+                app.T5GaussPtsDD.Enable = 'off';
                 app.T5XEdit.Enable = 'on';
                 app.T5YEdit.Enable = 'on';
                 try
@@ -230,17 +345,28 @@ populateAboutTable(app);
         function populateAboutTable(app)
             app.T6FeatureTable.Data = { ...
                 '1. Tìm nghiệm',   'Chia đôi, Lặp đơn, Tiếp tuyến (Newton), Dây cung (#7-#10)', ...
-                'So sánh 4 PP, tự sinh φ(x)=x-λf(x), điều kiện Fourier, Dây cung Illinois', 'functions/nghiem/'; ...
+                'Dây cung Illinois, Cát tuyến (Secant), so sánh 6 PP, đồ thị hội tụ log10|e_k|', 'functions/nghiem/'; ...
                 '2. Nội suy',      'Nội suy Lagrange & Newton: giá trị và đa thức (#11-#14)', ...
-                'Thuần số 100% (conv), bảng tỷ hiệu, so sánh & cảnh báo ngoại suy', 'functions/noisuy/'; ...
+                'Spline bậc 3 tự nhiên (Thomas O(n)), đối chiếu hiện tượng Runge, nhập CSV/Excel', 'functions/noisuy/'; ...
                 '3. Hồi quy',      'Tuyến tính, Hàm mũ a·x^b, Mũ e a·e^(bx) (#15-#17)', ...
-                'Thêm Logarit & Bão hòa, so sánh & xếp hạng 5 mô hình theo R² gốc', 'functions/hoiquy/'; ...
+                'Logarit, Bão hòa, Đa thức bậc 2..6 (chuẩn hóa QR), xếp hạng 6 mô hình & R² hiệu chỉnh', 'functions/hoiquy/'; ...
                 '4. Đạo hàm',      'Tiến/Lùi/Trung tâm bậc O(h) & O(h²) từ f(x) và (x,y) (#18-#20)', ...
-                'Đạo hàm đa thức Lagrange (lưới bất kỳ), khóa UI chống lỗi, vẽ tiếp tuyến', 'functions/daoham/'; ...
+                'Đạo hàm Lagrange, Ngoại suy Richardson, Đạo hàm cấp 2 O(h²)/O(h⁴), bảng so sánh', 'functions/daoham/'; ...
                 '5. Tích phân',    'Hình thang (x,y) & f(x), Simpson 1/3, Simpson 3/8 (#21-#24)', ...
-                'Simpson hỗn hợp (1/3 + 3/8) cho mọi N≥3, so sánh sai số & tô diện tích', 'functions/tichphan/'; ...
-                '6. Giới thiệu',   'Thông tin nhóm, quản trị kho GitHub, kiến trúc & kiểm thử (#6, #25)', ...
-                'Parser an toàn (ln, e^x, 2x^2, Unicode), 28/28 unit test tự động, R2020b+', 'functions/common/'};
+                'Simpson hỗn hợp (mọi N≥3), Romberg, Gauss-Legendre 2..5 điểm, so sánh 6 PP', 'functions/tichphan/'; ...
+                '6. Tiện ích chung', 'Kiến trúc mô-đun scripts/ui & scripts/logic, quản trị GitHub (#6, #25)', ...
+                '36 hàm thuần số (không cần Symbolic), 50 unit test + UI test, xuất PNG/CSV, Ctrl+Enter', 'functions/common/'};
+        end
+
+        function renderT1Axes(app)
+            if isempty(app.LastT1) || ~isfield(app.LastT1, 'fx')
+                return;
+            end
+            if strcmp(app.T1PlotModeDD.Value, 'Hội tụ log10|e_k|')
+                plotConvergenceCurves(app, app.LastT1);
+            else
+                plotRootCurve(app, app.LastT1.fx, app.LastT1.a, app.LastT1.b, app.LastT1.rootVal, app.LastT1.label);
+            end
         end
 
         function plotRootCurve(app, fx, a, b, rootVal, methodLabel)
@@ -268,8 +394,49 @@ populateAboutTable(app);
             yl = ylim(ax);
             ySpan = max(yl(2) - yl(1), 0.1);
             ylim(ax, [yl(1) - 0.06 * ySpan, yl(2) + 0.12 * ySpan]);
-            legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 9, 'Interpreter', 'none');
+            legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
             styleAxes(app, ax, sprintf('Đồ thị f(x) - %s', methodLabel), 'x', 'f(x)');
+        end
+
+        function plotConvergenceCurves(app, st)
+            ax = app.T1Axes;
+            cla(ax, 'reset');
+            hold(ax, 'on');
+            colors = [ ...
+                0.114 0.306 0.847; ...
+                0.020 0.588 0.412; ...
+                0.863 0.149 0.149; ...
+                0.851 0.467 0.024; ...
+                0.486 0.227 0.929; ...
+                0.031 0.569 0.698];
+            markers = {'o', 's', '^', 'd', 'v', 'p'};
+            maxK = 1;
+            nPlotted = 0;
+            for idx = 1:numel(st.curves)
+                cv = st.curves{idx};
+                if isempty(cv.k)
+                    continue;
+                end
+                kVec = double(cv.k(:));
+                eVec = log10(max(abs(double(cv.err(:))), 1e-16));
+                cIdx = mod(idx - 1, size(colors, 1)) + 1;
+                mIdx = mod(idx - 1, numel(markers)) + 1;
+                plot(ax, kVec, eVec, ['-' markers{mIdx}], ...
+                    'Color', colors(cIdx, :), 'MarkerFaceColor', colors(cIdx, :), ...
+                    'LineWidth', 1.8, 'MarkerSize', 4.5, 'DisplayName', cv.name);
+                maxK = max(maxK, max(kVec));
+                nPlotted = nPlotted + 1;
+            end
+            if isfield(st, 'epsTol') && isfinite(st.epsTol) && st.epsTol > 0
+                yTol = log10(st.epsTol);
+                plot(ax, [0, max(maxK, 1)], [yTol, yTol], '--', 'Color', [0.39 0.45 0.55], ...
+                    'LineWidth', 1.1, 'DisplayName', sprintf('Ngưỡng log10(ε) = %.2f', yTol));
+            end
+            hold(ax, 'off');
+            if nPlotted > 0
+                legend(ax, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+            end
+            styleAxes(app, ax, sprintf('Tốc độ hội tụ log10|e_k| - %s', st.label), 'Bước lặp k', 'log10(Sai số bước)');
         end
 
         function plotIntegralArea(app, fx, info, methodLabel)
@@ -278,27 +445,40 @@ populateAboutTable(app);
             hold(ax, 'on');
             xNodes = info.xNodes(:).';
             yNodes = info.yNodes(:).';
+            [xSorted, perm] = sort(xNodes);
+            ySorted = yNodes(perm);
+            aLo = min(info.a, info.b);
+            bHi = max(info.a, info.b);
+
+            if aLo == bHi
+                hCurve = plot(ax, xSorted, ySorted, 'o', 'Color', [0.114 0.306 0.847], 'MarkerFaceColor', [0.114 0.306 0.847], 'MarkerSize', 7);
+                hold(ax, 'off');
+                legend(ax, hCurve, {'Cận trùng nhau (a = b, I = 0)'}, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
+                styleAxes(app, ax, sprintf('Tích phân xác định - %s (I = 0)', methodLabel), 'x', 'f(x)');
+                return;
+            end
+
             if ~isempty(fx)
-                xFine = linspace(info.a, info.b, 350);
-                yFine = safePlotCurve(app, fx, xFine, yNodes);
+                xFine = linspace(aLo, bHi, 350);
+                yFine = safePlotCurve(app, fx, xFine, ySorted);
                 validFill = isfinite(yFine);
                 hFill = fill(ax, [xFine(validFill), fliplr(xFine(validFill))], [yFine(validFill), zeros(1, sum(validFill))], ...
                     [0.114 0.306 0.847], 'FaceAlpha', 0.18, 'EdgeColor', 'none');
                 hCurve = plot(ax, xFine, yFine, '-', 'Color', [0.114 0.306 0.847], 'LineWidth', 2.0);
-                legLabels = {'Miền diện tích tích phân', 'f(x)', sprintf('Nút chia (N = %d)', info.N)};
+                legLabels = {'Miền diện tích tích phân', 'f(x)', sprintf('Nút đánh giá (%d điểm)', numel(xSorted))};
             else
-                hFill = fill(ax, [xNodes, fliplr(xNodes)], [yNodes, zeros(size(yNodes))], [0.114 0.306 0.847], ...
+                hFill = fill(ax, [xSorted, fliplr(xSorted)], [ySorted, zeros(size(ySorted))], [0.114 0.306 0.847], ...
                     'FaceAlpha', 0.18, 'EdgeColor', 'none');
-                hCurve = plot(ax, xNodes, yNodes, '-', 'Color', [0.114 0.306 0.847], 'LineWidth', 1.8);
+                hCurve = plot(ax, xSorted, ySorted, '-', 'Color', [0.114 0.306 0.847], 'LineWidth', 1.8);
                 legLabels = {'Miền hình thang (x, y)', 'Đường gấp khúc (x, y)', sprintf('Nút chia (N = %d)', info.N)};
             end
-            plot(ax, [min(xNodes) max(xNodes)], [0 0], '-', 'Color', [0.58 0.64 0.72], 'LineWidth', 1.0, 'HandleVisibility', 'off');
-            if numel(xNodes) <= 400
-                xVert = [xNodes; xNodes; nan(size(xNodes))];
-                yVert = [zeros(size(yNodes)); yNodes; nan(size(yNodes))];
+            plot(ax, [aLo bHi], [0 0], '-', 'Color', [0.58 0.64 0.72], 'LineWidth', 1.0, 'HandleVisibility', 'off');
+            if numel(xSorted) <= 400
+                xVert = [xSorted; xSorted; nan(size(xSorted))];
+                yVert = [zeros(size(ySorted)); ySorted; nan(size(ySorted))];
                 plot(ax, xVert(:), yVert(:), ':', 'Color', [0.39 0.45 0.55], 'LineWidth', 0.9, 'HandleVisibility', 'off');
             end
-            hNodes = plot(ax, xNodes, yNodes, 'o', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 5);
+            hNodes = plot(ax, xSorted, ySorted, 'o', 'Color', [0.725 0.110 0.110], 'MarkerFaceColor', [0.863 0.149 0.149], 'MarkerSize', 5);
             hold(ax, 'off');
             axis(ax, 'tight');
             yl = ylim(ax);
@@ -306,8 +486,30 @@ populateAboutTable(app);
             yHi = max(0, yl(2));
             ySpan = max(yHi - yLo, 0.1);
             ylim(ax, [yLo - 0.08 * ySpan, yHi + 0.14 * ySpan]);
-            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 9, 'Interpreter', 'none');
+            legend(ax, [hFill, hCurve, hNodes], legLabels, 'Location', 'best', 'FontName', 'Segoe UI', 'FontSize', 8.5, 'Interpreter', 'none');
             styleAxes(app, ax, sprintf('Tích phân xác định - %s (I = %.6g)', methodLabel, info.IVal), 'x', 'f(x)');
         end
     end
 %#EDITABLE_END
+
+%#CALLBACK:UIFigureKeyPress
+if isempty(event)
+    return;
+end
+isCtrl = any(strcmpi(event.Modifier, 'control'));
+isEnter = any(strcmpi(event.Key, {'return', 'enter'}));
+if ~(isCtrl && isEnter)
+    return;
+end
+sel = app.TabGroup.SelectedTab;
+if isequal(sel, app.Tab1Nghiem)
+    T1CalcPushed(app, event);
+elseif isequal(sel, app.Tab2NoiSuy)
+    T2CalcPushed(app, event);
+elseif isequal(sel, app.Tab3HoiQuy)
+    T3CalcPushed(app, event);
+elseif isequal(sel, app.Tab4DaoHam)
+    T4CalcPushed(app, event);
+elseif isequal(sel, app.Tab5TichPhan)
+    T5CalcPushed(app, event);
+end

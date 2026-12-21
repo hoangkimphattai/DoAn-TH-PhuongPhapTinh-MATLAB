@@ -34,11 +34,13 @@ Toàn bộ thuật toán được tách khỏi giao diện và cài đặt thu�
 
 Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc mô-đun trong `scripts/ui/` (`ui_palette.m`, `ui_kit.m` và 6 tệp dựng tab) cùng `scripts/logic/` (`common_logic.m` và 6 tệp callback theo tab), điều phối qua `scripts/app_ui_spec.m` và đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
 
-- Ứng dụng gồm 6 tab (5 tab giải toán và 1 tab giới thiệu nhóm) với 241 thành phần có đủ `DesignTimeProperties` và 27 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
-- Khóa giao diện nền sáng trên MATLAB R2025a+, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng để tránh ngắt dòng ngoài ý muốn, bổ sung vẽ đồ thị chống tiệm cận và nút mở nhanh kho GitHub ở Tab 6.
-- Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 để không bị kẹt ở mục Lagrange.
+- Ứng dụng gồm 6 tab (5 tab giải toán và 1 tab giới thiệu nhóm) ở kích thước cửa sổ `1180 x 710` px với 282 thành phần có đủ `DesignTimeProperties` và 50 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
+- Khóa giao diện nền sáng trên MATLAB R2025a+, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng để tránh ngắt dòng ngoài ý muốn, bổ sung vẽ đồ thị chống tiệm cận, phím tắt `Ctrl+Enter` tính nhanh trên tab đang mở và nút mở nhanh kho GitHub ở Tab 6.
+- Bổ sung bộ ví dụ mẫu nhanh trên cả 5 tab, chú giải tiếng Việt cho các nút thao tác, thanh xuất kết quả đồng nhất dưới đồ thị (xuất ảnh PNG 300 DPI, xuất bảng CSV kèm UTF-8 BOM, sao chép tóm tắt vào bộ nhớ tạm) và nút nhập cặp dữ liệu `(x, y)` từ tệp `.csv`/`.txt`/`.xlsx` trên Tab 2 đến Tab 5.
+- Tích hợp trọn vẹn 9 thuật toán mới lên giao diện: 6 phương pháp tìm nghiệm, hiển thị công thức `phi(x)` tự động và đồ thị hội tụ `log10|e_k|` ở Tab 1; Spline bậc 3 cùng bảng so sánh 3 phương pháp chống dao động Runge ở Tab 2; hồi quy đa thức bậc `1..6`, chỉ số $R^2$ hiệu chỉnh và bảng xếp hạng 6 mô hình ở Tab 3; ngoại suy Richardson, đạo hàm cấp 2 kèm parabol mật tiếp và bảng so sánh ở Tab 4; tích phân Romberg, cầu phương Gauss-Legendre 2 đến 5 điểm và so sánh 6 phương pháp ở Tab 5.
+- Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 và Tab 5 để không bị kẹt khóa khi chuyển đổi.
 - `DoAnPPT_Source.m` được tạo song song và giữ giống từng dòng với `DoAnPPT.mlapp` để theo dõi thay đổi trên Git.
-- Bộ kiểm thử `tests/run_all_tests.m` hiện đạt 50/50 trường hợp kiểm thử, bao gồm 22 bài gốc theo rubric, 6 nhóm bài kiểm thử hồi quy của `v0.1.1` và 22 bài kiểm định cho 9 thuật toán mới cùng bậc hội tụ thực nghiệm của `v0.2.0`.
+- Bộ kiểm thử tự động gồm `tests/run_all_tests.m` đạt 50/50 bài kiểm thử đơn vị (22 bài gốc theo rubric, 6 nhóm bài hồi quy `v0.1.1` và 22 bài cho 9 thuật toán mới cùng bậc hội tụ thực nghiệm) và `tests/run_ui_tests.m` đạt 10/10 bài kiểm thử giao diện tự động (khóa nền sáng, phím tắt, ví dụ mẫu, chống kẹt khóa chế độ, thuật toán mới, quy trình xuất nhập PNG/CSV và vệ sinh tiêu đề bảng).
 
 ### 3. Kho GitHub và các bản phát hành
 
@@ -50,6 +52,7 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Giao diện & kiểm thử UI (`v0.2.0` phần 2) | Nâng cấp 6 tab trong `scripts/ui/` và `scripts/logic/` (`282/282` thành phần DTP, `50/50` callback, 0 cảnh báo `MLAPPDeserializer`): thêm bộ ví dụ mẫu nhanh, phím tắt `Ctrl+Enter`, nhập CSV/Excel, xuất PNG 300 DPI, xuất CSV UTF-8 BOM, sao chép tóm tắt, đồ thị hội tụ `log10|e_k|`, tích hợp đủ 9 thuật toán mới và bổ sung `tests/run_ui_tests.m` đạt 10/10 bài kiểm thử giao diện. |
 | 21/12/2026 | Lõi thuật toán & kiểm thử (`v0.2.0` phần 1) | Bổ sung 9 hàm thuần số học mới (`27 -> 36` hàm: `parseTableFile`, `exportTableCsv`, `cattuyen`, `SplineBacBa`, `HoiQuyDaThuc`, `DaoHamRichardson`, `DaoHamCap2`, `TichPhanRomberg`, `TichPhanGaussLegendre`), mở rộng `SoSanhHoiQuy` hỗ trợ 6 mô hình và $R^2$ hiệu chỉnh, nâng bộ kiểm thử tự động lên 50/50 bài đạt. |
 | 21/12/2026 | Kiến trúc mô-đun (`scripts/`) | Tách `scripts/app_ui_spec.m` và `scripts/app_logic_template.m` sang `scripts/ui/` (8 tệp) và `scripts/logic/` (7 tệp) giữ nguyên toàn bộ hành vi (`241/241` thành phần, `27/27` callback, 0 cảnh báo, `DoAnPPT_Source.m` trùng khớp từng dòng, 28/28 bài kiểm thử đạt). |
 | 21/12/2026 | Lõi thuật toán, UI, kiểm thử (`v0.1.1`) | Sửa toàn bộ lỗi biên trên 27 hàm (đảo cận Simpson hỗn hợp, tràn số hồi quy mũ, tâm hóa OLS, tịnh tiến Lagrange, bộ phân tích cú pháp hỗ trợ `=` và Unicode); khóa nền sáng R2025a+, sửa tiêu đề bảng, gỡ kẹt Tab 4 Lagrange, thêm nút GitHub ở Tab 6, nâng kiểm thử lên 28/28 và gắn tag `v0.1.1`. |
@@ -61,6 +64,6 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 ## Việc cần làm tiếp trước hạn nộp (`26/12/2026`)
 
-1. Triển khai bản `v0.2.0`: bổ sung 9 thuật toán mới (Cát tuyến, Spline bậc 3, hồi quy đa thức, ngoại suy Richardson, đạo hàm cấp 2, Romberg, Gauss-Legendre, nhập CSV/Excel, xuất bảng CSV), thêm bộ ví dụ mẫu nhanh, xuất ảnh PNG 300 DPI, phím tắt `Ctrl+Enter`, bộ kiểm thử UI tự động và chụp lại toàn bộ ảnh giao diện.
+1. Hoàn tất phát hành bản `v0.2.0`: cập nhật kịch bản chụp ảnh, xuất lại toàn bộ hình minh họa giao diện cùng `test_results.json`, rà soát hình ảnh, cập nhật `README.md`, gộp về `main` và đăng bản `Pre-release` trên GitHub.
 2. Triển khai bản `v0.3.0`: bổ sung Tab 7 (hệ phương trình tuyến tính $Ax = b$) và Tab 8 (phương trình vi phân thường Cauchy ODE) theo giáo trình môn học.
 3. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
