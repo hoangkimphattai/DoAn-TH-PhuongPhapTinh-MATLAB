@@ -14,25 +14,33 @@ function [a, b, r2, info] = HoiQuyHamMu(x, y)
 
     X = log10(x);
     Y = log10(y);
-    [b, logA, r2Lin] = HoiQuyTuyenTinh(X, Y);
+    [b, logA, r2Lin, infoLin] = HoiQuyTuyenTinh(X, Y);
     a = 10^logA;
     r2 = r2Lin;
 
-    predictFcn = @(xq) a .* (xq .^ b);
+    linPred = infoLin.predictFcn;
+    predictFcn = @(xq) evalPowerSafe(linPred, xq);
     yHat = predictFcn(x);
     St = sum((y - mean(y)).^2);
     Sr = sum((y - yHat).^2);
-    if St <= 1e-24
-        r2Orig = double(Sr <= 1e-24);
+    stTol = (1e-12 * max(abs(y)))^2 * numel(y);
+    if St <= stTol
+        r2Orig = double(Sr <= stTol);
     else
         r2Orig = 1 - Sr / St;
     end
     rmse = sqrt(Sr / numel(y));
-    eqStr = sprintf('y = %.5g * x^(%.5g)', a, b);
+    if isfinite(a) && a > 0
+        eqStr = sprintf('y = %.5g * x^(%.5g)', a, b);
+    elseif b >= 0
+        eqStr = sprintf('y = 10^(%.5g + %.5g*log10(x))', logA, b);
+    else
+        eqStr = sprintf('y = 10^(%.5g - %.5g*log10(x))', logA, abs(b));
+    end
 
     info = struct( ...
         'key', 'hammu', ...
-        'modelName', 'Hàm mũ (y = a·x^b — Lab6)', ...
+        'modelName', 'Hàm mũ (y = a·x^b)', ...
         'params', [a, b], ...
         'eqStr', eqStr, ...
         'predictFcn', predictFcn, ...
@@ -41,4 +49,13 @@ function [a, b, r2, info] = HoiQuyHamMu(x, y)
         'rmse', rmse, ...
         'Sr', Sr, ...
         'St', St);
+end
+
+function yq = evalPowerSafe(linPred, xq)
+    xq = double(xq);
+    yq = nan(size(xq));
+    valid = isfinite(xq) & isreal(xq) & (xq > 0);
+    if any(valid(:))
+        yq(valid) = 10 .^ linPred(log10(xq(valid)));
+    end
 end

@@ -13,21 +13,29 @@ function [a, b, r2, info] = HoiQuyMuE(x, y)
     end
 
     Y = log(y);
-    [b, lnA, r2Lin] = HoiQuyTuyenTinh(x, Y);
+    [b, lnA, r2Lin, infoLin] = HoiQuyTuyenTinh(x, Y);
     a = exp(lnA);
     r2 = r2Lin;
 
-    predictFcn = @(xq) a .* exp(b .* xq);
+    linPred = infoLin.predictFcn;
+    predictFcn = @(xq) exp(linPred(xq));
     yHat = predictFcn(x);
     St = sum((y - mean(y)).^2);
     Sr = sum((y - yHat).^2);
-    if St <= 1e-24
-        r2Orig = double(Sr <= 1e-24);
+    stTol = (1e-12 * max(abs(y)))^2 * numel(y);
+    if St <= stTol
+        r2Orig = double(Sr <= stTol);
     else
         r2Orig = 1 - Sr / St;
     end
     rmse = sqrt(Sr / numel(y));
-    eqStr = sprintf('y = %.5g * e^(%.5g*x)', a, b);
+    if isfinite(a) && a > 0
+        eqStr = sprintf('y = %.5g * e^(%.5g*x)', a, b);
+    elseif b >= 0
+        eqStr = sprintf('y = exp(%.5g + %.5g*x)', lnA, b);
+    else
+        eqStr = sprintf('y = exp(%.5g - %.5g*x)', lnA, abs(b));
+    end
 
     info = struct( ...
         'key', 'mue', ...

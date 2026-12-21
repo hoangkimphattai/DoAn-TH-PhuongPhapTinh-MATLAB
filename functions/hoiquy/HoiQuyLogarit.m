@@ -12,12 +12,19 @@ function [a, b, r2, info] = HoiQuyLogarit(x, y)
     end
 
     X = log(x);
-    [b, a, r2] = HoiQuyTuyenTinh(X, y);
+    [b, a, r2, infoLin] = HoiQuyTuyenTinh(X, y);
 
-    predictFcn = @(xq) a + b .* log(xq);
+    linPred = infoLin.predictFcn;
+    predictFcn = @(xq) evalLogSafe(linPred, xq);
     yHat = predictFcn(x);
     St = sum((y - mean(y)).^2);
     Sr = sum((y - yHat).^2);
+    stTol = (1e-12 * max(abs(y)))^2 * numel(y);
+    if St <= stTol
+        r2Orig = double(Sr <= stTol);
+    else
+        r2Orig = 1 - Sr / St;
+    end
     rmse = sqrt(Sr / numel(y));
 
     if b >= 0
@@ -33,8 +40,17 @@ function [a, b, r2, info] = HoiQuyLogarit(x, y)
         'eqStr', eqStr, ...
         'predictFcn', predictFcn, ...
         'r2Linear', r2, ...
-        'r2Original', r2, ...
+        'r2Original', r2Orig, ...
         'rmse', rmse, ...
         'Sr', Sr, ...
         'St', St);
+end
+
+function yq = evalLogSafe(linPred, xq)
+    xq = double(xq);
+    yq = nan(size(xq));
+    valid = isfinite(xq) & isreal(xq) & (xq > 0);
+    if any(valid(:))
+        yq(valid) = linPred(log(xq(valid)));
+    end
 end

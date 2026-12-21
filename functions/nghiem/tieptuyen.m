@@ -4,30 +4,21 @@ function [x1, n, history, info] = tieptuyen(fx, a, b, saiso, maxIter)
 %   Tuan thu Giao trinh Thuc hanh PPT 2026 (Bai 3, tr. 23):
 %   - Chon x0 thoa dieu kien Fourier f(x0)*f''(x0) > 0; neu ca a va b khong thoa,
 %     tu dong thu hep khoang bang vai buoc chia doi roi thu lai.
-%   - Uu tien dao ham symbolic (neu co Toolbox) va tu dong fallback sang sai phan O(h^4).
-%   - Dieu kien dung: |x_n - x_{n-1}| < saiso.
+%   - Chay 100% thuan so hoc (sai phan thich ung O(h^4)), khong phu thuoc syms.
+%   - Dieu kien dung: |x_n - x_{n-1}| < saiso hoac f(x_n) == 0.
 
     if nargin < 5 || isempty(maxIter)
         maxIter = 500;
     end
 
     if ischar(fx) || isstring(fx)
-        [fx, ~, symExpr] = parseFunctionInput(fx);
-    else
-        symExpr = [];
-        if license('test', 'Symbolic_Toolbox') && exist('syms', 'file') > 0
-            try
-                xSym = sym('x');
-                symExpr = fx(xSym);
-            catch
-                symExpr = [];
-            end
-        end
+        fx = parseFunctionInput(fx, 'expr');
     end
 
     validateattributes(a, {'numeric'}, {'scalar', 'real', 'finite'});
     validateattributes(b, {'numeric'}, {'scalar', 'real', 'finite'});
     validateattributes(saiso, {'numeric'}, {'scalar', 'real', 'positive', 'finite'});
+    validateattributes(maxIter, {'numeric'}, {'scalar', 'real', 'finite', 'positive', 'integer'});
     if a >= b
         error('PPT:InvalidInterval', 'Khoảng phân ly nghiệm [a, b] phải thỏa a < b.');
     end
@@ -36,25 +27,36 @@ function [x1, n, history, info] = tieptuyen(fx, a, b, saiso, maxIter)
     b0 = double(b);
     fa = double(fx(a0));
     fb = double(fx(b0));
-    if ~isfinite(fa) || ~isfinite(fb)
-        error('PPT:NonFiniteValue', 'Hàm f(x) không xác định tại đầu mút a hoặc b.');
+    if ~isfinite(fa) || ~isreal(fa) || ~isfinite(fb) || ~isreal(fb)
+        error('PPT:NonFiniteValue', 'Hàm f(x) không xác định hoặc nhận giá trị phức tại đầu mút a hoặc b.');
     end
     if fa == 0
         x1 = a0; n = 0; history = [0, a0, a0, 0, 0];
-        info = buildNewtonInfo(a0, b0, a0, a0, 0, 0, 'symbolic/numeric', 'Nghiệm chính xác tại a.');
+        info = buildNewtonInfo(a0, b0, a0, a0, 0, 0, 'Sai phân thích ứng O(h⁴)', true, 'Nghiệm chính xác tại a.');
         return;
     end
     if fb == 0
         x1 = b0; n = 0; history = [0, b0, b0, 0, 0];
-        info = buildNewtonInfo(a0, b0, b0, b0, 0, 0, 'symbolic/numeric', 'Nghiệm chính xác tại b.');
+        info = buildNewtonInfo(a0, b0, b0, b0, 0, 0, 'Sai phân thích ứng O(h⁴)', true, 'Nghiệm chính xác tại b.');
         return;
     end
 
-    % Xay dung f'(x) va f''(x): uu tien symbolic, luon co fallback so thuan
-    [df, d2f, derivMode] = buildDerivatives(fx, symExpr);
+    % Dao ham thuan so thich ung ty le (khong dung Symbolic Toolbox)
+    derivMode = 'Sai phân thích ứng O(h⁴)';
+    df = @(x) safeFirstDeriv(fx, x);
+    d2f = @(x) safeSecondDeriv(fx, x);
 
     % Chon x0 theo dieu kien Fourier f(x0)*f''(x0) > 0 (co fallback thu hep chia doi)
     [x0, fourierNote] = selectFourierStart(fx, df, d2f, a0, b0);
+
+    % Neu diem khoi tao trung dung nghiem (vi du thu hep chia doi cham f(x0) == 0)
+    fInit = double(fx(x0));
+    if isfinite(fInit) && isreal(fInit) && fInit == 0
+        x1 = x0; n = 1; history = [1, x0, x0, 0, 0];
+        note = sprintf('Tìm thấy nghiệm chính xác tại x₀ = %.5g (%s; đạo hàm: %s).', x0, fourierNote, derivMode);
+        info = buildNewtonInfo(a0, b0, x0, x1, 0, 0, derivMode, true, note);
+        return;
+    end
 
     % Vong lap Newton-Raphson: x_n = x_{n-1} - f(x_{n-1})/f'(x_{n-1})
     history = zeros(maxIter, 5); % [k, x_{k-1}, x_k, f(x_k), |x_k - x_{k-1}|]
@@ -63,15 +65,24 @@ function [x1, n, history, info] = tieptuyen(fx, a, b, saiso, maxIter)
     x1 = x0;
     converged = false;
     err = inf;
+    multiRootNote = '';
 
     while n < maxIter
         n = n + 1;
         fVal = double(fx(xPrev));
         dfVal = double(df(xPrev));
-        if ~isfinite(fVal) || ~isfinite(dfVal)
+        if ~isfinite(fVal) || ~isreal(fVal) || ~isfinite(dfVal) || ~isreal(dfVal)
             error('PPT:NonFiniteValue', 'Giá trị f(x) hoặc f''(x) không xác định tại bước %d (x = %.6g).', n, xPrev);
         end
         if abs(dfVal) < 1e-14
+            if abs(fVal) <= saiso
+                x1 = xPrev;
+                err = abs(fVal);
+                history(n, :) = [n, xPrev, x1, fVal, err];
+                converged = true;
+                multiRootNote = ' Lưu ý: f''(x*) ≈ 0 (nghi ngờ nghiệm bội).';
+                break;
+            end
             error('PPT:ZeroDerivative', ...
                 'Đạo hàm f''(x) = 0 tại x = %.6g (bước %d), không thể tiếp tục phương pháp Tiếp tuyến.', xPrev, n);
         end
@@ -83,6 +94,9 @@ function [x1, n, history, info] = tieptuyen(fx, a, b, saiso, maxIter)
 
         err = abs(x1 - xPrev);
         fNext = double(fx(x1));
+        if ~isreal(fNext)
+            error('PPT:NonFiniteValue', 'Hàm f(x) nhận giá trị phức tại x = %.6g (bước %d).', x1, n);
+        end
         history(n, :) = [n, xPrev, x1, fNext, err];
 
         if err < saiso || fNext == 0
@@ -99,40 +113,47 @@ function [x1, n, history, info] = tieptuyen(fx, a, b, saiso, maxIter)
     end
 
     fRoot = double(fx(x1));
-    note = sprintf('Hội tụ sau %d bước từ x₀ = %.5g (%s; đạo hàm: %s).', n, x0, fourierNote, derivMode);
+    note = sprintf('Hội tụ sau %d bước từ x₀ = %.5g (%s; đạo hàm: %s).%s', n, x0, fourierNote, derivMode, multiRootNote);
     if x1 < a0 - 1e-9 || x1 > b0 + 1e-9
         note = [note ' Cảnh báo: nghiệm hội tụ nằm ngoài khoảng [a, b] ban đầu.'];
     end
-    info = buildNewtonInfo(a0, b0, x0, x1, fRoot, err, derivMode, note);
+    info = buildNewtonInfo(a0, b0, x0, x1, fRoot, err, derivMode, converged, note);
 end
 
-function [df, d2f, mode] = buildDerivatives(fx, symExpr)
-    mode = 'Sai phân O(h^4)';
-    if ~isempty(symExpr)
-        try
-            xSym = sym('x');
-            dfSym = diff(symExpr, xSym);
-            d2fSym = diff(dfSym, xSym);
-            dfCand = matlabFunction(dfSym, 'Vars', xSym);
-            d2fCand = matlabFunction(d2fSym, 'Vars', xSym);
-            df = @(x) evalScalarOrVec(dfCand, x);
-            d2f = @(x) evalScalarOrVec(d2fCand, x);
-            mode = 'Symbolic';
-            return;
-        catch
-            % Fallback sang sai phan so
-        end
+function d1 = safeFirstDeriv(fx, x)
+    h = (eps^(1/5)) * max(1, abs(x));
+    fp2 = double(fx(x + 2*h)); fp1 = double(fx(x + h));
+    fm1 = double(fx(x - h));   fm2 = double(fx(x - 2*h));
+    if all(isfinite([fp2 fp1 fm1 fm2])) && all(isreal([fp2 fp1 fm1 fm2]))
+        d1 = (-fp2 + 8*fp1 - 8*fm1 + fm2) / (12 * h);
+        return;
     end
-    h1 = 1e-5;
-    h2 = 1e-4;
-    df = @(x) (-double(fx(x + 2*h1)) + 8*double(fx(x + h1)) - 8*double(fx(x - h1)) + double(fx(x - 2*h1))) / (12 * h1);
-    d2f = @(x) (double(fx(x + h2)) - 2*double(fx(x)) + double(fx(x - h2))) / (h2^2);
+    % Fallback mot phia neu can bien mien xac dinh (vi du sqrt(x) tai x = 0)
+    f0 = double(fx(x));
+    if isfinite(f0) && isreal(f0) && isfinite(fp1) && isreal(fp1) && isfinite(fp2) && isreal(fp2)
+        d1 = (-3*f0 + 4*fp1 - fp2) / (2 * h);
+    elseif isfinite(f0) && isreal(f0) && isfinite(fm1) && isreal(fm1) && isfinite(fm2) && isreal(fm2)
+        d1 = (fm2 - 4*fm1 + 3*f0) / (2 * h);
+    else
+        d1 = NaN;
+    end
 end
 
-function y = evalScalarOrVec(h, x)
-    y = double(h(x));
-    if isscalar(y) && ~isscalar(x)
-        y = repmat(y, size(x));
+function d2 = safeSecondDeriv(fx, x)
+    h = (eps^(1/4)) * max(1, abs(x));
+    fp = double(fx(x + h)); f0 = double(fx(x)); fm = double(fx(x - h));
+    if all(isfinite([fp f0 fm])) && all(isreal([fp f0 fm]))
+        d2 = (fp - 2*f0 + fm) / (h^2);
+        return;
+    end
+    fp2 = double(fx(x + 2*h));
+    fm2 = double(fx(x - 2*h));
+    if all(isfinite([f0 fp fp2])) && all(isreal([f0 fp fp2]))
+        d2 = (f0 - 2*fp + fp2) / (h^2);
+    elseif all(isfinite([f0 fm fm2])) && all(isreal([f0 fm fm2]))
+        d2 = (fm2 - 2*fm + f0) / (h^2);
+    else
+        d2 = NaN;
     end
 end
 
@@ -150,14 +171,13 @@ function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
         end
     end
 
-    % Neu f' hoac f'' doi dau (hoac f' gan 0) trong [a, b], thu hep khoang bang chia doi
-    % cho den khi khoang con thoa day du dieu kien Fourier (neu f(a)*f(b) < 0)
+    % Thu hep khoang bang chia doi cho den khi khoang con thoa day du dieu kien Fourier
     if fa * fb < 0
         lo = a; hi = b; flo = fa;
         for k = 1:10
-            mid = (lo + hi) / 2;
+            mid = lo + (hi - lo) / 2;
             fmid = double(fx(mid));
-            if ~isfinite(fmid)
+            if ~isfinite(fmid) || ~isreal(fmid)
                 break;
             end
             if fmid == 0
@@ -180,19 +200,18 @@ function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
                 end
             end
         end
-        % Fallback sau thu hep: chon dau mut trong [lo, hi] thoa f*f'' > 0 hoac trung diem
         [ok, xCand, ~] = pickFourierEndpoint(fx, df, d2f, lo, hi);
         if ok
             x0 = xCand;
             fourierNote = 'chọn đầu mút thỏa f(x₀)f''''(x₀) > 0 sau thu hẹp chia đôi';
         else
-            x0 = (lo + hi) / 2;
+            x0 = lo + (hi - lo) / 2;
             fourierNote = 'cảnh báo: không thỏa Fourier chặt, dùng tâm khoảng sau thu hẹp chia đôi';
         end
         return;
     end
 
-    % Truong hop f(a)*f(b) > 0 (nguoi dung nhap khoang chua chac doi dau)
+    % Truong hop f(a)*f(b) > 0
     [ok, xCand, noteCand] = pickFourierEndpoint(fx, df, d2f, a, b);
     if ok
         x0 = xCand;
@@ -200,9 +219,9 @@ function [x0, fourierNote] = selectFourierStart(fx, df, d2f, a, b)
         return;
     end
 
-    cands = [a, (a + b)/2, b];
+    cands = [a, a + (b - a)/2, b];
     bestScore = -inf;
-    x0 = (a + b) / 2;
+    x0 = a + (b - a) / 2;
     for k = 1:numel(cands)
         dVal = abs(double(df(cands(k))));
         if isfinite(dVal) && dVal > bestScore
@@ -217,22 +236,35 @@ function tf = isMonotoneConvex(df, d2f, lo, hi)
     xs = linspace(lo, hi, 17);
     d1 = arrayfun(@(t) double(df(t)), xs);
     d2 = arrayfun(@(t) double(d2f(t)), xs);
-    if any(~isfinite(d1)) || any(~isfinite(d2))
+    if any(~isfinite(d1)) || any(~isfinite(d2)) || ~isreal(d1) || ~isreal(d2)
         tf = false;
         return;
     end
     d1Max = max(abs(d1));
     d2Max = max(abs(d2));
-    % f' khong doi dau va khong cham 0; f'' khong doi dau
     d1ConstSign = (all(d1 > 1e-6 * max(1, d1Max)) || all(d1 < -1e-6 * max(1, d1Max)));
-    d2ConstSign = (all(d2 >= -1e-9 * max(1, d2Max)) && any(d2 > 1e-9)) || ...
-                  (all(d2 <= 1e-9 * max(1, d2Max)) && any(d2 < -1e-9));
+    % Chap nhan ca ham bac nhat (f'' == 0 tren toan khoang)
+    if d2Max <= 1e-10 * max(1, d1Max)
+        d2ConstSign = true;
+    else
+        d2ConstSign = (all(d2 >= -1e-9 * max(1, d2Max)) && any(d2 > 1e-9 * max(1, d2Max))) || ...
+                      (all(d2 <= 1e-9 * max(1, d2Max)) && any(d2 < -1e-9 * max(1, d2Max)));
+    end
     tf = d1ConstSign && d2ConstSign;
 end
 
 function [ok, x0, note] = pickFourierEndpoint(fx, df, d2f, lo, hi)
     fa = double(fx(lo)); d2fa = double(d2f(lo)); dfa = double(df(lo));
     fb = double(fx(hi)); d2fb = double(d2f(hi)); dfb = double(df(hi));
+
+    % Truong hop ham tuyen tinh (f'' ~ 0): Newton hoi tu trong 1 buoc tu bat ky diem nao
+    if isfinite(dfa) && abs(dfa) > 1e-12 && isfinite(d2fa) && isfinite(d2fb) && ...
+            max(abs(d2fa), abs(d2fb)) <= 1e-10 * max(1, max(abs(dfa), abs(dfb)))
+        ok = true;
+        x0 = lo + (hi - lo) / 2;
+        note = 'hàm tuyến tính (f'''' ≈ 0), chọn tâm khoảng [a, b]';
+        return;
+    end
 
     okA = isfinite(fa*d2fa) && (fa * d2fa > 0) && abs(dfa) > 1e-12;
     okB = isfinite(fb*d2fb) && (fb * d2fb > 0) && abs(dfb) > 1e-12;
@@ -257,11 +289,11 @@ function [ok, x0, note] = pickFourierEndpoint(fx, df, d2f, lo, hi)
         end
         ok = true;
     else
-        ok = false; x0 = (lo + hi) / 2; note = '';
+        ok = false; x0 = lo + (hi - lo) / 2; note = '';
     end
 end
 
-function info = buildNewtonInfo(a0, b0, x0, root, fRoot, err, derivMode, note)
+function info = buildNewtonInfo(a0, b0, x0, root, fRoot, err, derivMode, converged, note)
     info = struct( ...
         'method', 'Tiếp tuyến (Newton)', ...
         'interval', [a0, b0], ...
@@ -270,6 +302,6 @@ function info = buildNewtonInfo(a0, b0, x0, root, fRoot, err, derivMode, note)
         'fRoot', fRoot, ...
         'error', err, ...
         'derivMode', derivMode, ...
-        'converged', isfinite(root), ...
+        'converged', logical(converged), ...
         'note', note);
 end

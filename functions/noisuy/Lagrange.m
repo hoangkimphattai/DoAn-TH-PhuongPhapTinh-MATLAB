@@ -12,11 +12,18 @@ function y = Lagrange(xa, ya, x)
     if n < 2
         error('PPT:InsufficientPoints', 'Cần ít nhất 2 điểm dữ liệu để nội suy.');
     end
-    if min(diff(sort(xa))) < 1e-12
+    xScale = max(1, max(abs(xa)));
+    if min(diff(sort(xa))) <= 100 * eps * xScale
         error('PPT:DuplicateNodes', 'Các mốc nội suy x phải đôi một khác nhau.');
     end
 
-    xEval = double(x);
+    if ischar(x) || isstring(x)
+        xEval = parseNumericVector(x, 'x*');
+    else
+        validateattributes(x, {'numeric'}, {'nonempty', 'real', 'finite'});
+        xEval = double(x);
+    end
+
     y = zeros(size(xEval));
     for i = 1:n
         Li = ones(size(xEval));

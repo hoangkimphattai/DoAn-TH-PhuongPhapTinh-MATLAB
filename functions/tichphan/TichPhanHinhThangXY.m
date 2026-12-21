@@ -16,14 +16,15 @@ function [I, info] = TichPhanHinhThangXY(x, y)
     [x, perm] = sort(x);
     y = y(perm);
     dx = diff(x);
-    if any(dx <= 1e-14)
+    dupTol = 100 * eps(max(abs(x)));
+    if any(dx <= 0 | dx <= dupTol)
         error('PPT:DuplicateNodes', 'Các mốc x phải đôi một khác nhau.');
     end
 
     I = sum(0.5 .* (y(1:end-1) + y(2:end)) .* dx);
-    isUniform = max(abs(dx - mean(dx))) <= 1e-5 * max(1, mean(dx));
-    N = n - 1;
     h = mean(dx);
+    isUniform = max(abs(dx - h)) <= 1e-5 * abs(h);
+    N = n - 1;
 
     if isUniform
         note = sprintf('Lưới đều %d đoạn chia (h = %.5g).', N, h);

@@ -18,28 +18,32 @@ function [dy, info] = DaoHamDuLieu(x, y, x0, method, order)
     if n < 2
         error('PPT:InsufficientPoints', 'Cần ít nhất 2 điểm dữ liệu (x, y) để tính đạo hàm.');
     end
-    if min(diff(x)) < 1e-12
+    xScale = max(1, max(abs(x)));
+    if min(diff(x)) <= 100 * eps * xScale
         error('PPT:DuplicateNodes', 'Các giá trị x phải đôi một khác nhau.');
     end
 
-    % Kiem tra buoc luoi deu
+    % Kiem tra buoc luoi deu theo nguong ty le thuan
     diffs = diff(x);
     h = mean(diffs);
-    if max(abs(diffs - h)) > 1e-5 * max(1, abs(h))
+    if max(abs(diffs - h)) > 1e-5 * abs(h)
         error('PPT:NonUniformGrid', ...
             'Dữ liệu x không cách đều (Δx từ %.5g đến %.5g). Hãy chọn phương pháp "Đạo hàm nội suy Lagrange" cho lưới không đều.', ...
             min(diffs), max(diffs));
     end
 
-    % Tim chi so diem x0 trong mang x
+    % Tim chi so diem x0 trong mang x theo nguong ty le thuan
     [minDist, idx] = min(abs(x - x0));
-    if minDist > 1e-7 * max(1, abs(h))
+    if minDist > 1e-6 * abs(h)
         error('PPT:PointNotOnGrid', ...
             'Điểm x₀ = %.6g không trùng mốc dữ liệu nào trong x. Hãy chọn 1 mốc trong x hoặc dùng "Đạo hàm nội suy Lagrange".', x0);
     end
 
     method = lower(strtrim(char(method)));
     order = lower(strtrim(char(order)));
+    if ~any(strcmp(order, {'oh', 'oh2'}))
+        error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
+    end
     note = '';
 
     switch method
@@ -53,7 +57,7 @@ function [dy, info] = DaoHamDuLieu(x, y, x0, method, order)
                 dy = (y(idx + 1) - y(idx)) / h;
                 orderLabel = 'O(h)';
                 formulaStr = 'f''(x_i) ≈ (y_{i+1} - y_i) / h';
-            elseif strcmp(order, 'oh2')
+            else
                 if idx + 2 > n
                     error('PPT:BoundaryError', ...
                         'Không đủ 2 điểm bên phải tại x₀ = %.6g để tính xấp xỉ tiến O(h²). Hãy giảm xuống O(h) hoặc chuyển xấp xỉ lùi/trung tâm.', x0);
@@ -61,8 +65,6 @@ function [dy, info] = DaoHamDuLieu(x, y, x0, method, order)
                 dy = (-3*y(idx) + 4*y(idx + 1) - y(idx + 2)) / (2 * h);
                 orderLabel = 'O(h²)';
                 formulaStr = 'f''(x_i) ≈ (-3y_i + 4y_{i+1} - y_{i+2}) / (2h)';
-            else
-                error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
             end
 
         case {'lui', 'backward'}
@@ -75,7 +77,7 @@ function [dy, info] = DaoHamDuLieu(x, y, x0, method, order)
                 dy = (y(idx) - y(idx - 1)) / h;
                 orderLabel = 'O(h)';
                 formulaStr = 'f''(x_i) ≈ (y_i - y_{i-1}) / h';
-            elseif strcmp(order, 'oh2')
+            else
                 if idx - 2 < 1
                     error('PPT:BoundaryError', ...
                         'Không đủ 2 điểm bên trái tại x₀ = %.6g để tính xấp xỉ lùi O(h²). Hãy giảm xuống O(h) hoặc chuyển xấp xỉ tiến/trung tâm.', x0);
@@ -83,8 +85,6 @@ function [dy, info] = DaoHamDuLieu(x, y, x0, method, order)
                 dy = (y(idx - 2) - 4*y(idx - 1) + 3*y(idx)) / (2 * h);
                 orderLabel = 'O(h²)';
                 formulaStr = 'f''(x_i) ≈ (y_{i-2} - 4y_{i-1} + 3y_i) / (2h)';
-            else
-                error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
             end
 
         case {'trungtam', 'central'}
