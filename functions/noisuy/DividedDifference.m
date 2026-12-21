@@ -13,7 +13,8 @@ function [d, tableDD] = DividedDifference(xa, ya)
     if n < 2
         error('PPT:InsufficientPoints', 'Cần ít nhất 2 điểm dữ liệu để tính tỷ hiệu Newton.');
     end
-    if min(diff(sort(xa))) < 1e-12
+    xScale = max(1, max(abs(xa)));
+    if min(diff(sort(xa))) <= 100 * eps * xScale
         error('PPT:DuplicateNodes', 'Các mốc nội suy x phải đôi một khác nhau.');
     end
 

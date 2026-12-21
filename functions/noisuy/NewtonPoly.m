@@ -18,35 +18,48 @@ function [coeffs, polyStr, newtonStr, da, tableDD] = NewtonPoly(xa, ya)
         coeffs((end - degBasis + 1):end) = coeffs((end - degBasis + 1):end) + da(k) * basis;
     end
 
-    polyStr = ['P(x) = ' formatPolynomial(coeffs, 'x', 5)];
+    polyStr = ['P(x) = ' formatPolynomial(coeffs, 'x')];
 
-    % Chuoi dang Newton nguyen goc: d1 + d2(x - x1) + ...
+    % Chuoi dang Newton nguyen goc: d1 + d2*(x - x1) + ...
+    maxDa = max(abs(da));
+    if maxDa == 0
+        newtonStr = 'N(x) = 0';
+        return;
+    end
+    tol = 1e-13 * maxDa;
     terms = {};
-    tol = 1e-11 * max(1, max(abs(da)));
-    if abs(da(1)) > tol
-        terms{end+1} = sprintf('%.5g', da(1));
+
+    d1 = round(da(1), 12, 'significant');
+    if abs(d1) > tol
+        terms{end+1} = sprintf('%.6g', d1);
     end
     for k = 2:n
-        if abs(da(k)) <= tol
+        dk = round(da(k), 12, 'significant');
+        if abs(dk) <= tol
             continue;
         end
         if isempty(terms)
-            sgn = '';
-            if da(k) < 0, sgn = '-'; end
+            if dk < 0, sgn = '-'; else, sgn = ''; end
         else
-            if da(k) < 0, sgn = ' - '; else, sgn = ' + '; end
+            if dk < 0, sgn = ' - '; else, sgn = ' + '; end
         end
         factors = cell(1, k - 1);
         for j = 1:(k - 1)
-            if abs(xa(j)) < 1e-12
+            xj = round(xa(j), 12, 'significant');
+            if abs(xj) <= 1e-13 * max(1, max(abs(xa)))
                 factors{j} = 'x';
-            elseif xa(j) > 0
-                factors{j} = sprintf('(x - %.5g)', xa(j));
+            elseif xj > 0
+                factors{j} = sprintf('(x - %.6g)', xj);
             else
-                factors{j} = sprintf('(x + %.5g)', abs(xa(j)));
+                factors{j} = sprintf('(x + %.6g)', abs(xj));
             end
         end
-        terms{end+1} = sprintf('%s%.5g*%s', sgn, abs(da(k)), strjoin(factors, '*')); %#ok<AGROW>
+        coefStr = sprintf('%.6g', abs(dk));
+        if strcmp(coefStr, '1')
+            terms{end+1} = sprintf('%s%s', sgn, strjoin(factors, '*')); %#ok<AGROW>
+        else
+            terms{end+1} = sprintf('%s%s*%s', sgn, coefStr, strjoin(factors, '*')); %#ok<AGROW>
+        end
     end
     if isempty(terms)
         newtonStr = 'N(x) = 0';

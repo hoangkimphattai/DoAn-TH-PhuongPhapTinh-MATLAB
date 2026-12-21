@@ -19,6 +19,7 @@ function results = capture_report_figures()
 
     % -------------------- TAB 1: TIM NGHIEM (#7-#10 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab1Nghiem;
+    drawnow; pause(0.35);
 
     % TC01 (#7): Chia doi — Lab3 Bai 2a
     app.T1FxEdit.Value = 'x - sin(x) - 0.25';
@@ -38,9 +39,9 @@ function results = capture_report_figures()
     results.tc02_lap = snap(app, figDir, 'ui_tab1_tc02_lap.png', ...
         struct('root', app.T1KpiRootVal.Text, 'iter', app.T1KpiIterVal.Text, 'err', app.T1KpiErrVal.Text, 'note', app.T1NoteLbl.Text));
 
-    % TC03 (#9): Tiep tuyen (Newton) — Lab3 Bai 2c Fourier challenge
+    % TC03 (#9): Tiep tuyen (Newton) — Lab3 Bai 2c Fourier challenge (khong doi xung quanh 0)
     app.T1FxEdit.Value = 'x^2 - sin(pi*x)';
-    app.T1AEdit.Value = -0.5; app.T1BEdit.Value = 0.5; app.T1EpsEdit.Value = 5e-5;
+    app.T1AEdit.Value = -0.4; app.T1BEdit.Value = 0.5; app.T1EpsEdit.Value = 5e-5;
     app.T1MethodDD.Value = 'Tiếp tuyến (Newton)';
     app.T1MethodDD.ValueChangedFcn(app.T1MethodDD, []);
     app.T1CalcBtn.ButtonPushedFcn(app.T1CalcBtn, []);
@@ -64,6 +65,7 @@ function results = capture_report_figures()
 
     % -------------------- TAB 2: NOI SUY (#11-#14 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab2NoiSuy;
+    drawnow; pause(0.35);
     app.T2XEdit.Value = {'0.1, 0.2, 0.3, 0.4'};
     app.T2YEdit.Value = {'0.09983, 0.19867, 0.29552, 0.38942'};
     app.T2XqEdit.Value = 0.14;
@@ -87,6 +89,7 @@ function results = capture_report_figures()
 
     % -------------------- TAB 3: HOI QUY (#15-#17 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab3HoiQuy;
+    drawnow; pause(0.35);
 
     % TC07 (#15): Hoi quy tuyen tinh — Lab6 Bai 1
     app.T3XEdit.Value = {'1, 2, 3, 4, 5, 6, 7'};
@@ -101,7 +104,7 @@ function results = capture_report_figures()
     app.T3XEdit.Value = {'2.5, 3.5, 5, 6, 7.5, 10, 12.5, 15, 17.5, 20'};
     app.T3YEdit.Value = {'13, 11, 8.5, 8.2, 7, 6.2, 5.2, 4.8, 4.6, 4.3'};
     app.T3XqEdit.Value = 9;
-    app.T3MethodDD.Value = 'Hàm mũ (y = a·x^b — Lab6)';
+    app.T3MethodDD.Value = 'Hàm mũ (y = a·x^b)';
     app.T3CalcBtn.ButtonPushedFcn(app.T3CalcBtn, []);
     results.tc08_hammu = snap(app, figDir, 'ui_tab3_tc08_hammu.png', ...
         struct('pred', app.T3KpiPredVal.Text, 'r2', app.T3KpiR2Val.Text, 'rmse', app.T3KpiRmseVal.Text, 'eq', strjoin(app.T3EqArea.Value, ' | ')));
@@ -125,6 +128,7 @@ function results = capture_report_figures()
 
     % -------------------- TAB 4: DAO HAM (#18-#20 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab4DaoHam;
+    drawnow; pause(0.35);
 
     % TC10 (#19): Dao ham ham so — Xap xi tien O(h)
     app.T4ModeDD.Value = 'Hàm số f(x)';
@@ -168,6 +172,7 @@ function results = capture_report_figures()
 
     % -------------------- TAB 5: TICH PHAN (#21-#24 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab5TichPhan;
+    drawnow; pause(0.35);
 
     % TC13 (#21): Hinh thang du lieu (x, y) luoi khong deu (tu khoa a, b, N)
     app.T5ModeDD.Value = 'Dữ liệu (x, y)';
@@ -215,12 +220,17 @@ function results = capture_report_figures()
 
     % -------------------- TAB 6: GIOI THIEU NHOM (#25) --------------------
     app.TabGroup.SelectedTab = app.Tab6GioiThieu;
+    drawnow; pause(0.35);
     results.tab6_gioithieu = snap(app, figDir, 'ui_tab6_gioithieu.png', ...
         struct('rows', size(app.T6FeatureTable.Data, 1)));
 
-    % Luu JSON ket qua thuc te de bao cao Word su dung
+    % Luu JSON ket qua thuc te de bao cao Word su dung (tuong thich ca R2020b)
     jsonPath = fullfile(figDir, 'test_results.json');
-    jsonTxt = jsonencode(results, 'PrettyPrint', true);
+    try
+        jsonTxt = jsonencode(results, 'PrettyPrint', true);
+    catch
+        jsonTxt = jsonencode(results);
+    end
     fid = fopen(jsonPath, 'w', 'n', 'UTF-8');
     fwrite(fid, jsonTxt, 'char');
     fclose(fid);

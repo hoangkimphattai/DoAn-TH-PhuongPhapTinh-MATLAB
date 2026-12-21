@@ -13,24 +13,26 @@ function [a1, a0, r2, info] = HoiQuyTuyenTinh(x, y)
         error('PPT:InsufficientPoints', 'Cần ít nhất 2 điểm dữ liệu để hồi quy tuyến tính.');
     end
 
-    sumX = sum(x);
-    sumY = sum(y);
-    sumXY = sum(x .* y);
-    sumX2 = sum(x .^ 2);
+    xMean = mean(x);
+    yMean = mean(y);
+    dx = x - xMean;
+    dy = y - yMean;
+    Sxx = sum(dx .^ 2);
 
-    denom = n * sumX2 - sumX^2;
-    if abs(denom) < 1e-15
+    if max(abs(dx)) <= 100 * eps(max(abs(x))) || Sxx <= 0
         error('PPT:DegenerateX', 'Tất cả giá trị x trùng nhau, không thể dựng đường hồi quy tuyến tính.');
     end
 
-    a1 = (n * sumXY - sumX * sumY) / denom;
-    a0 = (sumY / n) - a1 * (sumX / n);
+    a1 = sum(dx .* dy) / Sxx;
+    a0 = yMean - a1 * xMean;
 
-    yHat = a0 + a1 .* x;
-    St = sum((y - mean(y)).^2);
+    predictFcn = @(xq) yMean + a1 .* (xq - xMean);
+    yHat = predictFcn(x);
+    St = sum(dy .^ 2);
     Sr = sum((y - yHat).^2);
-    if St <= 1e-24
-        r2 = double(Sr <= 1e-24);
+    stTol = (1e-12 * max(abs(y)))^2 * n;
+    if St <= stTol
+        r2 = double(Sr <= stTol);
     else
         r2 = 1 - Sr / St;
     end
@@ -47,7 +49,7 @@ function [a1, a0, r2, info] = HoiQuyTuyenTinh(x, y)
         'modelName', 'Tuyến tính (y = a₀ + a₁x)', ...
         'params', [a0, a1], ...
         'eqStr', eqStr, ...
-        'predictFcn', @(xq) a0 + a1 .* xq, ...
+        'predictFcn', predictFcn, ...
         'r2Linear', r2, ...
         'r2Original', r2, ...
         'rmse', rmse, ...

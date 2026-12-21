@@ -15,23 +15,42 @@ function [a, b, r2, info] = HoiQuyBaoHoa(x, y)
     X = 1 ./ x;
     Y = 1 ./ y;
     [slope, intercept, r2Lin] = HoiQuyTuyenTinh(X, Y);
-    if abs(intercept) < 1e-14
+    yInvScale = max(abs(Y));
+    if abs(intercept) <= 1e-12 * max(1e-15, yInvScale)
         error('PPT:DegenerateModel', 'Hệ số chặn 1/a xấp xỉ 0, mô hình bão hòa không phù hợp bộ dữ liệu này.');
     end
     a = 1 / intercept;
     b = slope * a;
     r2 = r2Lin;
 
-    predictFcn = @(xq) (a .* xq) ./ (b + xq);
+    poleX = -b;
+    xMin = min(x);
+    xMax = max(x);
+    xSpan = max(xMax - xMin, max(abs(x)));
+    hasPoleInRange = isfinite(poleX) && (poleX >= xMin - 1e-9 * xSpan) && (poleX <= xMax + 1e-9 * xSpan);
+    if hasPoleInRange
+        warningMsg = sprintf('Cảnh báo: Mô hình bão hòa có tiệm cận đứng x = %.5g nằm trong miền dữ liệu.', poleX);
+    else
+        warningMsg = '';
+    end
+
+    predictFcn = @(xq) evalBaoHoaSafe(a, b, xq);
     yHat = predictFcn(x);
     St = sum((y - mean(y)).^2);
-    Sr = sum((y - yHat).^2);
-    if St <= 1e-24
-        r2Orig = double(Sr <= 1e-24);
+    stTol = (1e-12 * max(abs(y)))^2 * numel(y);
+    if any(~isfinite(yHat))
+        Sr = Inf;
+        r2Orig = -Inf;
+        rmse = Inf;
     else
-        r2Orig = 1 - Sr / St;
+        Sr = sum((y - yHat).^2);
+        if St <= stTol
+            r2Orig = double(Sr <= stTol);
+        else
+            r2Orig = 1 - Sr / St;
+        end
+        rmse = sqrt(Sr / numel(y));
     end
-    rmse = sqrt(Sr / numel(y));
 
     if b >= 0
         eqStr = sprintf('y = (%.5g*x) / (%.5g + x)', a, b);
@@ -49,5 +68,19 @@ function [a, b, r2, info] = HoiQuyBaoHoa(x, y)
         'r2Original', r2Orig, ...
         'rmse', rmse, ...
         'Sr', Sr, ...
-        'St', St);
+        'St', St, ...
+        'poleX', poleX, ...
+        'hasPoleInRange', hasPoleInRange, ...
+        'warningMsg', warningMsg);
+end
+
+function yq = evalBaoHoaSafe(a, b, xq)
+    xq = double(xq);
+    denom = b + xq;
+    tol = 1e-12 * max(1, abs(b) + abs(xq));
+    yq = nan(size(xq));
+    valid = isfinite(xq) & isreal(xq) & (abs(denom) > tol);
+    if any(valid(:))
+        yq(valid) = (a .* xq(valid)) ./ denom(valid);
+    end
 end

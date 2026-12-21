@@ -4,11 +4,10 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
 %   method: 'tien' | 'lui' | 'trungtam'
 %   order : 'Oh'   | 'Oh2'
 %   Tuan thu bang he so Taylor trang 42-44 Giao trinh Thuc hanh PPT 2026.
+%   Chay 100% thuan so hoc (tham chieu sai phan bac 4 thich ung).
 
     if ischar(fx) || isstring(fx)
-        [fx, ~, symExpr] = parseFunctionInput(fx);
-    else
-        symExpr = [];
+        fx = parseFunctionInput(fx, 'expr');
     end
     validateattributes(x0, {'numeric'}, {'scalar', 'real', 'finite'});
     validateattributes(h, {'numeric'}, {'scalar', 'real', 'positive', 'finite'});
@@ -17,6 +16,9 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
     h = double(h);
     method = lower(strtrim(char(method)));
     order = lower(strtrim(char(order)));
+    if ~any(strcmp(order, {'oh', 'oh2'}))
+        error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
+    end
 
     note = '';
     switch method
@@ -26,12 +28,10 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
                 dy = (double(fx(x0 + h)) - double(fx(x0))) / h;
                 orderLabel = 'O(h)';
                 formulaStr = 'f''(x₀) ≈ [f(x₀ + h) - f(x₀)] / h';
-            elseif strcmp(order, 'oh2')
+            else
                 dy = (-3*double(fx(x0)) + 4*double(fx(x0 + h)) - double(fx(x0 + 2*h))) / (2 * h);
                 orderLabel = 'O(h²)';
                 formulaStr = 'f''(x₀) ≈ [-3f(x₀) + 4f(x₀ + h) - f(x₀ + 2h)] / (2h)';
-            else
-                error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
             end
 
         case {'lui', 'backward'}
@@ -40,12 +40,10 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
                 dy = (double(fx(x0)) - double(fx(x0 - h))) / h;
                 orderLabel = 'O(h)';
                 formulaStr = 'f''(x₀) ≈ [f(x₀) - f(x₀ - h)] / h';
-            elseif strcmp(order, 'oh2')
+            else
                 dy = (double(fx(x0 - 2*h)) - 4*double(fx(x0 - h)) + 3*double(fx(x0))) / (2 * h);
                 orderLabel = 'O(h²)';
                 formulaStr = 'f''(x₀) ≈ [f(x₀ - 2h) - 4f(x₀ - h) + 3f(x₀)] / (2h)';
-            else
-                error('PPT:InvalidOrder', 'Cấp sai số phải là O(h) hoặc O(h²).');
             end
 
         case {'trungtam', 'central'}
@@ -61,12 +59,15 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
             error('PPT:InvalidMethod', 'Phương pháp đạo hàm phải là tiến, lùi hoặc trung tâm.');
     end
 
-    if ~isfinite(dy) || ~isreal(dy)
-        error('PPT:NonFiniteValue', 'Hàm số không xác định quanh điểm x₀ = %.6g với bước h = %.6g.', x0, h);
+    y0 = double(fx(x0));
+    if ~isfinite(dy) || ~isreal(dy) || ~isfinite(y0) || ~isreal(y0)
+        error('PPT:NonFiniteValue', 'Hàm số không xác định hoặc nhận giá trị phức quanh điểm x₀ = %.6g với bước h = %.6g.', x0, h);
+    end
+    if h < 1e-10 * max(1, abs(x0))
+        note = strtrim([note ' Cảnh báo: bước h quá nhỏ, sai số làm tròn dấu phẩy động có thể lấn át.']);
     end
 
-    y0 = double(fx(x0));
-    [exactDy, exactSource] = computeReferenceDerivative(fx, symExpr, x0);
+    [exactDy, exactSource] = computeReferenceDerivative(fx, x0);
     absErr = abs(dy - exactDy);
     if isfinite(exactDy) && abs(exactDy) > 1e-12
         relErrPct = 100 * absErr / abs(exactDy);
@@ -89,26 +90,23 @@ function [dy, info] = DaoHamHamSo(fx, x0, h, method, order)
         'note', note);
 end
 
-function [exactDy, source] = computeReferenceDerivative(fx, symExpr, x0)
+function [exactDy, source] = computeReferenceDerivative(fx, x0)
     exactDy = NaN;
     source = 'Sai phân bậc 4 O(h⁴)';
-    if ~isempty(symExpr)
-        try
-            xSym = sym('x');
-            dfSym = diff(symExpr, xSym);
-            val = double(subs(dfSym, xSym, x0));
-            if isfinite(val) && isreal(val)
-                exactDy = val;
-                source = 'Đạo hàm giải tích (Symbolic)';
-                return;
-            end
-        catch
-            % Fallback sai phan O(h^4)
-        end
+    hr = (eps^(1/5)) * max(1, abs(x0));
+    fp2 = double(fx(x0 + 2*hr)); fp1 = double(fx(x0 + hr));
+    fm1 = double(fx(x0 - hr));   fm2 = double(fx(x0 - 2*hr));
+    if all(isfinite([fp2 fp1 fm1 fm2])) && all(isreal([fp2 fp1 fm1 fm2]))
+        exactDy = (-fp2 + 8*fp1 - 8*fm1 + fm2) / (12 * hr);
+        return;
     end
-    hr = max(1e-6, abs(x0) * 1e-5);
-    val = (-double(fx(x0 + 2*hr)) + 8*double(fx(x0 + hr)) - 8*double(fx(x0 - hr)) + double(fx(x0 - 2*hr))) / (12 * hr);
-    if isfinite(val) && isreal(val)
-        exactDy = val;
+    % Fallback mot phia neu x0 o sat bien mien xac dinh
+    f0 = double(fx(x0));
+    if all(isfinite([f0 fp1 fp2])) && all(isreal([f0 fp1 fp2]))
+        exactDy = (-3*f0 + 4*fp1 - fp2) / (2 * hr);
+        source = 'Sai phân tiến O(h²) tại biên';
+    elseif all(isfinite([f0 fm1 fm2])) && all(isreal([f0 fm1 fm2]))
+        exactDy = (fm2 - 4*fm1 + 3*f0) / (2 * hr);
+        source = 'Sai phân lùi O(h²) tại biên';
     end
 end

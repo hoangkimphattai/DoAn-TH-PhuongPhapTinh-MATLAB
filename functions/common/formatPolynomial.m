@@ -1,18 +1,22 @@
 function polyStr = formatPolynomial(coeffs, varName, sigDigits)
 % FORMATPOLYNOMIAL Dinh dang vector he so da thuc (bac giam dan) thanh chuoi toan hoc.
-%   Khong phu thuoc Symbolic Math Toolbox.
+%   Khong phu thuoc Symbolic Math Toolbox. Khu nhieu dau phay dong o 12 chu so
+%   co nghia truoc khi dinh dang de dam bao tinh nhat quan giua Lagrange va Newton.
 
     if nargin < 2 || isempty(varName)
         varName = 'x';
     end
     if nargin < 3 || isempty(sigDigits)
-        sigDigits = 5;
+        sigDigits = 6;
     end
 
     coeffs = double(coeffs(:)).';
     if isempty(coeffs)
         polyStr = '0';
         return;
+    end
+    if any(~isfinite(coeffs)) || ~isreal(coeffs)
+        error('PPT:InvalidPoly', 'Hệ số đa thức phải gồm các số thực hữu hạn.');
     end
 
     maxMag = max(abs(coeffs));
@@ -21,7 +25,7 @@ function polyStr = formatPolynomial(coeffs, varName, sigDigits)
         return;
     end
 
-    tol = 1e-11 * maxMag;
+    tol = 1e-13 * maxMag;
     deg = numel(coeffs) - 1;
     parts = {};
     fmt = sprintf('%%.%dg', sigDigits);
@@ -30,6 +34,12 @@ function polyStr = formatPolynomial(coeffs, varName, sigDigits)
         c = coeffs(k);
         p = deg - (k - 1);
         if abs(c) <= tol
+            continue;
+        end
+
+        % Khu nhieu lam tron dau phay dong (vi du 1.0006499999999998 vs 1.0006500000000002)
+        c = round(c, 12, 'significant');
+        if c == 0
             continue;
         end
 
@@ -50,13 +60,14 @@ function polyStr = formatPolynomial(coeffs, varName, sigDigits)
             end
         end
 
+        numStr = sprintf(fmt, ac);
         if p == 0
-            termStr = sprintf(fmt, ac);
+            termStr = numStr;
         else
-            if abs(ac - 1) <= 1e-10
+            if strcmp(numStr, '1')
                 coeffStr = '';
             else
-                coeffStr = [sprintf(fmt, ac) '*'];
+                coeffStr = [numStr '*'];
             end
             if p == 1
                 varStr = varName;

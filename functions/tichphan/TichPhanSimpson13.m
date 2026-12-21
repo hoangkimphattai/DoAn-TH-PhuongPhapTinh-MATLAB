@@ -12,12 +12,28 @@ function [I, info] = TichPhanSimpson13(varargin)
         validateattributes(b, {'numeric'}, {'scalar', 'real', 'finite'});
         validateattributes(N, {'numeric'}, {'scalar', 'real', 'finite', 'positive', 'integer'});
         a = double(a); b = double(b); N = double(N);
+        if N > 1e6
+            error('PPT:TooManyIntervals', 'Số đoạn chia N (%d) vượt quá giới hạn 1.000.000 để tránh tràn bộ nhớ.', N);
+        end
 
         if N < 2 || mod(N, 2) ~= 0
             nSuggest = max(2, N + 1);
             error('PPT:InvalidSimpson13N', ...
                 'Phương pháp Simpson 1/3 yêu cầu số đoạn chia N là số CHẴN >= 2 (hiện nhập N = %d). Gợi ý: đổi sang N = %d hoặc chọn "Simpson hỗn hợp (1/3 + 3/8)".', ...
                 N, nSuggest);
+        end
+
+        if a == b
+            yA = double(fx(a));
+            if ~isfinite(yA) || ~isreal(yA)
+                error('PPT:NonFiniteValue', 'Hàm f(x) không xác định tại cận a = %.5g.', a);
+            end
+            I = 0;
+            info = struct('mode', 'Hàm số f(x)', 'methodLabel', 'Simpson 1/3', ...
+                'a', a, 'b', b, 'N', N, 'h', 0, 'isUniform', true, ...
+                'xNodes', a, 'yNodes', yA, 'exactI', 0, 'absErr', 0, 'relErrPct', 0, ...
+                'note', 'Hai cận a = b nên tích phân bằng 0.');
+            return;
         end
 
         h = (b - a) / N;
@@ -30,7 +46,10 @@ function [I, info] = TichPhanSimpson13(varargin)
         mode = 'Hàm số f(x)';
         exactI = NaN;
         try
-            exactI = integral(@(t) double(fx(t)), a, b, 'RelTol', 1e-10, 'AbsTol', 1e-12);
+            exactCand = integral(@(t) double(fx(t)), a, b, 'RelTol', 1e-10, 'AbsTol', 1e-12);
+            if isfinite(exactCand) && isreal(exactCand)
+                exactI = exactCand;
+            end
         catch
         end
 
@@ -49,8 +68,12 @@ function [I, info] = TichPhanSimpson13(varargin)
                 numel(xNodes), N);
         end
         dx = diff(xNodes);
+        dupTol = 100 * eps(max(abs(xNodes)));
+        if any(dx <= 0 | dx <= dupTol)
+            error('PPT:DuplicateNodes', 'Các mốc x phải đôi một khác nhau.');
+        end
         h = mean(dx);
-        if max(abs(dx - h)) > 1e-5 * max(1, abs(h))
+        if max(abs(dx - h)) > 1e-5 * abs(h)
             error('PPT:NonUniformGrid', ...
                 'Simpson 1/3 yêu cầu lưới x cách đều (Δx từ %.5g đến %.5g). Hãy dùng phương pháp Hình thang cho lưới không đều.', ...
                 min(dx), max(dx));

@@ -28,12 +28,12 @@ function ui = app_ui_spec()
     fig = uifigure('Visible', 'off');
     fig.Color = C.canvas;
     fig.Position = [80 60 1120 680];
-    fig.Name = 'Phương pháp tính — Đồ án Thực hành (HCMUS - Khoa ĐTVT)';
+    fig.Name = 'Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)';
     S = reg(S, fig, 'UIFigure', { ...
         'app.UIFigure = uifigure(''Visible'', ''off'');', ...
         sprintf('app.UIFigure.Color = %s;', fmtVec(C.canvas)), ...
         'app.UIFigure.Position = [80 60 1120 680];', ...
-        'app.UIFigure.Name = ''Phương pháp tính — Đồ án Thực hành (HCMUS - Khoa ĐTVT)'';'});
+        'app.UIFigure.Name = ''Phương pháp tính - Đồ án Thực hành (HCMUS - Khoa ĐTVT)'';'});
 
     [mainG, S] = mkGrid(S, fig, 'MainGrid', 'UIFigure', {56, '1x'}, {'1x'}, [0 0 0 0], 0, 0, C.canvas);
 
@@ -75,7 +75,9 @@ function ui = app_ui_spec()
     [~, S] = mkNumEdit(S, t1InG, 'T1BEdit', 'T1InputGrid', 3, 2, 2, '%.8g');
 
     [~, S] = mkLabel(S, t1InG, 'T1EpsLbl', 'T1InputGrid', 4, 1, 'Sai số ε:', 11, 'bold', C.textDark, 'left');
-    [~, S] = mkNumEdit(S, t1InG, 'T1EpsEdit', 'T1InputGrid', 4, 2, 5e-5, '%.6g');
+    [t1Eps, S] = mkNumEdit(S, t1InG, 'T1EpsEdit', 'T1InputGrid', 4, 2, 5e-5, '%.6g');
+    t1Eps.Limits = [1e-12 Inf];
+    S = appendCode(S, t1Eps, {'app.T1EpsEdit.Limits = [1e-12 Inf];'});
 
     [~, S] = mkLabel(S, t1InG, 'T1MethodLbl', 'T1InputGrid', 5, 1, 'Phương pháp:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkDropDown(S, t1InG, 'T1MethodDD', 'T1InputGrid', 5, 2, ...
@@ -98,7 +100,7 @@ function ui = app_ui_spec()
         9.5, C.textMuted);
 
     % Tab 1 Right: KPI + Note + Axes + Table
-    [t1RG, S] = mkGrid(S, t1G, 'T1RightGrid', 'T1Grid', {72, 24, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
+    [t1RG, S] = mkGrid(S, t1G, 'T1RightGrid', 'T1Grid', {72, 38, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
     t1RG.Layout.Row = 1; t1RG.Layout.Column = 2;
     S = appendCode(S, t1RG, {'app.T1RightGrid.Layout.Row = 1;', 'app.T1RightGrid.Layout.Column = 2;'});
 
@@ -109,15 +111,15 @@ function ui = app_ui_spec()
     S = mkKpiCard(S, t1KpiG, 'T1KpiIter', 'T1KpiGrid', 1, 2, 'Số bước lặp n', '—', C);
     S = mkKpiCard(S, t1KpiG, 'T1KpiErr',  'T1KpiGrid', 1, 3, '|f(x*)|  &  Sai số bước cuối', '—', C);
 
-    [~, S] = mkLabel(S, t1RG, 'T1NoteLbl', 'T1RightGrid', 2, 1, ...
-        'Nhấn "Tìm nghiệm" hoặc "So sánh cả 4 phương pháp" để bắt đầu tính toán.', 10, 'normal', C.textMuted, 'left');
+    [~, S] = mkWrapLabel(S, t1RG, 'T1NoteLbl', 'T1RightGrid', 2, 1, ...
+        'Nhấn "Tìm nghiệm" hoặc "So sánh cả 4 phương pháp" để bắt đầu tính toán.', 10, C.textMuted);
 
     [t1AxP, S] = mkPanel(S, t1RG, 'T1AxesPanel', 'T1RightGrid', 3, 1, '', C.white, 'line', C.border);
     [t1AxG, S] = mkGrid(S, t1AxP, 'T1AxesGrid', 'T1AxesPanel', {'1x'}, {'1x'}, [4 4 4 4], 0, 0, C.white);
     [~, S] = mkAxes(S, t1AxG, 'T1Axes', 'T1AxesGrid', 1, 1, 'Đồ thị hàm số f(x) và vị trí nghiệm', 'x', 'f(x)');
 
     [~, S] = mkTable(S, t1RG, 'T1Table', 'T1RightGrid', 4, 1, ...
-        {'Bước k', 'a / x_{k-1}', 'b / x_k', 'c / f(x_k)', 'Sai số'}, {64, '1x', '1x', '1x', '1x'});
+        {'Bước k', 'a / x(k-1)', 'b / x_k', 'c / f(x_k)', 'Sai số'}, {64, '1x', '1x', '1x', '1x'});
 
     % ==================== TAB 2: NOI SUY ====================
     [tab2, S] = mkTab(S, tg, 'Tab2NoiSuy', 'TabGroup', '2. Nội suy', C.canvas);
@@ -148,7 +150,7 @@ function ui = app_ui_spec()
     [~, S] = mkLabel(S, t2InG, 'T2PolyTitleLbl', 'T2InputGrid', 8, [1 2], 'Đa thức nội suy P(x):', 10.5, 'bold', C.cobalt, 'left');
     [~, S] = mkTextArea(S, t2InG, 'T2PolyArea', 'T2InputGrid', 9, [1 2], {'Chưa tính đa thức nội suy.'}, false, 'Consolas', 10, C.neuBg);
 
-    [t2RG, S] = mkGrid(S, t2G, 'T2RightGrid', 'T2Grid', {72, 24, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
+    [t2RG, S] = mkGrid(S, t2G, 'T2RightGrid', 'T2Grid', {72, 38, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
     t2RG.Layout.Row = 1; t2RG.Layout.Column = 2;
     S = appendCode(S, t2RG, {'app.T2RightGrid.Layout.Row = 1;', 'app.T2RightGrid.Layout.Column = 2;'});
 
@@ -159,8 +161,8 @@ function ui = app_ui_spec()
     S = mkKpiCard(S, t2KpiG, 'T2KpiDeg',  'T2KpiGrid', 1, 2, 'Bậc đa thức n', '—', C);
     S = mkKpiCard(S, t2KpiG, 'T2KpiDiff', 'T2KpiGrid', 1, 3, 'Chênh lệch |P_N - P_L|', '—', C);
 
-    [~, S] = mkLabel(S, t2RG, 'T2NoteLbl', 'T2RightGrid', 2, 1, ...
-        'Đa thức nội suy tính thuần số (không cần Symbolic Toolbox), hỗ trợ cả lưới không đều.', 10, 'normal', C.textMuted, 'left');
+    [~, S] = mkWrapLabel(S, t2RG, 'T2NoteLbl', 'T2RightGrid', 2, 1, ...
+        'Đa thức nội suy tính thuần số (không cần Symbolic Toolbox), hỗ trợ cả lưới không đều.', 10, C.textMuted);
 
     [t2AxP, S] = mkPanel(S, t2RG, 'T2AxesPanel', 'T2RightGrid', 3, 1, '', C.white, 'line', C.border);
     [t2AxG, S] = mkGrid(S, t2AxP, 'T2AxesGrid', 'T2AxesPanel', {'1x'}, {'1x'}, [4 4 4 4], 0, 0, C.white);
@@ -188,8 +190,8 @@ function ui = app_ui_spec()
 
     [~, S] = mkLabel(S, t3InG, 'T3MethodLbl', 'T3InputGrid', 4, 1, 'Mô hình:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkDropDown(S, t3InG, 'T3MethodDD', 'T3InputGrid', 4, 2, ...
-        {'Tuyến tính (y = a₀ + a₁x)', 'Hàm mũ (y = a·x^b — Lab6)', 'Hàm mũ e (y = a·e^(bx))', ...
-         'Logarit (y = a + b·ln(x))', 'Bão hòa (y = ax/(b+x))'}, 'Hàm mũ (y = a·x^b — Lab6)', '');
+        {'Tuyến tính (y = a₀ + a₁x)', 'Hàm mũ (y = a·x^b)', 'Hàm mũ e (y = a·e^(bx))', ...
+         'Logarit (y = a + b·ln(x))', 'Bão hòa (y = ax/(b+x))'}, 'Hàm mũ (y = a·x^b)', '');
 
     [~, S] = mkButton(S, t3InG, 'T3CalcBtn', 'T3InputGrid', 5, [1 2], 'Hồi quy & Dự đoán', C.primary, C.white, 'bold', 'T3CalcPushed');
     [~, S] = mkButton(S, t3InG, 'T3CompareBtn', 'T3InputGrid', 6, [1 2], 'So sánh & Xếp hạng 5 mô hình', C.secBg, C.secFg, 'bold', 'T3ComparePushed');
@@ -203,7 +205,7 @@ function ui = app_ui_spec()
         'Lưu ý miền xác định: Hàm mũ (x>0, y>0); Mũ e (y>0); Logarit (x>0); Bão hòa (x≠0, y≠0). So sánh xếp hạng theo R² gốc.', ...
         9.5, C.textMuted);
 
-    [t3RG, S] = mkGrid(S, t3G, 'T3RightGrid', 'T3Grid', {72, 24, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
+    [t3RG, S] = mkGrid(S, t3G, 'T3RightGrid', 'T3Grid', {72, 38, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
     t3RG.Layout.Row = 1; t3RG.Layout.Column = 2;
     S = appendCode(S, t3RG, {'app.T3RightGrid.Layout.Row = 1;', 'app.T3RightGrid.Layout.Column = 2;'});
 
@@ -214,8 +216,8 @@ function ui = app_ui_spec()
     S = mkKpiCard(S, t3KpiG, 'T3KpiR2',   'T3KpiGrid', 1, 2, 'Hệ số R² (gốc / tuyến tính)', '—', C);
     S = mkKpiCard(S, t3KpiG, 'T3KpiRmse', 'T3KpiGrid', 1, 3, 'Sai số RMSE', '—', C);
 
-    [~, S] = mkLabel(S, t3RG, 'T3NoteLbl', 'T3RightGrid', 2, 1, ...
-        'Nhấn "Hồi quy & Dự đoán" cho 1 mô hình hoặc "So sánh & Xếp hạng 5 mô hình".', 10, 'normal', C.textMuted, 'left');
+    [~, S] = mkWrapLabel(S, t3RG, 'T3NoteLbl', 'T3RightGrid', 2, 1, ...
+        'Nhấn "Hồi quy & Dự đoán" cho 1 mô hình hoặc "So sánh & Xếp hạng 5 mô hình".', 10, C.textMuted);
 
     [t3AxP, S] = mkPanel(S, t3RG, 'T3AxesPanel', 'T3RightGrid', 3, 1, '', C.white, 'line', C.border);
     [t3AxG, S] = mkGrid(S, t3AxP, 'T3AxesGrid', 'T3AxesPanel', {'1x'}, {'1x'}, [4 4 4 4], 0, 0, C.white);
@@ -240,7 +242,7 @@ function ui = app_ui_spec()
     [~, S] = mkTextEdit(S, t4InG, 'T4FxEdit', 'T4InputGrid', 2, 2, 'exp(x)', 'Consolas', 11);
 
     [~, S] = mkLabel(S, t4InG, 'T4XLbl', 'T4InputGrid', 3, 1, 'Mảng x:', 11, 'bold', C.textDark, 'left');
-    [~, S] = mkTextArea(S, t4InG, 'T4XEdit', 'T4InputGrid', 3, 2, {'0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0'}, true, 'Consolas', 10, C.white);
+    [~, S] = mkTextArea(S, t4InG, 'T4XEdit', 'T4InputGrid', 3, 2, {'0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0'}, true, 'Consolas', 10, C.white, 'T4XChanged');
 
     [~, S] = mkLabel(S, t4InG, 'T4YLbl', 'T4InputGrid', 4, 1, 'Mảng y:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkTextArea(S, t4InG, 'T4YEdit', 'T4InputGrid', 4, 2, {'0, 0.09983, 0.19867, 0.29552, 0.38942, 0.47943, 0.56464, 0.64422, 0.71736, 0.78333, 0.84147'}, true, 'Consolas', 10, C.white);
@@ -249,7 +251,9 @@ function ui = app_ui_spec()
     [~, S] = mkNumEdit(S, t4InG, 'T4X0Edit', 'T4InputGrid', 5, 2, 1.0, '%.8g');
 
     [~, S] = mkLabel(S, t4InG, 'T4HLbl', 'T4InputGrid', 6, 1, 'Bước tính h:', 11, 'bold', C.textDark, 'left');
-    [~, S] = mkNumEdit(S, t4InG, 'T4HEdit', 'T4InputGrid', 6, 2, 0.05, '%.8g');
+    [t4H, S] = mkNumEdit(S, t4InG, 'T4HEdit', 'T4InputGrid', 6, 2, 0.05, '%.8g');
+    t4H.Limits = [1e-12 Inf];
+    S = appendCode(S, t4H, {'app.T4HEdit.Limits = [1e-12 Inf];'});
 
     [~, S] = mkLabel(S, t4InG, 'T4MethodLbl', 'T4InputGrid', 7, 1, 'Phương pháp:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkDropDown(S, t4InG, 'T4MethodDD', 'T4InputGrid', 7, 2, ...
@@ -265,7 +269,7 @@ function ui = app_ui_spec()
     [~, S] = mkLabel(S, t4InG, 'T4FormulaLbl', 'T4InputGrid', 11, [1 2], 'Công thức áp dụng:', 10, 'bold', C.cobalt, 'left');
     [~, S] = mkTextArea(S, t4InG, 'T4FormulaArea', 'T4InputGrid', 12, [1 2], {'f''(x₀) ≈ [f(x₀ + h) - f(x₀ - h)] / (2h)'}, false, 'Consolas', 10, C.neuBg);
 
-    [t4RG, S] = mkGrid(S, t4G, 'T4RightGrid', 'T4Grid', {72, 24, '1x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
+    [t4RG, S] = mkGrid(S, t4G, 'T4RightGrid', 'T4Grid', {72, 38, '1x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
     t4RG.Layout.Row = 1; t4RG.Layout.Column = 2;
     S = appendCode(S, t4RG, {'app.T4RightGrid.Layout.Row = 1;', 'app.T4RightGrid.Layout.Column = 2;'});
 
@@ -276,8 +280,8 @@ function ui = app_ui_spec()
     S = mkKpiCard(S, t4KpiG, 'T4KpiExact', 'T4KpiGrid', 1, 2, 'Đạo hàm tham chiếu', '—', C);
     S = mkKpiCard(S, t4KpiG, 'T4KpiErr',   'T4KpiGrid', 1, 3, 'Sai số tuyệt đối & %', '—', C);
 
-    [~, S] = mkLabel(S, t4RG, 'T4NoteLbl', 'T4RightGrid', 2, 1, ...
-        'Đồ thị hiển thị đường cong và tiếp tuyến tại (x₀, y₀) với hệ số góc f''(x₀).', 10, 'normal', C.textMuted, 'left');
+    [~, S] = mkWrapLabel(S, t4RG, 'T4NoteLbl', 'T4RightGrid', 2, 1, ...
+        'Đồ thị hiển thị đường cong và tiếp tuyến tại (x₀, y₀) với hệ số góc f''(x₀).', 10, C.textMuted);
 
     [t4AxP, S] = mkPanel(S, t4RG, 'T4AxesPanel', 'T4RightGrid', 3, 1, '', C.white, 'line', C.border);
     [t4AxG, S] = mkGrid(S, t4AxP, 'T4AxesGrid', 'T4AxesPanel', {'1x'}, {'1x'}, [4 4 4 4], 0, 0, C.white);
@@ -299,7 +303,7 @@ function ui = app_ui_spec()
     [~, S] = mkTextEdit(S, t5InG, 'T5FxEdit', 'T5InputGrid', 2, 2, 'x^3 * sin(x)', 'Consolas', 11);
 
     [~, S] = mkLabel(S, t5InG, 'T5XLbl', 'T5InputGrid', 3, 1, 'Mảng x:', 11, 'bold', C.textDark, 'left');
-    [~, S] = mkTextArea(S, t5InG, 'T5XEdit', 'T5InputGrid', 3, 2, {'0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5'}, true, 'Consolas', 10, C.white);
+    [~, S] = mkTextArea(S, t5InG, 'T5XEdit', 'T5InputGrid', 3, 2, {'0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5'}, true, 'Consolas', 10, C.white, 'T5XChanged');
 
     [~, S] = mkLabel(S, t5InG, 'T5YLbl', 'T5InputGrid', 4, 1, 'Mảng y:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkTextArea(S, t5InG, 'T5YEdit', 'T5InputGrid', 4, 2, {'0, 0.00386, 0.05993, 0.28759, 0.84147, 1.85348, 3.36654'}, true, 'Consolas', 10, C.white);
@@ -312,8 +316,8 @@ function ui = app_ui_spec()
 
     [~, S] = mkLabel(S, t5InG, 'T5NLbl', 'T5InputGrid', 7, 1, 'Số đoạn chia N:', 11, 'bold', C.textDark, 'left');
     [t5N, S] = mkNumEdit(S, t5InG, 'T5NEdit', 'T5InputGrid', 7, 2, 12, '%.0f');
-    t5N.Limits = [1 Inf]; t5N.RoundFractionalValues = 'on';
-    S = appendCode(S, t5N, {'app.T5NEdit.Limits = [1 Inf];', 'app.T5NEdit.RoundFractionalValues = ''on'';'});
+    t5N.Limits = [1 1000000]; t5N.RoundFractionalValues = 'on';
+    S = appendCode(S, t5N, {'app.T5NEdit.Limits = [1 1000000];', 'app.T5NEdit.RoundFractionalValues = ''on'';'});
 
     [~, S] = mkLabel(S, t5InG, 'T5MethodLbl', 'T5InputGrid', 8, 1, 'Phương pháp:', 11, 'bold', C.textDark, 'left');
     [~, S] = mkDropDown(S, t5InG, 'T5MethodDD', 'T5InputGrid', 8, 2, ...
@@ -328,7 +332,7 @@ function ui = app_ui_spec()
         'Quy tắc: Simpson 1/3 yêu cầu N chẵn · Simpson 3/8 yêu cầu N ⋮ 3 · Simpson hỗn hợp dùng cho mọi N ≥ 3.', ...
         9.5, C.textMuted);
 
-    [t5RG, S] = mkGrid(S, t5G, 'T5RightGrid', 'T5Grid', {72, 24, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
+    [t5RG, S] = mkGrid(S, t5G, 'T5RightGrid', 'T5Grid', {72, 38, '1.22x', '0.92x'}, {'1x'}, [0 0 0 0], 8, 8, C.canvas);
     t5RG.Layout.Row = 1; t5RG.Layout.Column = 2;
     S = appendCode(S, t5RG, {'app.T5RightGrid.Layout.Row = 1;', 'app.T5RightGrid.Layout.Column = 2;'});
 
@@ -339,8 +343,8 @@ function ui = app_ui_spec()
     S = mkKpiCard(S, t5KpiG, 'T5KpiExact', 'T5KpiGrid', 1, 2, 'Tham chiếu integral()', '—', C);
     S = mkKpiCard(S, t5KpiG, 'T5KpiErr',   'T5KpiGrid', 1, 3, 'Sai số tuyệt đối & %', '—', C);
 
-    [~, S] = mkLabel(S, t5RG, 'T5NoteLbl', 'T5RightGrid', 2, 1, ...
-        'Đồ thị tô bóng miền diện tích tích phân và hiển thị lưới chia N đoạn.', 10, 'normal', C.textMuted, 'left');
+    [~, S] = mkWrapLabel(S, t5RG, 'T5NoteLbl', 'T5RightGrid', 2, 1, ...
+        'Đồ thị tô bóng miền diện tích tích phân và hiển thị lưới chia N đoạn.', 10, C.textMuted);
 
     [t5AxP, S] = mkPanel(S, t5RG, 'T5AxesPanel', 'T5RightGrid', 3, 1, '', C.white, 'line', C.border);
     [t5AxG, S] = mkGrid(S, t5AxP, 'T5AxesGrid', 'T5AxesPanel', {'1x'}, {'1x'}, [4 4 4 4], 0, 0, C.white);
@@ -351,17 +355,18 @@ function ui = app_ui_spec()
 
     % ==================== TAB 6: GIOI THIEU NHOM ====================
     [tab6, S] = mkTab(S, tg, 'Tab6GioiThieu', 'TabGroup', '6. Giới thiệu nhóm', C.canvas);
-    [t6G, S]  = mkGrid(S, tab6, 'T6Grid', 'Tab6GioiThieu', {94, 184, '1x'}, {'1x'}, [14 12 14 12], 12, 12, C.canvas);
+    [t6G, S]  = mkGrid(S, tab6, 'T6Grid', 'Tab6GioiThieu', {102, 184, '1x'}, {'1x'}, [14 12 14 12], 12, 12, C.canvas);
 
     % Hero Banner
     [t6HeroP, S] = mkPanel(S, t6G, 'T6HeroPanel', 'T6Grid', 1, 1, '', C.kpiBg, 'line', C.primary);
-    [t6HeroG, S] = mkGrid(S, t6HeroP, 'T6HeroGrid', 'T6HeroPanel', {28, 22, 22}, {'1x'}, [16 8 16 8], 2, 0, C.kpiBg);
+    [t6HeroG, S] = mkGrid(S, t6HeroP, 'T6HeroGrid', 'T6HeroPanel', {28, 30, 22}, {'1x', 155}, [16 8 16 8], 2, 12, C.kpiBg);
     [~, S] = mkLabel(S, t6HeroG, 'T6HeroTitle', 'T6HeroGrid', 1, 1, ...
-        'ĐỒ ÁN THỰC HÀNH PHƯƠNG PHÁP TÍNH — ỨNG DỤNG MATLAB APP DESIGNER', 14.5, 'bold', C.cobalt, 'left');
+        'ĐỒ ÁN THỰC HÀNH PHƯƠNG PHÁP TÍNH - ỨNG DỤNG MATLAB APP DESIGNER', 14.5, 'bold', C.cobalt, 'left');
     [~, S] = mkLabel(S, t6HeroG, 'T6HeroSub', 'T6HeroGrid', 2, 1, ...
-        'Trường Đại học Khoa học Tự nhiên – ĐHQG TP.HCM   |   Khoa Điện tử – Viễn thông   |   Lớp: 24DTV_DKD1', 11, 'bold', C.secFg, 'left');
+        'Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM   |   Khoa Điện tử - Viễn thông   |   Lớp: 24DTV_DKD1', 11, 'bold', C.secFg, 'left');
     [~, S] = mkLabel(S, t6HeroG, 'T6HeroMeta', 'T6HeroGrid', 3, 1, ...
         'Giảng viên hướng dẫn: Huỳnh Quốc Thịnh   ·   Hạn nộp: 26/12/2026   ·   GitHub: github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB', 10.5, 'normal', C.textMuted, 'left');
+    [~, S] = mkButton(S, t6HeroG, 'T6GithubBtn', 'T6HeroGrid', 2, 2, 'Mở kho GitHub', C.primary, C.white, 'bold', 'T6GithubPushed');
 
     % 3 Member Cards
     [t6MemG, S] = mkGrid(S, t6G, 'T6MembersGrid', 'T6Grid', {'1x'}, {'1x', '1x', '1x'}, [0 0 0 0], 0, 12, C.canvas);
@@ -369,13 +374,13 @@ function ui = app_ui_spec()
     S = appendCode(S, t6MemG, {'app.T6MembersGrid.Layout.Row = 2;', 'app.T6MembersGrid.Layout.Column = 1;'});
 
     S = mkMemberCard(S, t6MemG, 'T6Mem1', 'T6MembersGrid', 1, 1, ...
-        'HOÀNG KIM PHÁT TÀI', 'MSSV: 24207039  ·  Nhóm trưởng (34%)', 'GitHub: @hoangkimphattai (Owner)', ...
+        'HOÀNG KIM PHÁT TÀI', 'MSSV: 24207039  ·  Nhóm trưởng', 'GitHub: @hoangkimphattai (Owner)', ...
         'Kiến trúc tổng thể & hệ thống UI .mlapp, quản trị Git/GitHub, Tab 1 (Tìm nghiệm) & Tab 6, kiểm thử tích hợp & hoàn thiện báo cáo.', C, true);
     S = mkMemberCard(S, t6MemG, 'T6Mem2', 'T6MembersGrid', 1, 2, ...
-        'VÕ MINH HUY', 'MSSV: 24207017  ·  Thành viên (33%)', 'GitHub: @vominhhuy3406-del (Collaborator)', ...
+        'VÕ MINH HUY', 'MSSV: 24207017  ·  Thành viên', 'GitHub: @vominhhuy3406-del (Collaborator)', ...
         'Thuật toán, lưu đồ, bộ test case và nội dung báo cáo cho Tab 2 (Nội suy Newton/Lagrange) và Tab 3 (Hồi quy 5 mô hình).', C, false);
     S = mkMemberCard(S, t6MemG, 'T6Mem3', 'T6MembersGrid', 1, 3, ...
-        'LÊ TRUNG HƯNG', 'MSSV: 24207053  ·  Thành viên (33%)', 'GitHub: @lehung19 (Collaborator)', ...
+        'LÊ TRUNG HƯNG', 'MSSV: 24207053  ·  Thành viên', 'GitHub: @lehung19 (Collaborator)', ...
         'Thuật toán, lưu đồ, bộ test case và nội dung báo cáo cho Tab 4 (Đạo hàm số) và Tab 5 (Tích phân số), phân tích hạn chế & đề xuất.', C, false);
 
     % Feature & Architecture Summary Table
@@ -535,12 +540,16 @@ function [ef, S] = mkTextEdit(S, parent, name, parentName, row, col, val, fName,
     ef.Value = val;
     ef.FontName = fName;
     ef.FontSize = fSize;
+    ef.FontColor = [0.059 0.090 0.165];
+    ef.BackgroundColor = [1 1 1];
     ef.Layout.Row = row;
     ef.Layout.Column = col;
     lines = { ...
         sprintf('app.%s = uieditfield(app.%s, ''text'');', name, parentName), ...
         sprintf('app.%s.FontName = ''%s'';', name, fName), ...
         sprintf('app.%s.FontSize = %g;', name, fSize), ...
+        sprintf('app.%s.FontColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.BackgroundColor = [1 1 1];', name), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Value = ''%s'';', name, esc(val))};
@@ -553,6 +562,8 @@ function [ef, S] = mkNumEdit(S, parent, name, parentName, row, col, val, fmtStr)
     ef.ValueDisplayFormat = fmtStr;
     ef.FontName = 'Consolas';
     ef.FontSize = 11;
+    ef.FontColor = [0.059 0.090 0.165];
+    ef.BackgroundColor = [1 1 1];
     ef.Layout.Row = row;
     ef.Layout.Column = col;
     lines = { ...
@@ -560,18 +571,21 @@ function [ef, S] = mkNumEdit(S, parent, name, parentName, row, col, val, fmtStr)
         sprintf('app.%s.ValueDisplayFormat = ''%s'';', name, esc(fmtStr)), ...
         sprintf('app.%s.FontName = ''Consolas'';', name), ...
         sprintf('app.%s.FontSize = 11;', name), ...
+        sprintf('app.%s.FontColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.BackgroundColor = [1 1 1];', name), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Value = %.15g;', name, val)};
     S = reg(S, ef, name, lines);
 end
 
-function [ta, S] = mkTextArea(S, parent, name, parentName, row, col, valCell, isEditable, fName, fSize, bg)
+function [ta, S] = mkTextArea(S, parent, name, parentName, row, col, valCell, isEditable, fName, fSize, bg, cbName)
     ta = uitextarea(parent);
     ta.Value = valCell;
     ta.Editable = onOff(isEditable);
     ta.FontName = fName;
     ta.FontSize = fSize;
+    ta.FontColor = [0.059 0.090 0.165];
     ta.BackgroundColor = bg;
     ta.Layout.Row = row;
     ta.Layout.Column = col;
@@ -580,10 +594,15 @@ function [ta, S] = mkTextArea(S, parent, name, parentName, row, col, valCell, is
         sprintf('app.%s.Editable = ''%s'';', name, onOff(isEditable)), ...
         sprintf('app.%s.FontName = ''%s'';', name, fName), ...
         sprintf('app.%s.FontSize = %g;', name, fSize), ...
+        sprintf('app.%s.FontColor = [0.059 0.09 0.165];', name), ...
         sprintf('app.%s.BackgroundColor = %s;', name, fmtVec(bg)), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Value = %s;', name, fmtCell(valCell))};
+    if nargin >= 12 && ~isempty(cbName)
+        ta.ValueChangedFcn = cbName;
+        lines = [lines(1), {sprintf('app.%s.ValueChangedFcn = createCallbackFcn(app, @%s, true);', name, cbName)}, lines(2:end)];
+    end
     S = reg(S, ta, name, lines);
 end
 
@@ -593,6 +612,8 @@ function [dd, S] = mkDropDown(S, parent, name, parentName, row, col, items, val,
     dd.Value = val;
     dd.FontName = 'Segoe UI';
     dd.FontSize = 10.5;
+    dd.FontColor = [0.059 0.090 0.165];
+    dd.BackgroundColor = [1 1 1];
     dd.Layout.Row = row;
     dd.Layout.Column = col;
     lines = { ...
@@ -600,6 +621,8 @@ function [dd, S] = mkDropDown(S, parent, name, parentName, row, col, items, val,
         sprintf('app.%s.Items = %s;', name, fmtCell(items)), ...
         sprintf('app.%s.FontName = ''Segoe UI'';', name), ...
         sprintf('app.%s.FontSize = 10.5;', name), ...
+        sprintf('app.%s.FontColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.BackgroundColor = [1 1 1];', name), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Value = ''%s'';', name, esc(val))};
@@ -616,6 +639,7 @@ function [cb, S] = mkCheckBox(S, parent, name, parentName, row, col, txt, val, c
     cb.Value = val;
     cb.FontName = 'Segoe UI';
     cb.FontSize = 10;
+    cb.FontColor = [0.059 0.090 0.165];
     cb.Layout.Row = row;
     cb.Layout.Column = col;
     lines = { ...
@@ -623,6 +647,7 @@ function [cb, S] = mkCheckBox(S, parent, name, parentName, row, col, txt, val, c
         sprintf('app.%s.Text = ''%s'';', name, esc(txt)), ...
         sprintf('app.%s.FontName = ''Segoe UI'';', name), ...
         sprintf('app.%s.FontSize = 10;', name), ...
+        sprintf('app.%s.FontColor = [0.059 0.09 0.165];', name), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col)), ...
         sprintf('app.%s.Value = %s;', name, tfStr(val))};
@@ -660,12 +685,15 @@ end
 
 function [ax, S] = mkAxes(S, parent, name, parentName, row, col, titleStr, xLbl, yLbl)
     ax = uiaxes(parent);
-    title(ax, titleStr, 'FontName', 'Segoe UI', 'FontSize', 11.5, 'FontWeight', 'bold');
-    xlabel(ax, xLbl, 'FontName', 'Segoe UI', 'FontSize', 10.5);
-    ylabel(ax, yLbl, 'FontName', 'Segoe UI', 'FontSize', 10.5);
+    title(ax, titleStr, 'FontName', 'Segoe UI', 'FontSize', 11.5, 'FontWeight', 'bold', 'Color', [0.059 0.165 0.373]);
+    xlabel(ax, xLbl, 'FontName', 'Segoe UI', 'FontSize', 10.5, 'Color', [0.059 0.090 0.165]);
+    ylabel(ax, yLbl, 'FontName', 'Segoe UI', 'FontSize', 10.5, 'Color', [0.059 0.090 0.165]);
     ax.FontName = 'Segoe UI';
     ax.FontSize = 10;
     ax.Color = [1 1 1];
+    ax.XColor = [0.059 0.090 0.165];
+    ax.YColor = [0.059 0.090 0.165];
+    ax.GridColor = [0.580 0.639 0.722];
     ax.Box = 'on';
     ax.XGrid = 'on';
     ax.YGrid = 'on';
@@ -680,6 +708,9 @@ function [ax, S] = mkAxes(S, parent, name, parentName, row, col, titleStr, xLbl,
         sprintf('app.%s.FontName = ''Segoe UI'';', name), ...
         sprintf('app.%s.FontSize = 10;', name), ...
         sprintf('app.%s.Color = [1 1 1];', name), ...
+        sprintf('app.%s.XColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.YColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.GridColor = [0.58 0.639 0.722];', name), ...
         sprintf('app.%s.Box = ''on'';', name), ...
         sprintf('app.%s.XGrid = ''on'';', name), ...
         sprintf('app.%s.YGrid = ''on'';', name), ...
@@ -696,6 +727,8 @@ function [tbl, S] = mkTable(S, parent, name, parentName, row, col, colNames, col
     tbl.RowName = {};
     tbl.FontName = 'Segoe UI';
     tbl.FontSize = 10;
+    tbl.ForegroundColor = [0.059 0.090 0.165];
+    tbl.BackgroundColor = [1 1 1; 0.973 0.980 0.988];
     tbl.Layout.Row = row;
     tbl.Layout.Column = col;
     lines = { ...
@@ -705,6 +738,8 @@ function [tbl, S] = mkTable(S, parent, name, parentName, row, col, colNames, col
         sprintf('app.%s.RowName = {};', name), ...
         sprintf('app.%s.FontName = ''Segoe UI'';', name), ...
         sprintf('app.%s.FontSize = 10;', name), ...
+        sprintf('app.%s.ForegroundColor = [0.059 0.09 0.165];', name), ...
+        sprintf('app.%s.BackgroundColor = [1 1 1; 0.973 0.98 0.988];', name), ...
         sprintf('app.%s.Layout.Row = %s;', name, fmtIdx(row)), ...
         sprintf('app.%s.Layout.Column = %s;', name, fmtIdx(col))};
     S = reg(S, tbl, name, lines);

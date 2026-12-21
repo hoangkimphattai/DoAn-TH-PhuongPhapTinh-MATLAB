@@ -37,28 +37,7 @@ function build_mlapp()
     delete(ui.fig);
 
     fprintf('=== [3/4] Kiem dinh Design-Time bang MLAPPDeserializer ===\n');
-    validators = { ...
-        appdesigner.internal.serialization.validator.deserialization.MLAPPReleaseValidator(), ...
-        appdesigner.internal.serialization.validator.deserialization.MLAPPTypeValidator()};
-    deser = appdesigner.internal.serialization.MLAPPDeserializer(mlappPath, validators);
-    loaded = deser.getAppData();
-    nWarn = numel(deser.Warnings);
-    loadedComps = findall(loaded.components.UIFigure, '-property', 'DesignTimeProperties');
-    nCbs = numel(loaded.code.Callbacks);
-    nBound = 0;
-    for k = 1:nCbs
-        if isfield(loaded.code.Callbacks, 'ComponentData') && ~isempty(loaded.code.Callbacks(k).ComponentData)
-            nBound = nBound + 1;
-        else
-            fprintf('  [CANH BAO] Callback chua gan ComponentData: %s\n', loaded.code.Callbacks(k).Name);
-        end
-    end
-    delete(loaded.components.UIFigure);
-    fprintf('  Warnings: %d | Restored DTP comps: %d/%d | Bound callbacks: %d/%d\n', ...
-        nWarn, numel(loadedComps), size(ui.props, 1), nBound, nCbs);
-    assert(nWarn == 0, 'MLAPPDeserializer phat sinh %d canh bao!', nWarn);
-    assert(numel(loadedComps) == size(ui.props, 1), 'Thieu DesignTimeProperties khi deserialize!');
-    assert(nBound == nCbs, 'Co callback chua khoi phuc ComponentData (%d/%d)!', nBound, nCbs);
+    verifyDeserialization(mlappPath, size(ui.props, 1));
 
     fprintf('=== [4/4] Smoke test Runtime + Nhung anh xem truoc vao .mlapp ===\n');
     addpath(rootDir);
@@ -100,16 +79,42 @@ function build_mlapp()
 
     delete(app);
 
-    % Dong goi lai lan cuoi voi ScreenshotPath nhung trong .mlapp
+    % Dong goi lai lan cuoi voi ScreenshotPath nhung trong .mlapp va kiem dinh lai ban cuoi
     if isfile(thumbPath)
         ui2 = app_ui_spec();
         saveMlappFile(mlappPath, ui2.fig, matlabCodeText, logic, thumbPath);
         delete(ui2.fig);
         delete(thumbPath);
         fprintf('  Da nhung ScreenshotPath vao DoAnPPT.mlapp (%d bytes)\n', dir(mlappPath).bytes);
+        verifyDeserialization(mlappPath, size(ui.props, 1));
     end
 
     fprintf('=== BUILD_MLAPP HOAN TAT THANH CONG (100%% PASS) ===\n');
+end
+
+function verifyDeserialization(mlappPath, expectedCompCount)
+    validators = { ...
+        appdesigner.internal.serialization.validator.deserialization.MLAPPReleaseValidator(), ...
+        appdesigner.internal.serialization.validator.deserialization.MLAPPTypeValidator()};
+    deser = appdesigner.internal.serialization.MLAPPDeserializer(mlappPath, validators);
+    loaded = deser.getAppData();
+    nWarn = numel(deser.Warnings);
+    loadedComps = findall(loaded.components.UIFigure, '-property', 'DesignTimeProperties');
+    nCbs = numel(loaded.code.Callbacks);
+    nBound = 0;
+    for k = 1:nCbs
+        if isfield(loaded.code.Callbacks, 'ComponentData') && ~isempty(loaded.code.Callbacks(k).ComponentData)
+            nBound = nBound + 1;
+        else
+            fprintf('  [CANH BAO] Callback chua gan ComponentData: %s\n', loaded.code.Callbacks(k).Name);
+        end
+    end
+    delete(loaded.components.UIFigure);
+    fprintf('  Warnings: %d | Restored DTP comps: %d/%d | Bound callbacks: %d/%d\n', ...
+        nWarn, numel(loadedComps), expectedCompCount, nBound, nCbs);
+    assert(nWarn == 0, 'MLAPPDeserializer phat sinh %d canh bao!', nWarn);
+    assert(numel(loadedComps) == expectedCompCount, 'Thieu DesignTimeProperties khi deserialize!');
+    assert(nBound == nCbs, 'Co callback chua khoi phuc ComponentData (%d/%d)!', nBound, nCbs);
 end
 
 function saveMlappFile(mlappPath, fig, matlabCodeText, logic, screenshotPath)
@@ -128,7 +133,7 @@ function saveMlappFile(mlappPath, fig, matlabCodeText, logic, screenshotPath)
     meta = appdesigner.internal.model.MetadataModel();
     meta.Name = 'DoAnPPT';
     meta.Author = 'Hoang Kim Phat Tai (24207039), Vo Minh Huy (24207017), Le Trung Hung (24207053)';
-    meta.Version = '1.0';
+    meta.Version = '0.1.1';
     meta.Summary = 'Phuong phap tinh - Do an Thuc hanh Phuong phap tinh (HCMUS - Khoa DTVT)';
     meta.Description = 'Ung dung MATLAB App Designer 6 tab: Tim nghiem, Noi suy, Hoi quy, Dao ham, Tich phan va Gioi thieu nhom.';
     meta.MinimumSupportedMATLABRelease = 'R2020b';

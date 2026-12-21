@@ -37,6 +37,12 @@ function summary = run_all_tests()
         'Tab5 #23: Simpson 1/3 exact cubic + strict odd-N error',      @test_integ_simpson13
         'Tab5 #24: Simpson 3/8 exact cubic + strict non-mult3 error',  @test_integ_simpson38
         'Tab5 Bonus: Simpson mixed (1/3 + 3/8) exact cubic for odd N', @test_integ_simpson_mixed
+        'v0.1.1 Reg: Parser eq/fixedpoint, Unicode, VN aliases, safety', @test_v011_parser
+        'v0.1.1 Reg: Vector constants, formatPolynomial midpoint snap', @test_v011_vector_poly
+        'v0.1.1 Reg: Roots complex/maxIter/Illinois/linear Newton/lap', @test_v011_roots
+        'v0.1.1 Reg: Interp/Deriv large-scale shift & small-h grid',   @test_v011_interp_deriv
+        'v0.1.1 Reg: Centered OLS 1e9, MuE 2020+, safe domain, pole',  @test_v011_regression
+        'v0.1.1 Reg: Integral a>b sign flip, a==b, dup nodes, N cap',  @test_v011_integration
     };
 
     for k = 1:size(tests, 1)
@@ -64,9 +70,13 @@ function summary = run_all_tests()
 end
 
 function assertClose(actual, expected, tol, label)
-    if ~all(isfinite(actual(:))) || max(abs(actual(:) - expected(:))) > tol
+    if ~isequal(size(actual), size(expected))
+        error('AssertCloseFailed (%s): size mismatch [%s] vs [%s]', ...
+            label, num2str(size(actual)), num2str(size(expected)));
+    end
+    if ~isreal(actual) || ~all(isfinite(actual(:))) || max(abs(actual(:) - expected(:))) > tol
         error('AssertCloseFailed (%s): expected %.10g, got %.10g (diff=%.3e > tol=%.3e)', ...
-            label, expected(1), actual(1), max(abs(actual(:) - expected(:))), tol);
+            label, expected(1), real(actual(1)), max(abs(actual(:) - expected(:))), tol);
     end
 end
 
@@ -390,4 +400,165 @@ function test_integ_simpson_mixed()
     x5 = linspace(0, 2, 6); % N = 5
     [Ixy5, ~] = TichPhanSimpsonHonHop(x5, f(x5));
     assertClose(Ixy5, exact, 1e-12, 'Simpson mixed (x,y) N=5 exact cubic');
+end
+
+% ---------------- STAGE A (v0.1.1) REGRESSION TESTS ----------------
+
+function test_v011_parser()
+    % Equation 'x = cos(x)' in default expr mode becomes (x) - (cos(x))
+    fEq = parseFunctionInput('x = cos(x)');
+    assertClose(fEq(0), -1, 1e-12, 'expr mode equation x = cos(x) at 0');
+    assertClose(fEq(1), 1 - cos(1), 1e-12, 'expr mode equation x = cos(x) at 1');
+
+    % Fixed-point mode strips leading 'x =' or 'phi(x) ='
+    fPhi1 = parseFunctionInput('x = cos(x)', 'fixedpoint');
+    fPhi2 = parseFunctionInput('phi(x) = sin(x) + 0.25', 'fixedpoint');
+    assertClose(fPhi1(0), 1, 1e-12, 'fixedpoint mode strips x =');
+    assertClose(fPhi2(0), 0.25, 1e-12, 'fixedpoint mode strips phi(x) =');
+
+    % Unicode operators & Vietnamese aliases & cbrt & xe^x
+    fUni = parseFunctionInput('2x² − 3×x + tg(0) + cbrt(x) + xe^x');
+    assertClose(fUni(-8), 2*64 + 24 + 0 - 2 + (-8)*exp(-8), 1e-11, 'unicode + VN alias + cbrt + xe^x');
+    fArctg = parseFunctionInput('arctg(x) + cotg(pi/4) + 2e');
+    assertClose(fArctg(1), pi/4 + 1 + 2*exp(1), 1e-12, 'arctg + cotg + 2e');
+
+    % Strict whitelist blocks reflection / function handles
+    assertThrows(@() parseFunctionInput('arrayfun(@sin, x)'), 'PPT:UnsafeExpression', 'block arrayfun');
+    assertThrows(@() parseFunctionInput('str2func(''sin'')'), 'PPT:UnsafeExpression', 'block str2func');
+    assertThrows(@() parseFunctionInput('class(x)'), 'PPT:UnsafeExpression', 'block class');
+end
+
+function test_v011_vector_poly()
+    % Scalar constant expressions & colon ranges with pi
+    v = parseNumericVector('0, pi/2, pi, sqrt(4)', 'x');
+    assertClose(v, [0, pi/2, pi, 2], 1e-12, 'vector with constants');
+    vr = parseNumericVector('0:pi/2:pi', 'x');
+    assertClose(vr, [0, pi/2, pi], 1e-12, 'colon range with pi');
+    assertThrows(@() parseNumericVector('5:1:1', 'x'), 'PPT:InvalidVector', 'reversed colon range');
+
+    % formatPolynomial Inf/NaN guard & midpoint snap consistency
+    assertThrows(@() formatPolynomial([1 NaN 2]), 'PPT:InvalidPoly', 'NaN poly rejected');
+    assertThrows(@() formatPolynomial([Inf 1]), 'PPT:InvalidPoly', 'Inf poly rejected');
+
+    % LagrangePoly and NewtonPoly must produce identical formatted strings on Lab 5 sin(x)
+    xa = [0.1, 0.2, 0.3, 0.4];
+    ya = [0.09983, 0.19867, 0.29552, 0.38942];
+    [~, sL] = LagrangePoly(xa, ya);
+    [~, sN] = NewtonPoly(xa, ya);
+    assert(strcmp(sL, sN), sprintf('Poly string mismatch: [%s] vs [%s]', sL, sN));
+end
+
+function test_v011_roots()
+    % Complex output sqrt(x) on [-1, 1] must throw PPT:NonFiniteValue
+    assertThrows(@() chiadoi('sqrt(x)', -1, 1, 1e-4), 'PPT:NonFiniteValue', 'chiadoi complex sqrt');
+    assertThrows(@() daycung('sqrt(x)', -1, 1, 1e-4), 'PPT:NonFiniteValue', 'daycung complex sqrt');
+
+    % Exact endpoint root & truthful info.converged when maxIter hit
+    [rEnd, nEnd, ~, iEnd] = chiadoi('x - 1', 1, 3, 1e-6);
+    assertClose(rEnd, 1, 1e-14, 'chiadoi exact endpoint');
+    assert(nEnd == 0 && iEnd.converged, 'chiadoi endpoint converged');
+    [~, ~, ~, iUnc] = chiadoi('x - sin(x) - 0.25', -1, 2, 1e-12, 2);
+    assert(~iUnc.converged, 'chiadoi reports converged=false when maxIter reached');
+
+    % Day cung Illinois accelerates strongly convex x^10 - 1 vs standard false position
+    [rStd, nStd, hStd] = daycung('x^10 - 1', 0, 1.5, 1e-6, 500, 'standard');
+    [rIll, nIll, hIll] = daycung('x^10 - 1', 0, 1.5, 1e-6, 500, 'illinois');
+    assertClose(rIll, 1, 1e-5, 'daycung illinois root');
+    assert(nIll < nStd && nIll < 30, sprintf('illinois (%d) should beat standard (%d)', nIll, nStd));
+    assert(all(hStd(:, 1) > 0) && all(hIll(:, 1) > 0), 'no trailing zero row in daycung history');
+    assert(isfinite(rStd), 'standard daycung finite');
+
+    % Lap with fixedpoint equation 'x = sin(x) + 0.25' and auto-phi exposes phiFormula
+    [rLap1, ~, ~, iLap1] = lap('x - sin(x) - 0.25', 'x = sin(x) + 0.25', -1, 2, 5e-5);
+    [rLap2, ~, ~, iLap2] = lap('x - sin(x) - 0.25', '', -1, 2, 5e-5);
+    ref = fzero(@(x) x - sin(x) - 0.25, [0, 2]);
+    assertClose(rLap1, ref, 2e-4, 'lap fixedpoint x = ...');
+    assertClose(rLap2, ref, 5e-4, 'lap auto phi');
+    assert(isfield(iLap2, 'phiFormula') && ~isempty(iLap2.phiFormula), 'lap returns phiFormula');
+    assert(iLap1.converged && iLap2.converged, 'lap converged flags');
+
+    % Newton on linear function f(x) = 2x - 6 (f'' == 0) & pure numeric derivMode
+    [rLin, ~, ~, iLin] = tieptuyen('2*x - 6', 0, 5, 1e-10);
+    assertClose(rLin, 3, 1e-10, 'Newton linear function');
+    assert(iLin.converged && ~contains(iLin.derivMode, 'Symbolic'), 'Newton pure numeric');
+end
+
+function test_v011_interp_deriv()
+    % Large-scale years 2020:2025 shifted Lagrange derivative avoids Vandermonde ill-conditioning
+    xYr = 2020:2025;
+    yYr = 3*(xYr - 2020).^2 - 2*(xYr - 2020) + 5;
+    [dyYr, ~] = DaoHamNoiSuyLagrange(xYr, yYr, 2023.5);
+    assertClose(dyYr, 6*(2023.5 - 2020) - 2, 1e-8, 'shifted Lagrange deriv on 2020:2025');
+
+    % Small-h non-uniform grid MUST be rejected (not masked by max(1, h))
+    xSmall = [0, 1e-6, 3.5e-6, 6e-6];
+    ySmall = xSmall .^ 2;
+    assertThrows(@() DaoHamDuLieu(xSmall, ySmall, 1e-6, 'tien', 'Oh'), 'PPT:NonUniformGrid', 'small-h non-uniform deriv');
+
+    % DaoHamHamSo near domain boundary x0 = 0.05 for sqrt(x) (one-sided ref FD)
+    [dySqrt, iSqrt] = DaoHamHamSo('sqrt(x)', 0.05, 5e-4, 'trungtam', 'Oh2');
+    assertClose(dySqrt, 0.5 / sqrt(0.05), 1e-4, 'sqrt deriv near 0');
+    assertClose(iSqrt.exactDy, 0.5 / sqrt(0.05), 1e-6, 'sqrt exactDy pure numeric');
+    assert(~contains(iSqrt.exactSource, 'Symbolic'), 'DaoHamHamSo pure numeric');
+end
+
+function test_v011_regression()
+    % Centered OLS at x ~ 1e9 avoids catastrophic cancellation
+    xBig = 1e9 + [0, 1, 2, 3, 4];
+    yBig = 5 + 2.5 * (xBig - 1e9);
+    [a1, ~, r2, infoLin] = HoiQuyTuyenTinh(xBig, yBig);
+    assertClose(a1, 2.5, 1e-10, 'centered OLS slope at 1e9');
+    assertClose(r2, 1.0, 1e-10, 'centered OLS r2 at 1e9');
+    assertClose(infoLin.predictFcn(1e9 + 2.5), 5 + 2.5 * 2.5, 1e-10, 'centered OLS predict at 1e9');
+
+    % HoiQuyMuE on x = 2020:2025 avoids exp(lnA) underflow to 0 * Inf = NaN
+    xYr = 2020:2025;
+    yYr = 4.0 * exp(0.5 * (xYr - 2020));
+    [~, bExp, r2Exp, infoExp] = HoiQuyMuE(xYr, yYr);
+    assertClose(bExp, 0.5, 1e-10, 'MuE slope on 2020:2025');
+    assertClose(r2Exp, 1.0, 1e-10, 'MuE r2 on 2020:2025');
+    assertClose(infoExp.predictFcn(2022.5), 4.0 * exp(0.5 * 2.5), 1e-9, 'MuE overflow-safe predict');
+
+    % Power and Log predictFcn return NaN (not complex) at xq <= 0
+    [~, ~, ~, iPow] = HoiQuyHamMu([1 2 4], [2 8 32]);
+    [~, ~, ~, iLog] = HoiQuyLogarit([1 2 4], [1 2 3]);
+    assert(isnan(iPow.predictFcn(-2)) && isreal(iPow.predictFcn(-2)), 'Power xq<=0 NaN');
+    assert(isnan(iLog.predictFcn(0)) && isreal(iLog.predictFcn(0)), 'Log xq<=0 NaN');
+
+    % BaoHoa detects vertical asymptote pole inside data range
+    xP = [-2, -1, 1, 2];
+    yP = (4 .* xP) ./ (0.5 + xP); % pole at x = -0.5 inside [-2, 2]
+    [~, ~, ~, iBH] = HoiQuyBaoHoa(xP, yP);
+    assert(iBH.hasPoleInRange && ~isempty(iBH.warningMsg), 'BaoHoa flags pole in range');
+    assert(isnan(iBH.predictFcn(-0.5)), 'BaoHoa NaN at pole');
+
+    % SoSanhHoiQuy validates length mismatch upfront
+    assertThrows(@() SoSanhHoiQuy([1 2 3], [1 2]), 'PPT:LengthMismatch', 'SoSanhHoiQuy len mismatch');
+end
+
+function test_v011_integration()
+    f = @(t) 4*t.^3 - 2*t.^2 + 3*t + 1;
+    exact = 56 / 3;
+
+    % Reversed bounds a > b MUST flip sign (int_2^0 = -int_0^2) for ALL rules including mixed!
+    assertClose(TichPhanHinhThang(f, 2, 0, 20), -TichPhanHinhThang(f, 0, 2, 20), 1e-12, 'Trapezoid a>b sign');
+    assertClose(TichPhanSimpson13(f, 2, 0, 6), -exact, 1e-12, 'Simpson 1/3 a>b sign');
+    assertClose(TichPhanSimpson38(f, 2, 0, 6), -exact, 1e-12, 'Simpson 3/8 a>b sign');
+    assertClose(TichPhanSimpsonHonHop(f, 2, 0, 6), -exact, 1e-12, 'Simpson mixed even a>b sign');
+    assertClose(TichPhanSimpsonHonHop(f, 2, 0, 5), -exact, 1e-12, 'Simpson mixed odd N=5 a>b sign');
+    assertClose(TichPhanSimpsonHonHop(f, 2, 0, 7), -exact, 1e-12, 'Simpson mixed odd N=7 a>b sign');
+
+    % Equal bounds a == b returns 0 cleanly
+    assertClose(TichPhanHinhThang(f, 1, 1, 4), 0, 1e-15, 'Trap a==b');
+    assertClose(TichPhanSimpson13(f, 1, 1, 4), 0, 1e-15, 'S13 a==b');
+    assertClose(TichPhanSimpson38(f, 1, 1, 6), 0, 1e-15, 'S38 a==b');
+    assertClose(TichPhanSimpsonHonHop(f, 1, 1, 5), 0, 1e-15, 'Mixed a==b');
+
+    % Data-mode duplicate nodes & small-h non-uniform grid & N > 1e6 OOM cap
+    assertThrows(@() TichPhanSimpson13([0 0 1], [1 2 3]), 'PPT:DuplicateNodes', 'S13 dup nodes');
+    assertThrows(@() TichPhanSimpson38([0 0 1 2], [1 2 3 4]), 'PPT:DuplicateNodes', 'S38 dup nodes');
+    assertThrows(@() TichPhanSimpsonHonHop([0 0 1 2], [1 2 3 4]), 'PPT:DuplicateNodes', 'Mixed dup nodes');
+    assertThrows(@() TichPhanSimpson13([0 1e-6 3.5e-6], [1 2 3]), 'PPT:NonUniformGrid', 'S13 small-h non-uniform');
+    assertThrows(@() TichPhanHinhThang(f, 0, 1, 2e6), 'PPT:TooManyIntervals', 'Trap N>1e6 cap');
+    assertThrows(@() TichPhanSimpson13(f, 0, 1, 2e6), 'PPT:TooManyIntervals', 'S13 N>1e6 cap');
 end
