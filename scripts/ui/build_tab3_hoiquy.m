@@ -1,5 +1,5 @@
 function S = build_tab3_hoiquy(S, tg, C, K)
-% BUILD_TAB3_HOIQUY Dung giao dien Tab 3: Hoi quy thuc nghiem 6 mo hinh (v0.2.0).
+% BUILD_TAB3_HOIQUY Dung giao dien Tab 3: Hoi quy thuc nghiem 6 mo hinh.
 
     [tab3, S] = K.mkTab(S, tg, 'Tab3HoiQuy', 'TabGroup', '3. Hồi quy', C.canvas);
     [t3G, S]  = K.mkGrid(S, tab3, 'T3Grid', 'Tab3HoiQuy', {'1x'}, {365, '1x'}, [10 10 10 10], 10, 10, C.canvas);

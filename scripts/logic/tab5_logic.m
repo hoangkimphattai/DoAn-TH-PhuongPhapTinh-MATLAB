@@ -278,7 +278,7 @@ setNote(app, app.T5NoteLbl, 'Đã xóa kết quả Tab 5.', 'normal');
 if strcmp(app.T5ModeDD.Value, 'Hàm số f(x)')
     srcVal = char(app.T5FxEdit.Value);
 else
-    srcVal = ['x = ' joinText(app, app.T5XEdit.Value)];
+    srcVal = ['x = ' joinText(app, app.T5XEdit.Value) '; y = ' joinText(app, app.T5YEdit.Value)];
 end
 meta = struct( ...
     'title', 'Báo cáo kết quả - Tích phân số, Romberg & Gauss-Legendre', ...

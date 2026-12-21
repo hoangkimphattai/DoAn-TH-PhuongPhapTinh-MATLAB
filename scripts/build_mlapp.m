@@ -4,7 +4,7 @@ function build_mlapp()
 %   Kiem dinh 3 tang:
 %     1) MLAPPSerializer -> DoAnPPT.mlapp
 %     2) MLAPPDeserializer + MLAPPReleaseValidator + MLAPPTypeValidator (0 warnings, du DTP + ComponentData)
-%     3) Runtime khoi chay DoAnPPT() + smoke test 5 tab + nhung anh thu nho (ScreenshotPath)
+%     3) Runtime khoi chay DoAnPPT() + smoke test 7 tab tinh toan + nhung anh thu nho (ScreenshotPath)
 
     scriptDir = fileparts(mfilename('fullpath'));
     rootDir = fileparts(scriptDir);

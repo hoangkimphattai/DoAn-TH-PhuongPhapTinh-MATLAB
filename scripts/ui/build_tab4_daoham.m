@@ -1,5 +1,5 @@
 function S = build_tab4_daoham(S, tg, C, K)
-% BUILD_TAB4_DAOHAM Dung giao dien Tab 4: Dao ham so cap 1, cap 2 & Richardson (v0.2.0).
+% BUILD_TAB4_DAOHAM Dung giao dien Tab 4: Dao ham so cap 1, cap 2 & Richardson.
 
     [tab4, S] = K.mkTab(S, tg, 'Tab4DaoHam', 'TabGroup', '4. Đạo hàm', C.canvas);
     [t4G, S]  = K.mkGrid(S, tab4, 'T4Grid', 'Tab4DaoHam', {'1x'}, {365, '1x'}, [10 10 10 10], 10, 10, C.canvas);

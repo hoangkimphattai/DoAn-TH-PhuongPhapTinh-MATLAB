@@ -1,5 +1,5 @@
 function S = build_tab1_nghiem(S, tg, C, K)
-% BUILD_TAB1_NGHIEM Dung giao dien Tab 1: Tim nghiem phuong trinh f(x) = 0 (v0.2.0).
+% BUILD_TAB1_NGHIEM Dung giao dien Tab 1: Tim nghiem phuong trinh f(x) = 0.
 
     [tab1, S] = K.mkTab(S, tg, 'Tab1Nghiem', 'TabGroup', '1. Tìm nghiệm', C.canvas);
     [t1G, S]  = K.mkGrid(S, tab1, 'T1Grid', 'Tab1Nghiem', {'1x'}, {365, '1x'}, [10 10 10 10], 10, 10, C.canvas);

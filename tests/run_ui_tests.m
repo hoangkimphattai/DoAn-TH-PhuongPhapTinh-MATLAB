@@ -1,5 +1,5 @@
 function results = run_ui_tests()
-% RUN_UI_TESTS Bo kiem thu giao dien tu dong cho DoAnPPT.mlapp (v0.2.0).
+% RUN_UI_TESTS Bo kiem thu giao dien tu dong cho DoAnPPT.mlapp.
 %   Chay toan bo tuong tac UI, phim tat Ctrl+Enter, preset, chong bay khoa,
 %   thuat toan moi, xuat PNG/CSV va kiem tra ve sinh tieu de bang / Tab 6.
 

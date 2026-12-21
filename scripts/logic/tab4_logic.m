@@ -423,7 +423,7 @@ setNote(app, app.T4NoteLbl, 'Đã xóa kết quả Tab 4.', 'normal');
 if strcmp(app.T4ModeDD.Value, 'Hàm số f(x)')
     srcVal = char(app.T4FxEdit.Value);
 else
-    srcVal = ['x = ' joinText(app, app.T4XEdit.Value)];
+    srcVal = ['x = ' joinText(app, app.T4XEdit.Value) '; y = ' joinText(app, app.T4YEdit.Value)];
 end
 meta = struct( ...
     'title', 'Báo cáo kết quả - Đạo hàm số cấp 1, cấp 2 & Richardson', ...

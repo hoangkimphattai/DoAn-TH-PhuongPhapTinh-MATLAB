@@ -1,5 +1,5 @@
 function S = build_tab2_noisuy(S, tg, C, K)
-% BUILD_TAB2_NOISUY Dung giao dien Tab 2: Noi suy Newton, Lagrange & Spline bac 3 (v0.2.0).
+% BUILD_TAB2_NOISUY Dung giao dien Tab 2: Noi suy Newton, Lagrange & Spline bac 3.
 
     [tab2, S] = K.mkTab(S, tg, 'Tab2NoiSuy', 'TabGroup', '2. Nội suy', C.canvas);
     [t2G, S]  = K.mkGrid(S, tab2, 'T2Grid', 'Tab2NoiSuy', {'1x'}, {365, '1x'}, [10 10 10 10], 10, 10, C.canvas);

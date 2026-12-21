@@ -2895,7 +2895,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             if strcmp(app.T4ModeDD.Value, 'Hàm số f(x)')
                 srcVal = char(app.T4FxEdit.Value);
             else
-                srcVal = ['x = ' joinText(app, app.T4XEdit.Value)];
+                srcVal = ['x = ' joinText(app, app.T4XEdit.Value) '; y = ' joinText(app, app.T4YEdit.Value)];
             end
             meta = struct( ...
                 'title', 'Báo cáo kết quả - Đạo hàm số cấp 1, cấp 2 & Richardson', ...
@@ -3225,7 +3225,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             if strcmp(app.T5ModeDD.Value, 'Hàm số f(x)')
                 srcVal = char(app.T5FxEdit.Value);
             else
-                srcVal = ['x = ' joinText(app, app.T5XEdit.Value)];
+                srcVal = ['x = ' joinText(app, app.T5XEdit.Value) '; y = ' joinText(app, app.T5YEdit.Value)];
             end
             meta = struct( ...
                 'title', 'Báo cáo kết quả - Tích phân số, Romberg & Gauss-Legendre', ...
@@ -7472,7 +7472,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             app.T6Mem1Duty.Layout.Row = 4;
             app.T6Mem1Duty.Layout.Column = 1;
             app.T6Mem1Duty.Tag = 'role:textMuted';
-            app.T6Mem1Duty.Text = 'Kiến trúc mô-đun & giao diện .mlapp 8 tab, quản trị Git/GitHub, Tab 1 (Tìm nghiệm), Tab 6, Tab 7 (Hệ PTTT), Tab 8 (ODE), xuất HTML và kiểm thử tích hợp.';
+            app.T6Mem1Duty.Text = 'Kiến trúc mô-đun & giao diện .mlapp 8 tab, quản trị Git/GitHub, Tab 1 (Tìm nghiệm), Tab 6, Tab 7 (Hệ PTTT), chế độ Sáng/Tối, xuất HTML và kiểm thử tích hợp.';
 
             % Create T6Mem2Panel
             app.T6Mem2Panel = uipanel(app.T6MembersGrid);
@@ -7614,7 +7614,7 @@ classdef DoAnPPT < matlab.apps.AppBase
             app.T6Mem3Duty.Layout.Row = 4;
             app.T6Mem3Duty.Layout.Column = 1;
             app.T6Mem3Duty.Tag = 'role:textMuted';
-            app.T6Mem3Duty.Text = 'Thuật toán, lưu đồ, kiểm thử và báo cáo cho Tab 4 (Đạo hàm cấp 1, cấp 2, Richardson) và Tab 5 (Tích phân, Romberg, Gauss-Legendre).';
+            app.T6Mem3Duty.Text = 'Thuật toán, lưu đồ, kiểm thử và báo cáo cho Tab 4 (Đạo hàm cấp 1-2, Richardson), Tab 5 (Tích phân, Romberg, Gauss) và Tab 8 (Vi phân ODE).';
 
             % Create T6SummaryPanel
             app.T6SummaryPanel = uipanel(app.T6Grid);

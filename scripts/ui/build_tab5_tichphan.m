@@ -1,5 +1,5 @@
 function S = build_tab5_tichphan(S, tg, C, K)
-% BUILD_TAB5_TICHPHAN Dung giao dien Tab 5: Tich phan so, Romberg & Gauss-Legendre (v0.2.0).
+% BUILD_TAB5_TICHPHAN Dung giao dien Tab 5: Tich phan so, Romberg & Gauss-Legendre.
 
     [tab5, S] = K.mkTab(S, tg, 'Tab5TichPhan', 'TabGroup', '5. Tích phân', C.canvas);
     [t5G, S]  = K.mkGrid(S, tab5, 'T5Grid', 'Tab5TichPhan', {'1x'}, {365, '1x'}, [10 10 10 10], 10, 10, C.canvas);
