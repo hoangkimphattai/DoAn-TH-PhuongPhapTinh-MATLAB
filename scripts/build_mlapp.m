@@ -1,6 +1,6 @@
 function build_mlapp()
 % BUILD_MLAPP Sinh tu dong DoAnPPT.mlapp (chuan App Designer R2020b-R2026b) va DoAnPPT_Source.m
-%   Tu mot nguon duy nhat: scripts/app_ui_spec.m + scripts/app_logic_template.m
+%   Tu mot nguon duy nhat: scripts/ui/ + scripts/logic/ (qua app_ui_spec.m)
 %   Kiem dinh 3 tang:
 %     1) MLAPPSerializer -> DoAnPPT.mlapp
 %     2) MLAPPDeserializer + MLAPPReleaseValidator + MLAPPTypeValidator (0 warnings, du DTP + ComponentData)
@@ -13,11 +13,11 @@ function build_mlapp()
 
     mlappPath  = fullfile(rootDir, 'DoAnPPT.mlapp');
     sourcePath = fullfile(rootDir, 'DoAnPPT_Source.m');
-    tplPath    = fullfile(scriptDir, 'app_logic_template.m');
+    logicDir   = fullfile(scriptDir, 'logic');
 
-    fprintf('=== [1/4] Xay dung mo hinh UI & Doc logic template ===\n');
+    fprintf('=== [1/4] Xay dung mo hinh UI & Doc cac mo-dun logic ===\n');
     ui = app_ui_spec();
-    logic = parseLogicTemplate(tplPath);
+    logic = parseLogicDir(logicDir);
 
     fprintf('  Tong so component co DesignTimeProperties: %d\n', size(ui.props, 1));
     fprintf('  Tong so callbacks: %d\n', numel(logic.callbacks));
@@ -143,47 +143,80 @@ function saveMlappFile(mlappPath, fig, matlabCodeText, logic, screenshotPath)
     fprintf('  MLAPPSerializer.save OK (hash=%s, bytes=%d)\n', fileHash, dir(mlappPath).bytes);
 end
 
-function logic = parseLogicTemplate(tplPath)
-    raw = fileread(tplPath);
-    raw = strrep(raw, sprintf('\r\n'), newline);
-    lines = split(string(raw), newline);
-    lines = cellstr(lines);
+function logic = parseLogicDir(logicDir)
+    logicFiles = { ...
+        'common_logic.m', ...
+        'tab1_logic.m', ...
+        'tab2_logic.m', ...
+        'tab3_logic.m', ...
+        'tab4_logic.m', ...
+        'tab5_logic.m', ...
+        'tab6_logic.m'};
 
-    mode = '';
-    cbName = '';
     startupCode = {};
     editableLines = {};
     callbacks = struct('Name', {}, 'Code', {});
-    curBuf = {};
 
-    for k = 1:numel(lines)
-        ln = lines{k};
-        tr = strtrim(ln);
-        if strcmp(tr, '%#STARTUP_START')
-            mode = 'startup'; curBuf = {}; continue;
-        elseif strcmp(tr, '%#STARTUP_END')
-            startupCode = trimBlankEdges(curBuf); mode = ''; continue;
-        elseif strcmp(tr, '%#EDITABLE_START')
-            mode = 'editable'; curBuf = {}; continue;
-        elseif strcmp(tr, '%#EDITABLE_END')
-            editableLines = trimBlankEdges(curBuf); mode = ''; continue;
-        elseif startsWith(tr, '%#CALLBACK:')
-            if strcmp(mode, 'callback') && ~isempty(cbName)
-                callbacks(end+1) = struct('Name', cbName, 'Code', {trimBlankEdges(curBuf)}); %#ok<AGROW>
+    for f = 1:numel(logicFiles)
+        fPath = fullfile(logicDir, logicFiles{f});
+        assert(isfile(fPath), 'Thieu tep logic mo-dun: %s', fPath);
+        raw = fileread(fPath);
+        raw = strrep(raw, sprintf('\r\n'), newline);
+        lines = cellstr(split(string(raw), newline));
+
+        mode = '';
+        cbName = '';
+        curBuf = {};
+
+        for k = 1:numel(lines)
+            ln = lines{k};
+            tr = strtrim(ln);
+            if strcmp(tr, '%#STARTUP_START')
+                mode = 'startup'; curBuf = {}; continue;
+            elseif strcmp(tr, '%#STARTUP_END')
+                part = trimBlankEdges(curBuf);
+                if isempty(startupCode)
+                    startupCode = part;
+                elseif ~isempty(part)
+                    startupCode = [startupCode; {''}; part]; %#ok<AGROW>
+                end
+                mode = ''; curBuf = {}; continue;
+            elseif strcmp(tr, '%#EDITABLE_START')
+                mode = 'editable'; curBuf = {}; continue;
+            elseif strcmp(tr, '%#EDITABLE_END')
+                part = trimBlankEdges(curBuf);
+                if isempty(editableLines)
+                    editableLines = part;
+                elseif ~isempty(part)
+                    editableLines = [editableLines; {''}; part]; %#ok<AGROW>
+                end
+                mode = ''; curBuf = {}; continue;
+            elseif startsWith(tr, '%#CALLBACK:')
+                if strcmp(mode, 'callback') && ~isempty(cbName)
+                    assert(~any(strcmp({callbacks.Name}, cbName)), 'Trung ten callback: %s', cbName);
+                    callbacks(end+1) = struct('Name', cbName, 'Code', {trimBlankEdges(curBuf)}); %#ok<AGROW>
+                end
+                mode = 'callback';
+                cbName = strtrim(extractAfter(tr, '%#CALLBACK:'));
+                curBuf = {};
+                continue;
+            elseif strcmp(tr, '%#END')
+                if strcmp(mode, 'callback') && ~isempty(cbName)
+                    assert(~any(strcmp({callbacks.Name}, cbName)), 'Trung ten callback: %s', cbName);
+                    callbacks(end+1) = struct('Name', cbName, 'Code', {trimBlankEdges(curBuf)}); %#ok<AGROW>
+                end
+                mode = ''; cbName = ''; curBuf = {};
+                break;
             end
-            mode = 'callback';
-            cbName = strtrim(extractAfter(tr, '%#CALLBACK:'));
-            curBuf = {};
-            continue;
-        elseif strcmp(tr, '%#END')
-            if strcmp(mode, 'callback') && ~isempty(cbName)
-                callbacks(end+1) = struct('Name', cbName, 'Code', {trimBlankEdges(curBuf)}); %#ok<AGROW>
+
+            if ~isempty(mode)
+                curBuf{end+1, 1} = ln; %#ok<AGROW>
             end
-            break;
         end
 
-        if ~isempty(mode)
-            curBuf{end+1, 1} = ln; %#ok<AGROW>
+        if strcmp(mode, 'callback') && ~isempty(cbName)
+            assert(~any(strcmp({callbacks.Name}, cbName)), 'Trung ten callback: %s', cbName);
+            callbacks(end+1) = struct('Name', cbName, 'Code', {trimBlankEdges(curBuf)}); %#ok<AGROW>
         end
     end
 

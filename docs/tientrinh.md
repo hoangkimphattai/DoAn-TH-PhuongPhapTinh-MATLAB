@@ -32,7 +32,7 @@ Toàn bộ thuật toán được tách khỏi giao diện và cài đặt thu�
 
 ### 2. Giao diện App Designer `DoAnPPT.mlapp` và kiểm thử
 
-Giao diện và hàm xử lý sự kiện nằm trong `scripts/app_ui_spec.m` và `scripts/app_logic_template.m`, được đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
+Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc mô-đun trong `scripts/ui/` (`ui_palette.m`, `ui_kit.m` và 6 tệp dựng tab) cùng `scripts/logic/` (`common_logic.m` và 6 tệp callback theo tab), điều phối qua `scripts/app_ui_spec.m` và đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
 
 - Ứng dụng gồm 6 tab (5 tab giải toán và 1 tab giới thiệu nhóm) với 241 thành phần có đủ `DesignTimeProperties` và 27 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
 - Khóa giao diện nền sáng trên MATLAB R2025a+, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng để tránh ngắt dòng ngoài ý muốn, bổ sung vẽ đồ thị chống tiệm cận và nút mở nhanh kho GitHub ở Tab 6.
@@ -50,6 +50,7 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Kiến trúc mô-đun (`scripts/`) | Tách `scripts/app_ui_spec.m` và `scripts/app_logic_template.m` sang `scripts/ui/` (8 tệp) và `scripts/logic/` (7 tệp) giữ nguyên toàn bộ hành vi (`241/241` thành phần, `27/27` callback, 0 cảnh báo, `DoAnPPT_Source.m` trùng khớp từng dòng, 28/28 bài kiểm thử đạt). |
 | 21/12/2026 | Lõi thuật toán, UI, kiểm thử (`v0.1.1`) | Sửa toàn bộ lỗi biên trên 27 hàm (đảo cận Simpson hỗn hợp, tràn số hồi quy mũ, tâm hóa OLS, tịnh tiến Lagrange, bộ phân tích cú pháp hỗ trợ `=` và Unicode); khóa nền sáng R2025a+, sửa tiêu đề bảng, gỡ kẹt Tab 4 Lagrange, thêm nút GitHub ở Tab 6, nâng kiểm thử lên 28/28 và gắn tag `v0.1.1`. |
 | 20/12/2026 | Tài liệu (`README.md`) | Đồng bộ các commit của hai cộng tác viên trên `main` và khôi phục hai dòng bị sửa nhầm trong `README.md` về đúng nội dung bản `e1e0eea`. |
 | 15/12/2026 | Tài liệu (`docs/`, `README.md`) | Chuyển sang nhật ký tiến trình `docs/tientrinh.md` để theo dõi lộ trình đồ án; cập nhật liên kết và cây thư mục trong `README.md`. |
@@ -59,7 +60,6 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 ## Việc cần làm tiếp trước hạn nộp (`26/12/2026`)
 
-1. Tách `scripts/app_ui_spec.m` và `scripts/app_logic_template.m` sang kiến trúc mô-đun (`scripts/ui/`, `scripts/logic/`) giữ nguyên hành vi để dễ mở rộng.
-2. Triển khai bản `v0.2.0`: bổ sung 9 thuật toán mới (Cát tuyến, Spline bậc 3, hồi quy đa thức, ngoại suy Richardson, đạo hàm cấp 2, Romberg, Gauss-Legendre, nhập CSV/Excel, xuất bảng CSV), thêm bộ ví dụ mẫu nhanh, xuất ảnh PNG 300 DPI, phím tắt `Ctrl+Enter`, bộ kiểm thử UI tự động và chụp lại toàn bộ ảnh giao diện.
-3. Triển khai bản `v0.3.0`: bổ sung Tab 7 (hệ phương trình tuyến tính $Ax = b$) và Tab 8 (phương trình vi phân thường Cauchy ODE) theo giáo trình môn học.
-4. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
+1. Triển khai bản `v0.2.0`: bổ sung 9 thuật toán mới (Cát tuyến, Spline bậc 3, hồi quy đa thức, ngoại suy Richardson, đạo hàm cấp 2, Romberg, Gauss-Legendre, nhập CSV/Excel, xuất bảng CSV), thêm bộ ví dụ mẫu nhanh, xuất ảnh PNG 300 DPI, phím tắt `Ctrl+Enter`, bộ kiểm thử UI tự động và chụp lại toàn bộ ảnh giao diện.
+2. Triển khai bản `v0.3.0`: bổ sung Tab 7 (hệ phương trình tuyến tính $Ax = b$) và Tab 8 (phương trình vi phân thường Cauchy ODE) theo giáo trình môn học.
+3. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
