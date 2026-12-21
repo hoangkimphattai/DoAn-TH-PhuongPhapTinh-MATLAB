@@ -57,11 +57,19 @@ function results = capture_report_figures()
     results.tc04_daycung = snap(app, figDir, 'ui_tab1_tc04_daycung.png', ...
         struct('root', app.T1KpiRootVal.Text, 'iter', app.T1KpiIterVal.Text, 'err', app.T1KpiErrVal.Text, 'note', app.T1NoteLbl.Text));
 
-    % Bonus Tab 1: So sanh 4 phuong phap
+    % Bonus Tab 1: So sanh 6 phuong phap (do thi f(x) + do thi hoi tu log10|e_k|)
     app.T1AutoPhiCB.Value = true;
+    app.T1PlotModeDD.Value = 'Đồ thị f(x)';
     app.T1CompareBtn.ButtonPushedFcn(app.T1CompareBtn, []);
     results.tab1_compare4 = snap(app, figDir, 'ui_tab1_bonus_compare4.png', ...
         struct('table', {app.T1Table.Data}, 'note', app.T1NoteLbl.Text));
+
+    app.T1PlotModeDD.Value = 'Hội tụ log10|e_k|';
+    app.T1PlotModeDD.ValueChangedFcn(app.T1PlotModeDD, []);
+    results.tab1_v020_convergence = snap(app, figDir, 'ui_tab1_v020_convergence.png', ...
+        struct('plotMode', app.T1PlotModeDD.Value, 'table', {app.T1Table.Data}, 'note', app.T1NoteLbl.Text));
+    app.T1PlotModeDD.Value = 'Đồ thị f(x)';
+    app.T1PlotModeDD.ValueChangedFcn(app.T1PlotModeDD, []);
 
     % -------------------- TAB 2: NOI SUY (#11-#14 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab2NoiSuy;
@@ -82,9 +90,15 @@ function results = capture_report_figures()
     results.tc06_newton = snap(app, figDir, 'ui_tab2_tc06_newton.png', ...
         struct('val', app.T2KpiValVal.Text, 'deg', app.T2KpiDegVal.Text, 'diff', app.T2KpiDiffVal.Text, 'poly', strjoin(app.T2PolyArea.Value, ' | ')));
 
-    % Bonus Tab 2: So sanh Newton vs Lagrange
+    % Bonus Tab 2: So sanh Newton vs Lagrange vs Spline bac 3 (4 moc + Runge 11 moc)
     app.T2CompareBtn.ButtonPushedFcn(app.T2CompareBtn, []);
     results.tab2_compare = snap(app, figDir, 'ui_tab2_bonus_compare.png', ...
+        struct('table', {app.T2Table.Data}, 'note', app.T2NoteLbl.Text));
+
+    app.T2PresetDD.Value = 'Hiện tượng Runge: 1/(1+25x^2) (11 mốc)';
+    app.T2PresetDD.ValueChangedFcn(app.T2PresetDD, []);
+    app.T2CompareBtn.ButtonPushedFcn(app.T2CompareBtn, []);
+    results.tab2_v020_runge_spline = snap(app, figDir, 'ui_tab2_v020_runge_spline.png', ...
         struct('table', {app.T2Table.Data}, 'note', app.T2NoteLbl.Text));
 
     % -------------------- TAB 3: HOI QUY (#15-#17 + Bonus) --------------------
@@ -118,13 +132,20 @@ function results = capture_report_figures()
     results.tc09_mue = snap(app, figDir, 'ui_tab3_tc09_mue.png', ...
         struct('pred', app.T3KpiPredVal.Text, 'r2', app.T3KpiR2Val.Text, 'rmse', app.T3KpiRmseVal.Text, 'eq', strjoin(app.T3EqArea.Value, ' | ')));
 
-    % Bonus Tab 3: So sanh & xep hang 5 mo hinh tren Lab6 Bai 2
+    % Bonus Tab 3: So sanh & xep hang 6 mo hinh tren Lab6 Bai 2 + Chuoi nam 2020-2025 QR
     app.T3XEdit.Value = {'2.5, 3.5, 5, 6, 7.5, 10, 12.5, 15, 17.5, 20'};
     app.T3YEdit.Value = {'13, 11, 8.5, 8.2, 7, 6.2, 5.2, 4.8, 4.6, 4.3'};
     app.T3XqEdit.Value = 9;
+    app.T3DegEdit.Value = 2;
     app.T3CompareBtn.ButtonPushedFcn(app.T3CompareBtn, []);
     results.tab3_compare5 = snap(app, figDir, 'ui_tab3_bonus_compare5.png', ...
         struct('table', {app.T3Table.Data}, 'note', app.T3NoteLbl.Text));
+
+    app.T3PresetDD.Value = 'Chuỗi năm 2020-2025 (đa thức QR)';
+    app.T3PresetDD.ValueChangedFcn(app.T3PresetDD, []);
+    app.T3CompareBtn.ButtonPushedFcn(app.T3CompareBtn, []);
+    results.tab3_v020_poly_qr2020 = snap(app, figDir, 'ui_tab3_v020_poly_qr2020.png', ...
+        struct('table', {app.T3Table.Data}, 'pred', app.T3KpiPredVal.Text, 'r2', app.T3KpiR2Val.Text, 'note', app.T3NoteLbl.Text));
 
     % -------------------- TAB 4: DAO HAM (#18-#20 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab4DaoHam;
@@ -160,7 +181,7 @@ function results = capture_report_figures()
     results.tc12_daoham_data = snap(app, figDir, 'ui_tab4_tc12_daoham_data.png', ...
         struct('dy', app.T4KpiDyVal.Text, 'hLocked', app.T4HEdit.Value, 'hEnable', app.T4HEdit.Enable, 'note', app.T4NoteLbl.Text));
 
-    % Bonus Tab 4: Dao ham noi suy Lagrange tren luoi khong deu
+    % Bonus Tab 4: Dao ham noi suy Lagrange + Richardson So sanh + Dao ham cap 2 parabol
     app.T4XEdit.Value = {'0, 0.3, 1.1, 2.5'};
     app.T4YEdit.Value = {'-1, 0.401, 6.073, 45.875'};
     app.T4X0Edit.Value = 0.85;
@@ -169,6 +190,18 @@ function results = capture_report_figures()
     app.T4CalcBtn.ButtonPushedFcn(app.T4CalcBtn, []);
     results.tab4_bonus_lagrange = snap(app, figDir, 'ui_tab4_bonus_lagrange.png', ...
         struct('dy', app.T4KpiDyVal.Text, 'formula', strjoin(app.T4FormulaArea.Value, ' | ')));
+
+    app.T4PresetDD.Value = 'Ngoại suy Richardson: sin(x)*e^(0.3x)';
+    app.T4PresetDD.ValueChangedFcn(app.T4PresetDD, []);
+    app.T4CompareBtn.ButtonPushedFcn(app.T4CompareBtn, []);
+    results.tab4_v020_richardson_cmp = snap(app, figDir, 'ui_tab4_v020_richardson_cmp.png', ...
+        struct('dy', app.T4KpiDyVal.Text, 'exact', app.T4KpiExactVal.Text, 'table', {app.T4Table.Data}, 'note', app.T4NoteLbl.Text));
+
+    app.T4PresetDD.Value = 'Đạo hàm cấp 2: x^4 - 2x^2 tại x₀ = 1';
+    app.T4PresetDD.ValueChangedFcn(app.T4PresetDD, []);
+    app.T4CalcBtn.ButtonPushedFcn(app.T4CalcBtn, []);
+    results.tab4_v020_cap2_parabol = snap(app, figDir, 'ui_tab4_v020_cap2_parabol.png', ...
+        struct('dy', app.T4KpiDyVal.Text, 'exact', app.T4KpiExactVal.Text, 'err', app.T4KpiErrVal.Text, 'note', app.T4NoteLbl.Text));
 
     % -------------------- TAB 5: TICH PHAN (#21-#24 + Bonus) --------------------
     app.TabGroup.SelectedTab = app.Tab5TichPhan;
@@ -196,17 +229,19 @@ function results = capture_report_figures()
 
     % TC15 (#23): Simpson 1/3 (N = 12)
     app.T5MethodDD.Value = 'Simpson 1/3';
+    app.T5MethodDD.ValueChangedFcn(app.T5MethodDD, []);
     app.T5CalcBtn.ButtonPushedFcn(app.T5CalcBtn, []);
     results.tc15_simpson13 = snap(app, figDir, 'ui_tab5_tc15_simpson13.png', ...
         struct('I', app.T5KpiValVal.Text, 'exact', app.T5KpiExactVal.Text, 'err', app.T5KpiErrVal.Text));
 
     % TC16 (#24): Simpson 3/8 (N = 12)
     app.T5MethodDD.Value = 'Simpson 3/8';
+    app.T5MethodDD.ValueChangedFcn(app.T5MethodDD, []);
     app.T5CalcBtn.ButtonPushedFcn(app.T5CalcBtn, []);
     results.tc16_simpson38 = snap(app, figDir, 'ui_tab5_tc16_simpson38.png', ...
         struct('I', app.T5KpiValVal.Text, 'exact', app.T5KpiExactVal.Text, 'err', app.T5KpiErrVal.Text));
 
-    % Bonus Tab 5: So sanh 4 PP (N = 12) + Simpson hon hop (N = 7 le)
+    % Bonus Tab 5: So sanh 6 PP (N = 12) + Simpson hon hop (N = 7 le) + Gauss-Legendre bac 9
     app.T5CompareBtn.ButtonPushedFcn(app.T5CompareBtn, []);
     results.tab5_compare12 = snap(app, figDir, 'ui_tab5_bonus_compare12.png', ...
         struct('table', {app.T5Table.Data}, 'note', app.T5NoteLbl.Text));
@@ -214,8 +249,15 @@ function results = capture_report_figures()
     app.T5FxEdit.Value = '4*x^3 - 2*x^2 + 3*x + 1';
     app.T5AEdit.Value = 0; app.T5BEdit.Value = 2; app.T5NEdit.Value = 7;
     app.T5MethodDD.Value = 'Simpson hỗn hợp (1/3 + 3/8)';
+    app.T5MethodDD.ValueChangedFcn(app.T5MethodDD, []);
     app.T5CompareBtn.ButtonPushedFcn(app.T5CompareBtn, []);
     results.tab5_bonus_mixed7 = snap(app, figDir, 'ui_tab5_bonus_mixed7.png', ...
+        struct('I', app.T5KpiValVal.Text, 'exact', app.T5KpiExactVal.Text, 'err', app.T5KpiErrVal.Text, 'table', {app.T5Table.Data}));
+
+    app.T5PresetDD.Value = 'Đa thức bậc 9 (Gauss-Legendre 5 điểm)';
+    app.T5PresetDD.ValueChangedFcn(app.T5PresetDD, []);
+    app.T5CompareBtn.ButtonPushedFcn(app.T5CompareBtn, []);
+    results.tab5_v020_romberg_gauss = snap(app, figDir, 'ui_tab5_v020_romberg_gauss.png', ...
         struct('I', app.T5KpiValVal.Text, 'exact', app.T5KpiExactVal.Text, 'err', app.T5KpiErrVal.Text, 'table', {app.T5Table.Data}));
 
     % -------------------- TAB 6: GIOI THIEU NHOM (#25) --------------------
@@ -239,9 +281,36 @@ end
 
 function rec = snap(app, figDir, fileName, rec)
     drawnow;
-    pause(0.15);
+    pause(0.20);
     outPath = fullfile(figDir, fileName);
-    exportapp(app.UIFigure, outPath);
+    tmpPath = [tempname, '.png'];
+    lastErr = [];
+    ok = false;
+    for attempt = 1:3
+        try
+            if isfile(tmpPath)
+                delete(tmpPath);
+            end
+            exportapp(app.UIFigure, tmpPath);
+            if isfile(tmpPath)
+                copyfile(tmpPath, outPath, 'f');
+                delete(tmpPath);
+                ok = true;
+                break;
+            end
+        catch ME
+            lastErr = ME;
+            drawnow;
+            pause(0.60);
+        end
+    end
+    if ~ok
+        if ~isempty(lastErr)
+            rethrow(lastErr);
+        else
+            error('PPT:ExportAppFailed', 'Khong the xuat anh %s.', fileName);
+        end
+    end
     info = dir(outPath);
     rec.file = fileName;
     rec.bytes = info.bytes;

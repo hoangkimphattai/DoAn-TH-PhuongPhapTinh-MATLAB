@@ -43,6 +43,28 @@ function summary = run_all_tests()
         'v0.1.1 Reg: Interp/Deriv large-scale shift & small-h grid',   @test_v011_interp_deriv
         'v0.1.1 Reg: Centered OLS 1e9, MuE 2020+, safe domain, pole',  @test_v011_regression
         'v0.1.1 Reg: Integral a>b sign flip, a==b, dup nodes, N cap',  @test_v011_integration
+        'v0.2.0 Common: parseTableFile (2-col, 2-row, header, errors)',@test_v020_parseTableFile
+        'v0.2.0 Common: exportTableCsv (UTF-8 BOM, RFC 4180, VN)',     @test_v020_exportTableCsv
+        'v0.2.0 Common: exportTableCsv + parseTableFile round-trip',   @test_v020_csv_roundtrip
+        'v0.2.0 Tab1: cattuyen (Secant) vs fzero & superlinear speed', @test_v020_cattuyen_basic
+        'v0.2.0 Tab1: cattuyen edge cases (exact, same pts, div/0)',   @test_v020_cattuyen_edges
+        'v0.2.0 Tab1: Cross-check 5 root methods on transcendental',   @test_v020_roots_5way
+        'v0.2.0 Tab2: SplineBacBa C0/C1/C2 continuity & M1=Mn=0',      @test_v020_spline_c2
+        'v0.2.0 Tab2: SplineBacBa suppresses Runge vs Lagrange (11pt)',@test_v020_spline_runge
+        'v0.2.0 Tab2: SplineBacBa edges (unsorted, 2pt, extrap, dup)', @test_v020_spline_edges
+        'v0.2.0 Tab2: SplineBacBa O(h^4) convergence on sin(pi*x)',    @test_v020_spline_order
+        'v0.2.0 Tab3: HoiQuyDaThuc deg 2..5 exact + 2020:2025 QR',     @test_v020_polyreg_basic
+        'v0.2.0 Tab3: HoiQuyDaThuc R2_adj, overfitting warn, errors',  @test_v020_polyreg_edges
+        'v0.2.0 Tab3: SoSanhHoiQuy 5-model compat & 6-model ranking',  @test_v020_compare_6models
+        'v0.2.0 Tab4: DaoHamRichardson O(h^4..h^8) & roundoff stop',   @test_v020_richardson
+        'v0.2.0 Tab4: DaoHamCap2 function mode (all stencils + ref)',  @test_v020_deriv2_func
+        'v0.2.0 Tab4: DaoHamCap2 data mode + bounds/grid validation',  @test_v020_deriv2_data
+        'v0.2.0 Tab4: DaoHamCap2 small-h warning & invalid args',      @test_v020_deriv2_edges
+        'v0.2.0 Tab4: Empirical order O(h), O(h^2), O(h^4) deriv',     @test_v020_deriv_orders
+        'v0.2.0 Tab5: TichPhanRomberg convergence, a>b, a==b, Rtable', @test_v020_romberg_basic
+        'v0.2.0 Tab5: TichPhanRomberg negative & oscillatory f(x)',    @test_v020_romberg_neg_osc
+        'v0.2.0 Tab5: Gauss-Legendre 2..5 pts exact deg 2m-1',         @test_v020_gauss_exact_deg
+        'v0.2.0 Tab5: Gauss-Legendre composite, a>b, a==b & orders',   @test_v020_gauss_comp_orders
     };
 
     for k = 1:size(tests, 1)
@@ -561,4 +583,352 @@ function test_v011_integration()
     assertThrows(@() TichPhanSimpson13([0 1e-6 3.5e-6], [1 2 3]), 'PPT:NonUniformGrid', 'S13 small-h non-uniform');
     assertThrows(@() TichPhanHinhThang(f, 0, 1, 2e6), 'PPT:TooManyIntervals', 'Trap N>1e6 cap');
     assertThrows(@() TichPhanSimpson13(f, 0, 1, 2e6), 'PPT:TooManyIntervals', 'S13 N>1e6 cap');
+end
+
+% ---------------- STAGE C.1 (v0.2.0) NEW ALGORITHM TESTS ----------------
+
+function test_v020_parseTableFile()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    % 2-column CSV with header
+    fCol = fullfile(tmpDir, 'two_col.csv');
+    fid = fopen(fCol, 'w');
+    fprintf(fid, 'x_val,y_val\n0.1,0.09983\n0.2,0.19867\n0.3,0.29552\n');
+    fclose(fid);
+    [x1, y1, inf1] = parseTableFile(fCol);
+    assertClose(x1, [0.1 0.2 0.3], 1e-12, 'parseTableFile 2-col x');
+    assertClose(y1, [0.09983 0.19867 0.29552], 1e-12, 'parseTableFile 2-col y');
+    assert(inf1.nPoints == 3, 'parseTableFile 2-col count');
+
+    % 2-row CSV
+    fRow = fullfile(tmpDir, 'two_row.csv');
+    fid = fopen(fRow, 'w');
+    fprintf(fid, '1,2,3,4\n2,4,6,8\n');
+    fclose(fid);
+    [x2, y2] = parseTableFile(fRow);
+    assertClose(x2, [1 2 3 4], 1e-12, 'parseTableFile 2-row x');
+    assertClose(y2, [2 4 6 8], 1e-12, 'parseTableFile 2-row y');
+
+    % Error cases
+    assertThrows(@() parseTableFile(fullfile(tmpDir, 'missing.csv')), 'PPT:FileNotFound', 'missing file');
+    fBadExt = fullfile(tmpDir, 'bad.json');
+    fid = fopen(fBadExt, 'w'); fprintf(fid, '{}'); fclose(fid);
+    assertThrows(@() parseTableFile(fBadExt), 'PPT:UnsupportedFormat', 'unsupported format');
+end
+
+function test_v020_exportTableCsv()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    fOut = fullfile(tmpDir, 'vn_table.csv');
+    cols = {'Phương pháp', 'Giá trị', 'Ghi chú, đặc biệt'};
+    data = {'Chia đôi', 1.17121887, 'Hội tụ "nhanh", ổn định'; 'Cát tuyến', 1.17121887, 'Không cần f''(x)'};
+    exportTableCsv(fOut, cols, data);
+
+    fid = fopen(fOut, 'rb');
+    rawBytes = fread(fid, Inf, '*uint8').';
+    fclose(fid);
+    assert(numel(rawBytes) > 3 && isequal(rawBytes(1:3), uint8([239 187 191])), 'UTF-8 BOM present');
+    txt = native2unicode(rawBytes(4:end), 'UTF-8');
+    assert(contains(txt, '"Ghi chú, đặc biệt"'), 'RFC 4180 comma quoting');
+    assert(contains(txt, '"Hội tụ ""nhanh"", ổn định"'), 'RFC 4180 quote escaping');
+    assert(contains(txt, 'Phương pháp'), 'UTF-8 Vietnamese preserved');
+end
+
+function test_v020_csv_roundtrip()
+    tmpDir = tempname;
+    mkdir(tmpDir);
+    cleaner = onCleanup(@() rmdir(tmpDir, 's')); %#ok<NASGU>
+
+    fPath = fullfile(tmpDir, 'xy_rt.csv');
+    xOrig = [0, 0.5, 1.25, 2.5, 4.0];
+    yOrig = sin(xOrig) + 0.5 * xOrig;
+    exportTableCsv(fPath, {'Hoành độ x', 'Tung độ y'}, num2cell([xOrig(:), yOrig(:)]));
+    [xRead, yRead] = parseTableFile(fPath);
+    assertClose(xRead, xOrig, 1e-10, 'round-trip x');
+    assertClose(yRead, yOrig, 1e-10, 'round-trip y');
+end
+
+function test_v020_cattuyen_basic()
+    f = @(x) x - sin(x) - 0.25;
+    ref = fzero(f, [-1, 2]);
+    [rSec, nSec, hSec, iSec] = cattuyen('x - sin(x) - 0.25', -1, 2, 1e-8);
+    [~, nBis] = chiadoi('x - sin(x) - 0.25', -1, 2, 1e-8);
+    assertClose(rSec, ref, 1e-7, 'cattuyen Lab3 2a root');
+    assert(iSec.converged && size(hSec, 1) == nSec && size(hSec, 2) == 5, 'cattuyen history shape');
+    assert(nSec < nBis / 2, sprintf('cattuyen (%d) should converge much faster than bisection (%d)', nSec, nBis));
+end
+
+function test_v020_cattuyen_edges()
+    [r0, n0, ~, i0] = cattuyen('x^2 - 4', 2, 5, 1e-6);
+    assertClose(r0, 2, 1e-14, 'cattuyen exact x0');
+    assert(n0 == 0 && i0.converged, 'cattuyen n=0 exact');
+
+    assertThrows(@() cattuyen('x^2 - 4', 2, 2, 1e-6), 'PPT:InvalidInitialPoints', 'same initial points');
+    assertThrows(@() cattuyen('x^2 - 4', -1, 1, 1e-6), 'PPT:ZeroDenominator', 'symmetric horizontal secant');
+end
+
+function test_v020_roots_5way()
+    expr = 'exp(x) - 3*x';
+    ref = fzero(@(x) exp(x) - 3*x, [0, 1]);
+    r1 = chiadoi(expr, 0, 1, 1e-7);
+    r2 = lap(expr, 'exp(x)/3', 0, 1, 1e-7);
+    r3 = tieptuyen(expr, 0, 1, 1e-7);
+    r4 = daycung(expr, 0, 1, 1e-7, 200, 'illinois');
+    r5 = cattuyen(expr, 0, 1, 1e-7);
+    assertClose([r1 r2 r3 r4 r5], repmat(ref, 1, 5), 1e-6, '5 root methods agree on exp(x)-3x');
+end
+
+function test_v020_spline_c2()
+    x = [0, 0.4, 1.1, 2.0, 3.2, 4.0];
+    y = sin(x) + 0.2 * x.^2;
+    [yAtNodes, info] = SplineBacBa(x, y, x);
+    assertClose(yAtNodes, y, 1e-13, 'Spline exact at knots');
+    assertClose(info.moments([1, end]), [0, 0], 1e-14, 'Natural BC M1=Mn=0');
+
+    % Verify C0, C1, C2 continuity at every interior knot
+    C = info.coeffs;
+    for i = 1:(numel(x) - 2)
+        hi = x(i + 1) - x(i);
+        valL = C(i,1) + C(i,2)*hi + C(i,3)*hi^2 + C(i,4)*hi^3;
+        valR = C(i+1,1);
+        d1L = C(i,2) + 2*C(i,3)*hi + 3*C(i,4)*hi^2;
+        d1R = C(i+1,2);
+        d2L = 2*C(i,3) + 6*C(i,4)*hi;
+        d2R = 2*C(i+1,3);
+        assertClose(valL, valR, 1e-12, sprintf('Spline C0 knot %d', i+1));
+        assertClose(d1L, d1R, 1e-12, sprintf('Spline C1 knot %d', i+1));
+        assertClose(d2L, d2R, 1e-12, sprintf('Spline C2 knot %d', i+1));
+    end
+end
+
+function test_v020_spline_runge()
+    fRunge = @(t) 1 ./ (1 + 25 * t.^2);
+    xNodes = linspace(-1, 1, 11);
+    yNodes = fRunge(xNodes);
+    xTest = linspace(-1, 1, 201);
+    yTrue = fRunge(xTest);
+    ySpl = SplineBacBa(xNodes, yNodes, xTest);
+    yLag = Lagrange(xNodes, yNodes, xTest);
+    errSpl = max(abs(ySpl - yTrue));
+    errLag = max(abs(yLag - yTrue));
+    assert(errSpl < 0.03 && errLag > 1.0, ...
+        sprintf('Spline (err=%.4g) must suppress Runge oscillation vs Lagrange (err=%.4g)', errSpl, errLag));
+end
+
+function test_v020_spline_edges()
+    % Unsorted input & 2-point linear spline
+    xUnsorted = [3, 1, 2, 0];
+    yUnsorted = 2 * xUnsorted - 5;
+    assertClose(SplineBacBa(xUnsorted, yUnsorted, 1.5), -2, 1e-12, 'Spline unsorted linear exact');
+    assertClose(SplineBacBa([0, 4], [1, 9], 2), 5, 1e-12, 'Spline 2-point linear');
+
+    % Extrapolation warning & duplicate node error
+    [~, iExt] = SplineBacBa([0 1 2], [0 1 4], 3);
+    assert(iExt.isExtrapolation && ~isempty(iExt.warningMsg), 'Spline flags extrapolation');
+    assertThrows(@() SplineBacBa([0 1 1 2], [0 1 2 3], 0.5), 'PPT:DuplicateNodes', 'Spline duplicate nodes');
+end
+
+function test_v020_spline_order()
+    % sin(pi*x) on [0, 1] satisfies natural BC f''(0)=f''(1)=0 -> O(h^4) convergence!
+    f = @(t) sin(pi * t);
+    xEval = linspace(0.05, 0.95, 100);
+    yTrue = f(xEval);
+    e1 = max(abs(SplineBacBa(linspace(0, 1, 9),  f(linspace(0, 1, 9)),  xEval) - yTrue));
+    e2 = max(abs(SplineBacBa(linspace(0, 1, 17), f(linspace(0, 1, 17)), xEval) - yTrue));
+    orderEst = log2(e1 / e2);
+    assert(orderEst > 3.7, sprintf('Spline empirical order %.2f expected ~4', orderEst));
+end
+
+function test_v020_polyreg_basic()
+    x = linspace(-2, 3, 15);
+    cTrue = [0.5, -1.5, 2.0, -3.0]; % degree 3
+    y = polyval(cTrue, x);
+    [cFit, r2, r2Adj, info] = HoiQuyDaThuc(x, y, 3);
+    assertClose(cFit, cTrue, 1e-10, 'HoiQuyDaThuc exact cubic coeffs');
+    assertClose([r2, r2Adj], [1, 1], 1e-12, 'HoiQuyDaThuc exact R2 & R2_adj');
+    assertClose(info.predictFcn(1.25), polyval(cTrue, 1.25), 1e-11, 'HoiQuyDaThuc predict');
+    assert(contains(info.eqStr, 'x^3') && all(double(info.eqStr) >= 32), 'HoiQuyDaThuc eqStr printable with x^3');
+
+    % Large-scale years 2020:2025 stability via shifted QR
+    xYr = 2020:2025;
+    yYr = 2*(xYr - 2020).^2 - 3*(xYr - 2020) + 10;
+    [~, r2Yr, ~, infoYr] = HoiQuyDaThuc(xYr, yYr, 2);
+    assertClose(r2Yr, 1.0, 1e-11, 'HoiQuyDaThuc 2020:2025 R2');
+    assertClose(infoYr.predictFcn(2023.5), 2*3.5^2 - 3*3.5 + 10, 1e-9, 'HoiQuyDaThuc 2020:2025 predict');
+    assert((contains(infoYr.eqStr, 'x^2') || contains(infoYr.eqStr, 'u^2')) && all(double(infoYr.eqStr) >= 32), ...
+        'HoiQuyDaThuc 2020:2025 eqStr printable');
+end
+
+function test_v020_polyreg_edges()
+    % Overfitting deg = n - 1 -> r2Adj is NaN + warningMsg
+    [~, r2, r2Adj, info] = HoiQuyDaThuc([0 1 2], [1 3 7], 2);
+    assertClose(r2, 1.0, 1e-12, 'Overfit R2=1');
+    assert(isnan(r2Adj) && ~isempty(info.warningMsg), 'Overfit NaN r2Adj + warning');
+
+    % Noisy data: r2Adj < r2Orig
+    x = 1:10;
+    y = 2*x.^2 - 3*x + 5 + [0.4, -0.5, 0.3, -0.2, 0.6, -0.4, 0.2, -0.6, 0.5, -0.3];
+    [~, r2N, r2AdjN] = HoiQuyDaThuc(x, y, 2);
+    assert(r2AdjN < r2N && r2AdjN > 0.99, 'Noisy R2_adj < R2_orig');
+
+    % Error cases
+    assertThrows(@() HoiQuyDaThuc([1 2], [1 2], 2), 'PPT:InsufficientPoints', 'deg >= n rejected');
+    assertThrows(@() HoiQuyDaThuc([1 1 1 1], [1 2 3 4], 2), 'PPT:DegenerateX', 'constant x rejected');
+end
+
+function test_v020_compare_6models()
+    % Backward-compatible 2-arg call returns 5 models with r2Adj field
+    x1 = [2.5, 3.5, 5, 6, 7.5, 10, 12.5, 15, 17.5, 20];
+    y1 = [13, 11, 8.5, 8.2, 7, 6.2, 5.2, 4.8, 4.6, 4.3];
+    [res5, best5] = SoSanhHoiQuy(x1, y1);
+    assert(numel(res5) == 5 && isfield(res5, 'r2Adj') && isfinite(best5.r2Adj), '2-arg SoSanhHoiQuy 5 models + r2Adj');
+
+    % 3-arg call with polyDeg=2 ranks quadratic #1 on parabola data with negative x
+    x2 = -3:1:4;
+    y2 = 2 * x2.^2 - 3 * x2 + 1;
+    [res6, best6] = SoSanhHoiQuy(x2, y2, 2);
+    assert(numel(res6) == 6 && strcmp(best6.key, 'dathuc2') && best6.r2Original > 0.999999, '6-model ranks parabola #1');
+end
+
+function test_v020_richardson()
+    f = @(x) sin(x) .* exp(0.3 * x);
+    x0 = 1.2;
+    exact = cos(x0) * exp(0.3 * x0) + 0.3 * sin(x0) * exp(0.3 * x0);
+    [dyC, ~] = DaoHamHamSo(f, x0, 0.2, 'trungtam', 'Oh2');
+    [dyR, Rtbl, infoR] = DaoHamRichardson(f, x0, 0.2, 5, 1e-12);
+    assertClose(dyR, exact, 1e-11, 'Richardson accuracy');
+    assert(abs(dyR - exact) < 1e-5 * abs(dyC - exact), 'Richardson beats central diff by >1e5');
+    assert(size(Rtbl, 1) >= 2 && isnan(Rtbl(1, 2)), 'Richardson lower triangular');
+    assert(infoR.level >= 2, 'Richardson level recorded');
+
+    % Tiny h triggers roundoff stop protection without blowing up
+    [dyTiny, ~, iTiny] = DaoHamRichardson(@sin, 1.0, 1e-4, 8, 1e-15);
+    assertClose(dyTiny, cos(1.0), 1e-9, 'Richardson roundoff-protected tiny h');
+    assert(isfinite(iTiny.estErr), 'Richardson tiny h finite');
+end
+
+function test_v020_deriv2_func()
+    f = @(x) exp(x) + 0.5 * x.^4;
+    x0 = 1.0;
+    exact = exp(1.0) + 6 * 1.0^2;
+    [dF1, ~] = DaoHamCap2(f, x0, 0.01, 'tien', 'Oh');
+    [dF2, ~] = DaoHamCap2(f, x0, 0.01, 'tien', 'Oh2');
+    [dB1, ~] = DaoHamCap2(f, x0, 0.01, 'lui', 'Oh');
+    [dB2, ~] = DaoHamCap2(f, x0, 0.01, 'lui', 'Oh2');
+    [dC2, ~] = DaoHamCap2(f, x0, 0.05, 'trungtam', 'Oh2');
+    [dC4, iC4] = DaoHamCap2(f, x0, 0.05, 'trungtam', 'Oh4');
+    assertClose(dF1, exact, 0.2, 'd2 forward O(h)');
+    assertClose(dF2, exact, 3e-3, 'd2 forward O(h^2)');
+    assertClose(dB1, exact, 0.2, 'd2 backward O(h)');
+    assertClose(dB2, exact, 3e-3, 'd2 backward O(h^2)');
+    assertClose(dC2, exact, 4e-3, 'd2 central O(h^2)');
+    assertClose(dC4, exact, 2e-6, 'd2 central O(h^4)');
+    assertClose(iC4.exactDy, exact, 1e-7, 'd2 reference pure numeric');
+end
+
+function test_v020_deriv2_data()
+    x = 0:0.1:1.0;
+    y = x.^3 - 2*x.^2 + 5*x - 1; % f''(x) = 6x - 4
+    % O(h^2) central & O(h^2) forward/backward exact on cubic!
+    assertClose(DaoHamCap2(x, y, 0.5, 'trungtam', 'Oh2'), 6*0.5 - 4, 1e-10, 'd2 data central exact cubic');
+    assertClose(DaoHamCap2(x, y, 0.5, 'trungtam', 'Oh4'), 6*0.5 - 4, 1e-10, 'd2 data central O(h^4) exact cubic');
+    assertClose(DaoHamCap2(x, y, 0.0, 'tien', 'Oh2'),     6*0.0 - 4, 1e-10, 'd2 data forward O(h^2) exact cubic');
+    assertClose(DaoHamCap2(x, y, 1.0, 'lui', 'Oh2'),      6*1.0 - 4, 1e-10, 'd2 data backward O(h^2) exact cubic');
+
+    assertThrows(@() DaoHamCap2(x, y, 0.0, 'trungtam', 'Oh2'), 'PPT:OutOfBounds', 'd2 data left boundary');
+    assertThrows(@() DaoHamCap2(x, y, 0.1, 'trungtam', 'Oh4'), 'PPT:OutOfBounds', 'd2 data Oh4 near edge');
+    assertThrows(@() DaoHamCap2([0 0.1 0.3 0.4], [0 1 2 3], 0.1, 'tien', 'Oh'), 'PPT:NonUniformGrid', 'd2 data non-uniform');
+    assertThrows(@() DaoHamCap2(x, y, 0.55, 'trungtam', 'Oh2'), 'PPT:PointNotFound', 'd2 data off-node');
+end
+
+function test_v020_deriv2_edges()
+    [~, iWarn] = DaoHamCap2('exp(x)', 1.0, 1e-7, 'trungtam', 'Oh2');
+    assert(~isempty(iWarn.warningMsg), 'd2 small-h roundoff warning');
+    assertThrows(@() DaoHamCap2('exp(x)', 1.0), 'PPT:InvalidArgs', 'd2 too few args');
+    assertThrows(@() DaoHamCap2('exp(x)', 1.0, 0.05, 'bad', 'Oh2'), 'PPT:InvalidMethod', 'd2 bad method');
+end
+
+function test_v020_deriv_orders()
+    f = @(x) exp(x);
+    x0 = 1.0;
+    exact = exp(1.0);
+    % First derivative O(h) vs O(h^2)
+    eF1 = abs(DaoHamHamSo(f, x0, 0.04, 'tien', 'Oh') - exact);
+    eF2 = abs(DaoHamHamSo(f, x0, 0.02, 'tien', 'Oh') - exact);
+    eC1 = abs(DaoHamHamSo(f, x0, 0.04, 'trungtam', 'Oh2') - exact);
+    eC2 = abs(DaoHamHamSo(f, x0, 0.02, 'trungtam', 'Oh2') - exact);
+    assert(abs(log2(eF1 / eF2) - 1) < 0.15, 'Forward deriv empirical order ~1');
+    assert(abs(log2(eC1 / eC2) - 2) < 0.15, 'Central deriv empirical order ~2');
+
+    % Second derivative O(h^2) vs O(h^4)
+    d2_1 = abs(DaoHamCap2(f, x0, 0.1,  'trungtam', 'Oh2') - exact);
+    d2_2 = abs(DaoHamCap2(f, x0, 0.05, 'trungtam', 'Oh2') - exact);
+    d4_1 = abs(DaoHamCap2(f, x0, 0.2,  'trungtam', 'Oh4') - exact);
+    d4_2 = abs(DaoHamCap2(f, x0, 0.1,  'trungtam', 'Oh4') - exact);
+    assert(abs(log2(d2_1 / d2_2) - 2) < 0.15, 'd2 central O(h^2) empirical order ~2');
+    assert(abs(log2(d4_1 / d4_2) - 4) < 0.20, 'd2 central O(h^4) empirical order ~4');
+end
+
+function test_v020_romberg_basic()
+    f = @(x) x.^3 .* sin(x);
+    ref = integral(f, 0, 1, 'RelTol', 1e-13, 'AbsTol', 1e-14);
+    [I, Rtbl, info] = TichPhanRomberg(f, 0, 1, 1e-11, 10);
+    assertClose(I, ref, 1e-11, 'Romberg x^3*sin(x)');
+    assert(info.converged && size(Rtbl, 1) <= 7 && isnan(Rtbl(1, 2)), 'Romberg fast convergence & triangle');
+
+    % Reversed bounds a > b and equal bounds a == b
+    [Irev, ~] = TichPhanRomberg(f, 1, 0, 1e-11, 10);
+    [Ieq, ~]  = TichPhanRomberg(f, 1, 1, 1e-11, 10);
+    assertClose(Irev, -ref, 1e-11, 'Romberg a>b negative sign');
+    assertClose(Ieq, 0, 1e-15, 'Romberg a==b zero');
+end
+
+function test_v020_romberg_neg_osc()
+    fNeg = @(x) sin(x) - 2;
+    refNeg = -cos(pi) + cos(0) - 2*pi; % 2 - 2*pi
+    [In, ~, iN] = TichPhanRomberg(fNeg, 0, pi, 1e-10, 10);
+    assertClose(In, refNeg, 1e-10, 'Romberg negative integrand');
+    assert(In < 0 && iN.converged, 'Romberg negative value');
+
+    fOsc = @(x) cos(3*x);
+    refOsc = sin(3*2) / 3;
+    [Io, ~] = TichPhanRomberg(fOsc, 0, 2, 1e-10, 10);
+    assertClose(Io, refOsc, 1e-10, 'Romberg oscillatory cos(3x)');
+end
+
+function test_v020_gauss_exact_deg()
+    % Verify single-panel Gauss-Legendre nPts = 2..5 is EXACT for polynomials of degree 2*nPts - 1!
+    for nPts = 2:5
+        deg = 2 * nPts - 1;
+        fPoly = @(x) x.^deg + 2*x.^(deg - 1) - 3*x + 1;
+        % Analytical integral on [-1, 3]:
+        exact = (3^(deg+1) - (-1)^(deg+1))/(deg+1) + 2*(3^deg - (-1)^deg)/deg - 1.5*(9 - 1) + 4;
+        [Ig, info] = TichPhanGaussLegendre(fPoly, -1, 3, nPts, 1);
+        assertClose(Ig, exact, 1e-11 * max(1, abs(exact)), sprintf('Gauss %d-pt exact deg %d', nPts, deg));
+        assert(info.nPts == nPts && info.nSub == 1, 'Gauss info metadata');
+    end
+end
+
+function test_v020_gauss_comp_orders()
+    f = @(x) exp(x) .* cos(x);
+    ref = integral(f, 0, 2, 'RelTol', 1e-13, 'AbsTol', 1e-14);
+    [Ig, ~] = TichPhanGaussLegendre(f, 0, 2, 4, 4);
+    assertClose(Ig, ref, 1e-10, 'Composite Gauss 4x4');
+    assertClose(TichPhanGaussLegendre(f, 0, 2, 4, 8), ref, 1e-12, 'Composite Gauss 4x8');
+
+    % a > b and a == b
+    assertClose(TichPhanGaussLegendre(f, 2, 0, 4, 8), -ref, 1e-12, 'Gauss a>b sign');
+    assertClose(TichPhanGaussLegendre(f, 2, 2, 3, 2), 0, 1e-15, 'Gauss a==b zero');
+
+    % Empirical integration order: Trapezoid O(h^2) vs Simpson 1/3 O(h^4)
+    eT1 = abs(TichPhanHinhThang(f, 0, 2, 20) - ref);
+    eT2 = abs(TichPhanHinhThang(f, 0, 2, 40) - ref);
+    eS1 = abs(TichPhanSimpson13(f, 0, 2, 10) - ref);
+    eS2 = abs(TichPhanSimpson13(f, 0, 2, 20) - ref);
+    assert(abs(log2(eT1 / eT2) - 2) < 0.15, 'Trapezoid empirical order ~2');
+    assert(abs(log2(eS1 / eS2) - 4) < 0.20, 'Simpson 1/3 empirical order ~4');
 end

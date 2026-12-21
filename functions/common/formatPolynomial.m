@@ -3,8 +3,18 @@ function polyStr = formatPolynomial(coeffs, varName, sigDigits)
 %   Khong phu thuoc Symbolic Math Toolbox. Khu nhieu dau phay dong o 12 chu so
 %   co nghia truoc khi dinh dang de dam bao tinh nhat quan giua Lagrange va Newton.
 
+    if nargin >= 2 && isnumeric(varName) && isscalar(varName)
+        if nargin < 3 || isempty(sigDigits)
+            sigDigits = double(varName);
+        end
+        varName = 'x';
+    end
     if nargin < 2 || isempty(varName)
         varName = 'x';
+    end
+    varName = char(varName);
+    if any(double(varName) < 32)
+        error('PPT:InvalidVarName', 'Tên biến đa thức phải là chuỗi ký tự in được.');
     end
     if nargin < 3 || isempty(sigDigits)
         sigDigits = 6;
