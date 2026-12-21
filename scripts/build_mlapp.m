@@ -21,6 +21,9 @@ function build_mlapp()
 
     fprintf('  Tong so component co DesignTimeProperties: %d\n', size(ui.props, 1));
     fprintf('  Tong so callbacks: %d\n', numel(logic.callbacks));
+    expectedCallbacks = 77;
+    assert(numel(logic.callbacks) == expectedCallbacks, ...
+        'So luong callback khong khop ky vong (%d ~= %d)!', numel(logic.callbacks), expectedCallbacks);
 
     % Sinh ma classdef DoAnPPT chuan App Designer
     matlabCodeText = assembleClassCode(ui, logic);
@@ -37,7 +40,7 @@ function build_mlapp()
     delete(ui.fig);
 
     fprintf('=== [3/4] Kiem dinh Design-Time bang MLAPPDeserializer ===\n');
-    verifyDeserialization(mlappPath, size(ui.props, 1));
+    verifyDeserialization(mlappPath, size(ui.props, 1), expectedCallbacks);
 
     fprintf('=== [4/4] Smoke test Runtime + Nhung anh xem truoc vao .mlapp ===\n');
     addpath(rootDir);
@@ -77,6 +80,25 @@ function build_mlapp()
     assert(~strcmp(app.T5KpiValVal.Text, '—'), 'Tab 5 Calc khong cap nhat KPI!');
     fprintf('  Tab 5 OK: I = %s\n', app.T5KpiValVal.Text);
 
+    app.TabGroup.SelectedTab = app.Tab7HePT;
+    app.T7SolveBtn.ButtonPushedFcn(app.T7SolveBtn, []);
+    drawnow;
+    assert(~strcmp(app.T7KpiStatusVal.Text, '—'), 'Tab 7 Solve khong cap nhat KPI!');
+    fprintf('  Tab 7 OK: %s | res = %s\n', app.T7KpiStatusVal.Text, app.T7KpiResVal.Text);
+
+    app.TabGroup.SelectedTab = app.Tab8ODE;
+    app.T8SolveBtn.ButtonPushedFcn(app.T8SolveBtn, []);
+    drawnow;
+    assert(~strcmp(app.T8KpiYEndVal.Text, '—'), 'Tab 8 Solve khong cap nhat KPI!');
+    fprintf('  Tab 8 OK: y_end = %s | max|e| = %s\n', app.T8KpiYEndVal.Text, app.T8KpiMaxErrVal.Text);
+
+    % Smoke test cong tac Sang / Toi
+    app.ThemeToggleBtn.ButtonPushedFcn(app.ThemeToggleBtn, []);
+    assert(app.IsDarkTheme && strcmp(app.ThemeToggleBtn.Text, 'Chế độ: Tối'), 'Dark Mode smoke test that bai!');
+    app.ThemeToggleBtn.ButtonPushedFcn(app.ThemeToggleBtn, []);
+    assert(~app.IsDarkTheme && strcmp(app.ThemeToggleBtn.Text, 'Chế độ: Sáng'), 'Light Mode restore smoke test that bai!');
+    fprintf('  Light/Dark Theme toggle OK\n');
+
     delete(app);
 
     % Dong goi lai lan cuoi voi ScreenshotPath nhung trong .mlapp va kiem dinh lai ban cuoi
@@ -86,13 +108,13 @@ function build_mlapp()
         delete(ui2.fig);
         delete(thumbPath);
         fprintf('  Da nhung ScreenshotPath vao DoAnPPT.mlapp (%d bytes)\n', dir(mlappPath).bytes);
-        verifyDeserialization(mlappPath, size(ui.props, 1));
+        verifyDeserialization(mlappPath, size(ui.props, 1), expectedCallbacks);
     end
 
     fprintf('=== BUILD_MLAPP HOAN TAT THANH CONG (100%% PASS) ===\n');
 end
 
-function verifyDeserialization(mlappPath, expectedCompCount)
+function verifyDeserialization(mlappPath, expectedCompCount, expectedCallbackCount)
     validators = { ...
         appdesigner.internal.serialization.validator.deserialization.MLAPPReleaseValidator(), ...
         appdesigner.internal.serialization.validator.deserialization.MLAPPTypeValidator()};
@@ -114,6 +136,7 @@ function verifyDeserialization(mlappPath, expectedCompCount)
         nWarn, numel(loadedComps), expectedCompCount, nBound, nCbs);
     assert(nWarn == 0, 'MLAPPDeserializer phat sinh %d canh bao!', nWarn);
     assert(numel(loadedComps) == expectedCompCount, 'Thieu DesignTimeProperties khi deserialize!');
+    assert(nCbs == expectedCallbackCount, 'Tong so callback deserialize (%d) ~= %d!', nCbs, expectedCallbackCount);
     assert(nBound == nCbs, 'Co callback chua khoi phuc ComponentData (%d/%d)!', nBound, nCbs);
 end
 
@@ -133,9 +156,9 @@ function saveMlappFile(mlappPath, fig, matlabCodeText, logic, screenshotPath)
     meta = appdesigner.internal.model.MetadataModel();
     meta.Name = 'DoAnPPT';
     meta.Author = 'Hoang Kim Phat Tai (24207039), Vo Minh Huy (24207017), Le Trung Hung (24207053)';
-    meta.Version = '0.2.0';
+    meta.Version = '0.3.0';
     meta.Summary = 'Phuong phap tinh - Do an Thuc hanh Phuong phap tinh (HCMUS - Khoa DTVT)';
-    meta.Description = 'Ung dung MATLAB App Designer 6 tab (v0.2.0): Tim nghiem (6 PP + hoi tu log10), Noi suy (Newton/Lagrange/Spline bac 3), Hoi quy (6 mo hinh + R2 hieu chinh), Dao ham (cap 1/cap 2/Richardson), Tich phan (Romberg/Gauss-Legendre), nhap CSV/Excel va xuat PNG/CSV.';
+    meta.Description = 'Ung dung MATLAB App Designer 8 tab (50 ham thuan so): Tim nghiem, Noi suy (Spline bac 3), Hoi quy (6 mo hinh + R2 hieu chinh), Dao ham (cap 1/cap 2/Richardson), Tich phan (Romberg/Gauss-Legendre), He PT tuyen tinh Ax=b (Gauss/RREF/LU/Jacobi/GS), Vi phan ODE (Euler/Heun/RK4), xuat HTML5/PNG/CSV va che do Sang/Toi.';
     meta.MinimumSupportedMATLABRelease = 'R2020b';
     ser.Metadata = meta;
 
@@ -151,7 +174,9 @@ function logic = parseLogicDir(logicDir)
         'tab3_logic.m', ...
         'tab4_logic.m', ...
         'tab5_logic.m', ...
-        'tab6_logic.m'};
+        'tab6_logic.m', ...
+        'tab7_logic.m', ...
+        'tab8_logic.m'};
 
     startupCode = {};
     editableLines = {};

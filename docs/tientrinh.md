@@ -12,7 +12,7 @@ Tài liệu này ghi lại các phần việc đã hoàn thành, trạng thái t
 | 4 | Hoàn thiện `README.md`, bản quyền, cộng tác viên GitHub và phát hành thử nghiệm | `v0.1.0` (`b7bd8dc`) | Hoàn tất |
 | 5 | Ổn định lỗi toán học, khóa giao diện nền sáng, mở rộng kiểm thử hồi quy | `v0.1.1` | Hoàn tất |
 | 6 | Tách mô-đun giao diện, bổ sung 9 thuật toán mới và nâng cấp thao tác người dùng | `v0.2.0` | Hoàn tất |
-| 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính), Tab 8 (vi phân ODE), xuất HTML và giao diện Sáng/Tối | `v0.3.0` | Đang triển khai (xong Chặng 3.1) |
+| 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính), Tab 8 (vi phân ODE), xuất HTML và giao diện Sáng/Tối | `v0.3.0` | Đang triển khai (xong Chặng 3.2) |
 | 8 | Hoàn thiện báo cáo Word/PDF, lưu đồ thuật toán và chốt bản nộp bài | `v1.0.0` (dự kiến) | Chưa làm |
 
 ## Những phần đã hoàn thành
@@ -34,15 +34,16 @@ Toàn bộ thuật toán được tách khỏi giao diện và cài đặt thu�
 
 ### 2. Giao diện App Designer `DoAnPPT.mlapp` và kiểm thử
 
-Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc mô-đun trong `scripts/ui/` (`ui_palette.m`, `ui_kit.m` và 6 tệp dựng tab) cùng `scripts/logic/` (`common_logic.m` và 6 tệp callback theo tab), điều phối qua `scripts/app_ui_spec.m` và đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
+Giao diện và hàm xử lý sự kiện được tổ chức theo kiến trúc mô-đun trong `scripts/ui/` (`ui_palette.m`, `ui_kit.m` và 8 tệp dựng tab) cùng `scripts/logic/` (`common_logic.m` và 8 tệp callback theo tab), điều phối qua `scripts/app_ui_spec.m` và đóng gói bằng `scripts/build_mlapp.m` qua `MLAPPSerializer`:
 
-- Ứng dụng gồm 6 tab (5 tab giải toán và 1 tab giới thiệu nhóm) ở kích thước cửa sổ `1180 x 710` px với 282 thành phần có đủ `DesignTimeProperties` và 50 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
-- Khóa giao diện nền sáng trên MATLAB R2025a+, giữ thanh tiêu đề và Tab 6 gọn sạch không gắn nhãn phiên bản, khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng, tái tạo `UITable` sạch khi chuyển đổi số cột giữa các chế độ tính, bổ sung vẽ đồ thị chống tiệm cận, phím tắt `Ctrl+Enter` tính nhanh trên tab đang mở và nút mở nhanh kho GitHub ở Tab 6.
-- Bổ sung bộ ví dụ mẫu nhanh trên cả 5 tab, chú giải tiếng Việt cho các nút thao tác, thanh xuất kết quả đồng nhất dưới đồ thị (xuất ảnh PNG 300 DPI, xuất bảng CSV kèm UTF-8 BOM, sao chép tóm tắt vào bộ nhớ tạm) và nút nhập cặp dữ liệu `(x, y)` từ tệp `.csv`/`.txt`/`.xlsx` trên Tab 2 đến Tab 5.
-- Tích hợp trọn vẹn 9 thuật toán mới lên giao diện: 6 phương pháp tìm nghiệm, hiển thị công thức `phi(x)` tự động và đồ thị hội tụ `log10|e_k|` ở Tab 1; Spline bậc 3 cùng bảng so sánh 3 phương pháp chống dao động Runge ở Tab 2; hồi quy đa thức bậc `1..6`, chỉ số $R^2$ hiệu chỉnh và bảng xếp hạng 6 mô hình ở Tab 3; ngoại suy Richardson, đạo hàm cấp 2 kèm parabol mật tiếp và bảng so sánh ở Tab 4; tích phân Romberg, cầu phương Gauss-Legendre 2 đến 5 điểm và so sánh 6 phương pháp ở Tab 5.
-- Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 và Tab 5 để không bị kẹt khóa khi chuyển đổi.
+- Ứng dụng gồm 8 tab (7 tab giải toán và 1 tab giới thiệu nhóm) ở kích thước cửa sổ `1180 x 710` px với 388 thành phần có đủ `DesignTimeProperties` và 77 hàm callback, kiểm định `MLAPPDeserializer` đạt 0 cảnh báo trước và sau bước nhúng ảnh xem trước, mở bình thường từ MATLAB R2020b đến R2026b.
+- Hỗ trợ chuyển đổi giao diện Sáng/Tối qua nút `Chế độ: Sáng` / `Chế độ: Tối` trên thanh tiêu đề (mặc định mở nền sáng trên MATLAB R2025a+, gắn thẻ `Tag` theo vai trò cho từng thành phần, đổi màu trục và chuỗi đồ thị hai chiều giữ nguyên độ tương phản, vẫn giữ thanh tiêu đề và Tab 6 gọn sạch không gắn nhãn phiên bản).
+- Khai báo màu chữ và màu nền rõ ràng trên mọi thành phần, bọc dòng tự động cho thanh trạng thái, loại bỏ dấu `|` khỏi tiêu đề bảng, tái tạo `UITable` sạch khi chuyển đổi số cột giữa các chế độ tính (giữ nguyên màu giao diện hiện hành), bổ sung vẽ đồ thị chống tiệm cận, phím tắt `Ctrl+Enter` tính nhanh trên cả 7 tab giải toán và nút mở nhanh kho GitHub ở Tab 6.
+- Trang bị bộ ví dụ mẫu nhanh trên cả 7 tab giải toán, chú giải tiếng Việt cho các nút thao tác, thanh xuất kết quả 5 cột đồng nhất dưới đồ thị (xuất báo cáo HTML5 nhúng ảnh nền sáng Base64, xuất ảnh PNG nền sáng 300 DPI ngay cả khi đang bật chế độ Tối, xuất bảng CSV kèm UTF-8 BOM, sao chép tóm tắt vào bộ nhớ tạm) cùng nút nhập dữ liệu từ tệp `.csv`/`.txt`/`.xlsx` trên Tab 2 đến Tab 5 và nhập ma trận mở rộng `[A|b]` trên Tab 7.
+- Tích hợp trọn vẹn 50 hàm thuần số học lên 7 tab giải toán: 6 phương pháp tìm nghiệm cùng đồ thị hội tụ `log10|e_k|` ở Tab 1; Spline bậc 3 và so sánh 3 phương pháp chống dao động Runge ở Tab 2; hồi quy đa thức bậc `1..6`, chỉ số $R^2$ hiệu chỉnh và bảng xếp hạng 6 mô hình ở Tab 3; ngoại suy Richardson, đạo hàm cấp 2 kèm parabol mật tiếp ở Tab 4; tích phân Romberg, cầu phương Gauss-Legendre 2 đến 5 điểm và so sánh 6 phương pháp ở Tab 5; giải hệ phương trình tuyến tính 5 phương pháp, kiểm tra `cond_2(A)`, bán kính phổ $\rho(B)$, tham số hóa RREF và đồ thị hội tụ `log10||Δx_k||∞` ở Tab 7; giải bài toán Cauchy bằng Euler (6.38), Heun (6.43), RK4 (6.50), đối chiếu `y(x)` hoặc `ode45` và đồ thị sai số `log10|e(x)|` ở Tab 8.
+- Cập nhật tức thì các ô bị khóa theo chế độ tính: sửa mảng $x$ ở Tab 4 tự cập nhật $h$, sửa mảng $x$ ở Tab 5 tự cập nhật $a, b, N$, đổi phương pháp trực tiếp sang lặp ở Tab 7 tự mở khóa ô nghiệm ban đầu $x^{(0)}$, tách riêng sự kiện đổi chế độ và đổi phương pháp ở Tab 4 và Tab 5 để không bị kẹt khóa khi chuyển đổi.
 - `DoAnPPT_Source.m` được tạo song song và giữ giống từng dòng với `DoAnPPT.mlapp` để theo dõi thay đổi trên Git.
-- Bộ kiểm thử tự động gồm `tests/run_all_tests.m` đạt 84/84 bài kiểm thử đơn vị (50 bài của 6 phân hệ cũ và 34 bài mới `T51..T84` cho hệ PTTT, ODE Cauchy và xuất báo cáo HTML) và `tests/run_ui_tests.m` đang ở 10/10 bài (sẽ nâng lên 16 bài ở Chặng 3.2).
+- Bộ kiểm thử tự động đạt tổng cộng 100/100 bài: `tests/run_all_tests.m` đạt 84/84 bài kiểm thử đơn vị (`T01..T84`) và `tests/run_ui_tests.m` đạt 16/16 bài kiểm thử giao diện (`UI-01..UI-16`), bao quát cả tương tác Tab 7, Tab 8, phím tắt `Ctrl+Enter`, nhập/xuất tệp thật, xuất HTML5 từ chế độ Tối, chu trình đổi Sáng/Tối và vệ sinh giao diện toàn cục.
 
 ### 3. Kho GitHub và các bản phát hành
 
@@ -54,6 +55,7 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 21/12/2026 | Giao diện 8 tab, xuất HTML & kiểm thử UI (`v0.3.0` phần 2) | Bổ sung Tab 7 (`7. Hệ PT (Ax=b)` với 6 ví dụ mẫu, 5 phương pháp, so sánh 5 PP, nhập CSV `[A|b]`, 2 chế độ đồ thị) và Tab 8 (`8. Vi phân (ODE)` với 5 ví dụ mẫu, Euler/Heun/RK4, so sánh 3 PP đối chiếu `y(x)` hoặc `ode45`, đồ thị sai số `log10|e(x)|`); nâng thanh xuất 7 tab lên 5 cột có `Xuất HTML`; thêm công tắc chuyển chế độ Sáng/Tối kèm bảo toàn nền sáng khi xuất PNG/HTML; đóng gói `DoAnPPT.mlapp` đạt `388/388` thành phần DTP, `77/77` callback, 0 cảnh báo và vượt qua 100/100 bài kiểm thử (`84` đơn vị + `16` giao diện `UI-01..UI-16`). |
 | 21/12/2026 | Lõi thuật toán & kiểm thử (`v0.3.0` phần 1) | Mở rộng `functions/` từ 36 lên 50 hàm công khai kèm `private/parseMathCore.m` (tách lõi dùng chung với `parseFunctionInput`, bổ sung `parseOdeInput`, `parseMatrixInput`, `parseMatrixFile`, `exportReportHtml`, 6 hàm hệ PTTT Chương 9 trong `functions/hept/` và 4 hàm ODE Cauchy Chương 11-12 trong `functions/ode/`); mở rộng `tests/run_all_tests.m` đạt 84/84 bài kiểm thử đơn vị (`T01..T84`). |
 | 21/12/2026 | Kiểm chứng hình ảnh, tài liệu & phát hành (`v0.2.0`) | Sửa lỗi truyền tham số `formatPolynomial` trong `HoiQuyDaThuc.m`, sửa triệt để đồng bộ tiêu đề bảng `UITable` khi đổi số cột trên MATLAB R2026b trong `common_logic.m`, bỏ nhãn phiên bản khỏi thanh tiêu đề và Tab 6, xuất đủ 29 ảnh minh họa giao diện cùng `test_results.json`, cập nhật `README.md`, gộp về `main` và phát hành bản `Pre-release` `v0.2.0` kèm `DoAnPPT-v0.2.0-MATLAB.zip`. |
 | 21/12/2026 | Giao diện & kiểm thử UI (`v0.2.0` phần 2) | Nâng cấp 6 tab trong `scripts/ui/` và `scripts/logic/` (`282/282` thành phần DTP, `50/50` callback, 0 cảnh báo `MLAPPDeserializer`): thêm bộ ví dụ mẫu nhanh, phím tắt `Ctrl+Enter`, nhập CSV/Excel, xuất PNG 300 DPI, xuất CSV UTF-8 BOM, sao chép tóm tắt, đồ thị hội tụ `log10|e_k|`, tích hợp đủ 9 thuật toán mới và bổ sung `tests/run_ui_tests.m` đạt 10/10 bài kiểm thử giao diện. |
@@ -68,5 +70,5 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 ## Việc cần làm tiếp trước hạn nộp (`26/12/2026`)
 
-1. Hoàn thiện Chặng 3.2 và 3.3 của bản `v0.3.0`: dựng Tab 7 (`7. Hệ PT (Ax=b)`), Tab 8 (`8. Vi phân (ODE)`), thanh xuất 5 cột có `Xuất HTML`, công tắc Sáng/Tối, kiểm thử UI 16/16 bài, chụp mới 37 ảnh kiểm chứng, viết lại `README.md` và phát hành `Pre-release` `v0.3.0`.
+1. Hoàn thiện Chặng 3.3 của bản `v0.3.0`: chụp mới đủ 37 ảnh minh họa giao diện kèm `test_results.json`, rà soát chất lượng hình ảnh trên cả hai chế độ Sáng/Tối, viết lại `README.md` cho bản 8 tab và phát hành `Pre-release` `v0.3.0`.
 2. Hoàn thiện báo cáo Word và PDF (gồm lưu đồ thuật toán, bảng kết quả đối chiếu, hình chụp ứng dụng và phân công chi tiết của nhóm) rồi phát hành bản `v1.0.0` trước ngày `26/12/2026`.
