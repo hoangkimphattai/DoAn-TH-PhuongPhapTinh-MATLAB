@@ -156,7 +156,7 @@ function saveMlappFile(mlappPath, fig, matlabCodeText, logic, screenshotPath)
     meta = appdesigner.internal.model.MetadataModel();
     meta.Name = 'DoAnPPT';
     meta.Author = 'Hoang Kim Phat Tai (24207039), Vo Minh Huy (24207017), Le Trung Hung (24207053)';
-    meta.Version = '0.3.0';
+    meta.Version = '1.0.0';
     meta.Summary = 'Phuong phap tinh - Do an Thuc hanh Phuong phap tinh (HCMUS - Khoa DTVT)';
     meta.Description = 'Ung dung MATLAB App Designer 8 tab (50 ham thuan so): Tim nghiem, Noi suy (Spline bac 3), Hoi quy (6 mo hinh + R2 hieu chinh), Dao ham (cap 1/cap 2/Richardson), Tich phan (Romberg/Gauss-Legendre), He PT tuyen tinh Ax=b (Gauss/RREF/LU/Jacobi/GS), Vi phan ODE (Euler/Heun/RK4), xuat HTML5/PNG/CSV va che do Sang/Toi.';
     meta.MinimumSupportedMATLABRelease = 'R2020b';

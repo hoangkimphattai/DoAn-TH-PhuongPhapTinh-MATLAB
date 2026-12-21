@@ -20,6 +20,7 @@ Toàn bộ 50 hàm công khai nằm độc lập trong `functions/`, chạy thu�
 | Hạn nộp đồ án | 26/12/2026 |
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
 | Tiến trình đồ án | [docs/tientrinh.md](docs/tientrinh.md) |
+| Báo cáo nộp bài | [Báo cáo Word (.docx)](report/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx) · [Bản PDF (.pdf)](report/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf) |
 
 ### Thành viên nhóm thực hiện
 
@@ -184,7 +185,10 @@ DoAn-TH-PhuongPhapTinh-MATLAB/
 │   ├── run_all_tests.m               # Bộ kiểm thử đơn vị tự động (84/84 PASS)
 │   └── run_ui_tests.m                # Bộ kiểm thử giao diện tự động (16/16 PASS)
 └── report/
-    └── figures/                      # 37 ảnh chụp thực tế (Sáng + Tối), test_results.json và ảnh GitHub
+    ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx  # Báo cáo hoàn chỉnh 7 tiêu chí (59 trang)
+    ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf   # Bản xuất PDF 59 trang kiểm chứng dàn trang
+    ├── figures/                      # 37 ảnh chụp thực tế (Sáng + Tối), test_results.json và 5 ảnh GitHub
+    └── flowcharts/                   # 20 lưu đồ thuật toán và 1 sơ đồ kiến trúc 300 DPI
 ```
 
 ## 5. Cài đặt và chạy thử
