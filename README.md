@@ -20,7 +20,7 @@ Toàn bộ 50 hàm công khai nằm độc lập trong `functions/`, chạy thu�
 | Hạn nộp đồ án | 26/12/2026 |
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
 | Tiến trình đồ án | [docs/tientrinh.md](docs/tientrinh.md) |
-| Báo cáo nộp bài | [Báo cáo Word (.docx)](report/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx) · [Bản PDF (.pdf)](report/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf) |
+| Báo cáo nộp bài | [Báo cáo Word (.docx)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx) · [Bản PDF (.pdf)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf) |
 
 ### Thành viên nhóm thực hiện
 
@@ -63,25 +63,25 @@ Toàn bộ 50 hàm công khai nằm độc lập trong `functions/`, chạy thu�
 
 | Tab 1: Tìm nghiệm (so sánh 6 phương pháp và tốc độ hội tụ) | Tab 2: Nội suy (Spline bậc 3 chống dao động Runge) |
 | :---: | :---: |
-| ![Tab 1 Tìm nghiệm](report/figures/ui_tab1_v020_convergence.png) | ![Tab 2 Nội suy](report/figures/ui_tab2_v020_runge_spline.png) |
+| ![Tab 1 Tìm nghiệm](docs/figures/ui_tab1_v020_convergence.png) | ![Tab 2 Nội suy](docs/figures/ui_tab2_v020_runge_spline.png) |
 
 | Tab 3: Hồi quy (xếp hạng 6 mô hình theo R² gốc và R² hiệu chỉnh) | Tab 4: Đạo hàm (so sánh sai phân và ngoại suy Richardson) |
 | :---: | :---: |
-| ![Tab 3 Hồi quy](report/figures/ui_tab3_bonus_compare5.png) | ![Tab 4 Đạo hàm](report/figures/ui_tab4_v020_richardson_cmp.png) |
+| ![Tab 3 Hồi quy](docs/figures/ui_tab3_bonus_compare5.png) | ![Tab 4 Đạo hàm](docs/figures/ui_tab4_v020_richardson_cmp.png) |
 
 | Tab 5: Tích phân (so sánh 6 phương pháp, Romberg và Gauss) | Tab 6: Giới thiệu nhóm và cấu trúc 50 hàm |
 | :---: | :---: |
-| ![Tab 5 Tích phân](report/figures/ui_tab5_v020_romberg_gauss.png) | ![Tab 6 Giới thiệu](report/figures/ui_tab6_gioithieu.png) |
+| ![Tab 5 Tích phân](docs/figures/ui_tab5_v020_romberg_gauss.png) | ![Tab 6 Giới thiệu](docs/figures/ui_tab6_gioithieu.png) |
 
 | Tab 7: Hệ PT (so sánh 5 phương pháp và đường hội tụ lặp) | Tab 7: Hệ PT (Gauss-Jordan RREF tham số hóa vô số nghiệm) |
 | :---: | :---: |
-| ![Tab 7 So sánh 5 phương pháp](report/figures/ui_tab7_compare_iter.png) | ![Tab 7 RREF vô số nghiệm](report/figures/ui_tab7_gaussjordan_rref.png) |
+| ![Tab 7 So sánh 5 phương pháp](docs/figures/ui_tab7_compare_iter.png) | ![Tab 7 RREF vô số nghiệm](docs/figures/ui_tab7_gaussjordan_rref.png) |
 
 | Tab 8: Vi phân ODE (so sánh Euler, Heun và RK4) | Giao diện chế độ Tối (Tab 7 giải mạch điện KCL 4 nút) |
 | :---: | :---: |
-| ![Tab 8 So sánh ODE](report/figures/ui_tab8_compare_ode.png) | ![Chế độ Tối Tab 7 KCL](report/figures/ui_dark_tab7_kcl.png) |
+| ![Tab 8 So sánh ODE](docs/figures/ui_tab8_compare_ode.png) | ![Chế độ Tối Tab 7 KCL](docs/figures/ui_dark_tab7_kcl.png) |
 
-Toàn bộ 37 ảnh kiểm chứng cho 8 tab ở cả hai chế độ Sáng/Tối cùng tệp số liệu đối chiếu nằm trong thư mục `report/figures/`.
+Toàn bộ 37 ảnh kiểm chứng cho 8 tab ở cả hai chế độ Sáng/Tối cùng tệp số liệu đối chiếu nằm trong thư mục `docs/figures/`.
 
 ## 3. Chức năng theo 8 tab và các phần mở rộng
 
@@ -113,7 +113,11 @@ DoAn-TH-PhuongPhapTinh-MATLAB/
 ├── LICENSE                           # Bản quyền và lưu ý liêm chính học thuật
 ├── README.md                         # Tài liệu tổng quan kho mã nguồn
 ├── docs/
-│   └── tientrinh.md                  # Tiến trình thực hiện và lộ trình phát triển đồ án
+│   ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx  # Báo cáo hoàn chỉnh 7 tiêu chí (59 trang)
+│   ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf   # Bản xuất PDF 59 trang kiểm chứng dàn trang
+│   ├── tientrinh.md                  # Tiến trình thực hiện và lộ trình phát triển đồ án
+│   ├── figures/                      # 37 ảnh chụp thực tế (Sáng + Tối), test_results.json và 5 ảnh GitHub
+│   └── flowcharts/                   # 20 lưu đồ thuật toán và 1 sơ đồ kiến trúc 300 DPI
 ├── functions/                        # 50 hàm công khai (+1 private) thuần số học, không phụ thuộc syms
 │   ├── common/
 │   │   ├── private/
@@ -181,14 +185,9 @@ DoAn-TH-PhuongPhapTinh-MATLAB/
 │   ├── capture_report_figures.m      # Chạy tự động toàn bộ kịch bản, xuất 37 ảnh UI và test_results.json
 │   ├── ui/                           # 10 mô-đun giao diện (ui_palette, ui_kit và 8 tệp dựng Tab 1..Tab 8)
 │   └── logic/                        # 9 mô-đun xử lý sự kiện (common_logic và 8 tệp callback Tab 1..Tab 8)
-├── tests/
-│   ├── run_all_tests.m               # Bộ kiểm thử đơn vị tự động (84/84 PASS)
-│   └── run_ui_tests.m                # Bộ kiểm thử giao diện tự động (16/16 PASS)
-└── report/
-    ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx  # Báo cáo hoàn chỉnh 7 tiêu chí (59 trang)
-    ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf   # Bản xuất PDF 59 trang kiểm chứng dàn trang
-    ├── figures/                      # 37 ảnh chụp thực tế (Sáng + Tối), test_results.json và 5 ảnh GitHub
-    └── flowcharts/                   # 20 lưu đồ thuật toán và 1 sơ đồ kiến trúc 300 DPI
+└── tests/
+    ├── run_all_tests.m               # Bộ kiểm thử đơn vị tự động (84/84 PASS)
+    └── run_ui_tests.m                # Bộ kiểm thử giao diện tự động (16/16 PASS)
 ```
 
 ## 5. Cài đặt và chạy thử

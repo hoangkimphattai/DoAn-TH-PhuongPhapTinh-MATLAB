@@ -1,11 +1,11 @@
 function results = capture_report_figures()
 % CAPTURE_REPORT_FIGURES Khoi chay DoAnPPT.mlapp, thuc thi toan bo test case Rubric #7-#25
-%   + diem cong, chup anh giao dien do phan giai cao vao report/figures/ va xuat
-%   report/figures/test_results.json de bao cao Word dung 100% so lieu thuc.
+%   + diem cong, chup anh giao dien do phan giai cao vao docs/figures/ va xuat
+%   docs/figures/test_results.json de bao cao Word dung 100% so lieu thuc.
 
     scriptDir = fileparts(mfilename('fullpath'));
     rootDir = fileparts(scriptDir);
-    figDir = fullfile(rootDir, 'report', 'figures');
+    figDir = fullfile(rootDir, 'docs', 'figures');
     if ~isfolder(figDir)
         mkdir(figDir);
     end
