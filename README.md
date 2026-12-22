@@ -244,7 +244,7 @@ Cả `parseFunctionInput.m` (1 biến $x$) và `parseOdeInput.m` (2 biến $x, y
 
 Tab 4 và Tab 5 tự khóa các ô không hợp lệ theo chế độ Hàm số hoặc Dữ liệu rời rạc, giữ chặt điều kiện $N$ của Simpson 1/3 và 3/8 thay vì tự sửa dữ liệu đầu vào. Khi đổi giữa chế độ Sáng và Tối, ứng dụng tô màu theo thẻ `Tag` của từng thành phần, khôi phục nhãn trục sau mỗi lần `cla('reset')` và tái tạo `UITable` khi đổi lược đồ cột để tránh lỗi giữ nguyên độ rộng cũ trên MATLAB R2026b. Nút `Xuất PNG` và `Xuất HTML` tự chuyển đồ thị về nền sáng trước khi xuất rồi khôi phục lại giao diện đang dùng, đảm bảo hình in trên giấy A4 luôn rõ nét.
 
-## 7. Bản quyền và lưu ý liêm chính học thuật
+## 7. Bản quyền
 
 `Copyright (c) 2026 Hoang Kim Phat Tai, Vo Minh Huy, Le Trung Hung. All Rights Reserved.`
 
