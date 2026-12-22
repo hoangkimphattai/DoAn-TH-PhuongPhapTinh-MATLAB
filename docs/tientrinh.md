@@ -14,6 +14,7 @@ Tài liệu này ghi lại các phần việc đã hoàn thành, trạng thái t
 | 6 | Tách mô-đun giao diện, bổ sung 9 thuật toán mới và nâng cấp thao tác người dùng | `v0.2.0` | Hoàn tất |
 | 7 | Bổ sung Tab 7 (hệ phương trình tuyến tính), Tab 8 (vi phân ODE), xuất HTML và giao diện Sáng/Tối | `v0.3.0` | Hoàn tất |
 | 8 | Hoàn thiện báo cáo Word/PDF, 21 lưu đồ 300 DPI và phát hành bản chính thức | `v1.0.0` | Hoàn tất |
+| 9 | Rà soát cuối trước hạn nộp, chuẩn hóa ngôn ngữ kho GitHub, hoàn thiện báo cáo Word/PDF và phát hành bản bảo trì | `v1.0.1` | Hoàn tất |
 
 ## Những phần đã hoàn thành
 
@@ -53,10 +54,13 @@ Tại commit `b7bd8dc`, nhóm đã tạo tag `v0.1.0` và phát hành bản `Pre
 
 Bản chính thức `v1.0.0` hoàn tất toàn bộ hồ sơ nộp bài tập trung trong thư mục `docs/` gồm 21 sơ đồ lưu đồ 300 DPI (`docs/flowcharts/`), 5 ảnh minh chứng GitHub hiện hành (`docs/figures/`), báo cáo hoàn chỉnh 59 trang (`docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx` và `.pdf`) đầy đủ 7 tiêu chí kèm 20 công thức toán học OMML gốc, đóng gói lại `DoAnPPT.mlapp` (`1.0.0`, 100/100 bài kiểm thử đạt) và phát hành bản chính thức `Latest` trên GitHub Releases kèm `DoAnPPT-v1.0.0-MATLAB.zip`.
 
+Bản hoàn thiện `v1.0.1` xử lý các chi tiết rà soát cuối trước hạn nộp gồm bổ sung tệp `.gitattributes` chuẩn hóa ngôn ngữ MATLAB trên GitHub, thêm liên kết Releases cùng hướng dẫn chạy trực tiếp và đóng gói lại `.mlapp` cho MATLAB R2025a/R2025b trong `README.md` và đẩy đồng bộ nhánh `feat/v030-hept-ode` lên kho từ xa. Đồng thời nhóm thay mới 5 ảnh minh chứng GitHub hiện hành, hoàn thiện metadata tác giả, lỗi lặp từ và ký hiệu toán học Unicode trong báo cáo 59 trang (giữ nguyên 50 hàm, `DoAnPPT.mlapp` và 100/100 bài kiểm thử đã đạt) rồi phát hành bản `Latest` kèm tệp nén `DoAnPPT-v1.0.1-MATLAB.zip`.
+
 ## Nhật ký cập nhật gần đây
 
 | Ngày | Phạm vi thay đổi | Nội dung cụ thể |
 | :--- | :--- | :--- |
+| 22/12/2026 | Báo cáo Word/PDF, ảnh GitHub & phát hành (`v1.0.1`) | Thay mới 5 ảnh minh chứng GitHub hiện hành trong `docs/figures/`; chuẩn hóa metadata tác giả trên tệp `.docx`/`.pdf`, rà soát hết lỗi lặp từ, sửa tên nhánh `feat/v020-ui-modular` cùng dòng `v1.0.1` ở Bảng 16 và chuyển ký hiệu toán học sang Unicode sắc nét trong báo cáo 59 trang (`0` lỗi cấu trúc, `60/60` hình và `20/20` bảng khớp kiểm định trực quan); gắn tag `v1.0.1`, đóng gói `DoAnPPT-v1.0.1-MATLAB.zip` và phát hành bản `Latest` trên GitHub Releases. |
 | 22/12/2026 | Cấu hình GitHub (`.gitattributes`) & tài liệu (`README.md`) | Bổ sung `.gitattributes` (`*.m linguist-language=MATLAB`) để GitHub nhận diện 100% MATLAB thay vì nhận nhầm Wolfram Language; thêm liên kết trực tiếp tới trang GitHub Releases và hướng dẫn đóng gói lại `.mlapp` cho máy cài MATLAB R2025a/R2025b trong `README.md`; đẩy đồng bộ nhánh `feat/v030-hept-ode` lên `origin`. |
 | 21/12/2026 | Tổ chức lại thư mục tài liệu (`docs/`) & sửa công thức `README.md` | Gộp toàn bộ thư mục `report/` (báo cáo Word/PDF 59 trang, 21 lưu đồ 300 DPI, 37 ảnh giao diện và 5 ảnh GitHub) vào thư mục `docs/`, xóa bỏ thư mục `report/` thừa, chuẩn hóa công thức toán GFM (`^{\ast}` và bọc `` $`...`$ `` cho chỉ số dưới `_`) trong `README.md`, cập nhật mô tả cùng 12 topics trên GitHub, đồng bộ `scripts/capture_report_figures.m`, báo cáo Word/PDF và bản phát hành `v1.0.0`. |
 | 21/12/2026 | Báo cáo Word/PDF, lưu đồ & phát hành (`v1.0.0`) | Hoàn thiện 21 sơ đồ kiến trúc và lưu đồ thuật toán 300 DPI trong `report/flowcharts/`; chụp 5 ảnh minh chứng GitHub mới nhất và xóa ảnh cộng tác cũ; biên soạn báo cáo đồ án 59 trang (`report/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx` và `.pdf`) đáp ứng đủ 7 tiêu chí kèm 20 công thức OMML gốc, 20 bảng số liệu đồng bộ từ `test_results.json` và 60 hình minh họa; nâng metadata nội bộ `DoAnPPT.mlapp` lên `1.0.0`, chạy lại 100/100 bài kiểm thử đạt, cập nhật `README.md`, gộp nhánh `feat/report-word` vào `main`, gắn tag `v1.0.0` và phát hành bản chính thức `Latest` kèm `DoAnPPT-v1.0.0-MATLAB.zip`. |
@@ -79,5 +83,5 @@ Bản chính thức `v1.0.0` hoàn tất toàn bộ hồ sơ nộp bài tập tr
 
 ## Trạng thái nghiệm thu trước hạn nộp (`26/12/2026`)
 
-1. Hoàn tất toàn bộ 8 giai đoạn phát triển: 50 hàm toán học thuần số học (`functions/`), ứng dụng App Designer 8 tab `DoAnPPT.mlapp` (`v1.0.0`, 0 cảnh báo `MLAPPDeserializer`), 100/100 bài kiểm thử tự động đạt (`84` đơn vị + `16` giao diện).
-2. Hoàn tất bộ tài liệu nộp bài tập trung trong `docs/` gồm 21 lưu đồ thuật toán 300 DPI (`docs/flowcharts/`), 37 ảnh giao diện cùng 5 ảnh GitHub (`docs/figures/`), báo cáo hoàn chỉnh 59 trang (`BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx` và `.pdf`) và bản phát hành chính thức `v1.0.0` trên GitHub Releases trước hạn `26/12/2026`.
+1. Hoàn tất toàn bộ 9 giai đoạn phát triển: 50 hàm toán học thuần số học (`functions/`), ứng dụng App Designer 8 tab `DoAnPPT.mlapp` (`v1.0.0`, 0 cảnh báo `MLAPPDeserializer`), 100/100 bài kiểm thử tự động đạt (`84` đơn vị + `16` giao diện).
+2. Hoàn tất bộ tài liệu nộp bài tập trung trong `docs/` gồm 21 lưu đồ thuật toán 300 DPI (`docs/flowcharts/`), 37 ảnh giao diện cùng 5 ảnh GitHub hiện hành (`docs/figures/`), báo cáo hoàn chỉnh 59 trang (`BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx` và `.pdf`) và bản phát hành chính thức `v1.0.1` (`Latest`) trên GitHub Releases trước hạn `26/12/2026`.
