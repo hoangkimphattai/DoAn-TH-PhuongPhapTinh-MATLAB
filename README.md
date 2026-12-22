@@ -19,6 +19,7 @@ Toàn bộ 50 hàm công khai nằm độc lập trong `functions/`, chạy thu�
 | Giảng viên hướng dẫn | Huỳnh Quốc Thịnh |
 | Hạn nộp đồ án | 26/12/2026 |
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
+| Bản phát hành | [GitHub Releases](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB/releases) (gói cài đặt mới nhất kèm mã nguồn và báo cáo) |
 | Tiến trình đồ án | [docs/tientrinh.md](docs/tientrinh.md) |
 | Báo cáo nộp bài | [Báo cáo Word (.docx)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx) · [Bản PDF (.pdf)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf) |
 
@@ -204,6 +205,8 @@ DoAnPPT
 ```
 
 Bạn có thể mở thẳng `DoAnPPT.mlapp` trong App Designer để xem đầy đủ cả Design View lẫn Code View. Hàm `startupFcn` tự thêm `functions/` vào MATLAB path và thiết lập giao diện nền sáng ổn định ngay khi khởi động trên MATLAB R2025a+.
+
+Lưu ý khi dùng trên MATLAB R2025a/R2025b hoặc phiên bản cũ hơn: gọi trực tiếp lệnh `DoAnPPT` trong Command Window sẽ chạy ngay mã lớp nhúng bên trong tệp. Nếu mở `DoAnPPT.mlapp` trong App Designer gặp cảnh báo tệp được lưu từ bản R2026b, chỉ cần chạy một lần `run('scripts/build_mlapp.m')` ngay trên máy đó để đóng gói lại tệp `.mlapp` tương thích nguyên bản với phiên bản MATLAB đang cài.
 
 ### Chạy bộ kiểm thử tự động (84 unit tests + 16 UI tests)
 
