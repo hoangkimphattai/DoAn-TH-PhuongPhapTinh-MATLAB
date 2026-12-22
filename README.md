@@ -248,4 +248,4 @@ Tab 4 và Tab 5 tự khóa các ô không hợp lệ theo chế độ Hàm số 
 
 `Copyright (c) 2026 Hoang Kim Phat Tai, Vo Minh Huy, Le Trung Hung. All Rights Reserved.`
 
-Xem chi tiết trong tệp [LICENSE](LICENSE). Kho mã nguồn được công khai để phục vụ chấm điểm đồ án môn Thực hành Phương pháp tính tại Khoa Điện tử - Viễn thông, Trường ĐH Khoa học Tự nhiên - ĐHQG TP.HCM và lưu trữ hồ sơ học tập. Không sao chép hay nộp lại mã nguồn, hình ảnh hoặc nội dung báo cáo cho mục đích học thuật khi chưa có sự đồng ý.
+Xem chi tiết trong tệp [LICENSE](LICENSE). Kho mã nguồn được công khai để phục vụ chấm điểm đồ án môn Thực hành Phương pháp tính tại Khoa Điện tử - Viễn thông, Trường ĐH Khoa học Tự nhiên - ĐHQG TP.HCM và lưu trữ hồ sơ học tập.
