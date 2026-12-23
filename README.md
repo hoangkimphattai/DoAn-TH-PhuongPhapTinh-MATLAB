@@ -21,7 +21,7 @@ Toàn bộ 50 hàm công khai nằm độc lập trong `functions/`, chạy thu�
 | Kho mã nguồn | [hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB) |
 | Bản phát hành | [GitHub Releases](https://github.com/hoangkimphattai/DoAn-TH-PhuongPhapTinh-MATLAB/releases) (gói cài đặt mới nhất kèm mã nguồn và báo cáo) |
 | Tiến trình đồ án | [docs/tientrinh.md](docs/tientrinh.md) |
-| Báo cáo nộp bài | [Báo cáo Word (.docx)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx) · [Bản PDF (.pdf)](docs/BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf) |
+| Báo cáo nộp bài | [Báo cáo Word (.docx)](docs/CK_TaiHuyHung.docx) · [Bản PDF (.pdf)](docs/CK_TaiHuyHung.pdf) |
 
 ### Thành viên nhóm thực hiện
 
@@ -114,8 +114,8 @@ DoAn-TH-PhuongPhapTinh-MATLAB/
 ├── LICENSE                           # Bản quyền và lưu ý liêm chính học thuật
 ├── README.md                         # Tài liệu tổng quan kho mã nguồn
 ├── docs/
-│   ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.docx  # Báo cáo hoàn chỉnh 7 tiêu chí (59 trang)
-│   ├── BaoCao_DoAn_TH_PPT_24207039_24207017_24207053.pdf   # Bản xuất PDF 59 trang kiểm chứng dàn trang
+│   ├── CK_TaiHuyHung.docx            # Báo cáo hoàn chỉnh 7 tiêu chí (59 trang)
+│   ├── CK_TaiHuyHung.pdf             # Bản xuất PDF 59 trang nộp Moodle
 │   ├── tientrinh.md                  # Tiến trình thực hiện và lộ trình phát triển đồ án
 │   ├── figures/                      # 37 ảnh chụp thực tế (Sáng + Tối), test_results.json và 5 ảnh GitHub
 │   └── flowcharts/                   # 20 lưu đồ thuật toán và 1 sơ đồ kiến trúc 300 DPI
